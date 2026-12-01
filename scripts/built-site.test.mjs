@@ -75,3 +75,26 @@ test('no built page loads Google Analytics or Clarity before a choice, and every
   assert.deepEqual(loadsVendor, [], 'these pages load a vendor before any choice');
   assert.deepEqual(missingChoices, [], 'these pages do not load the analytics choices');
 });
+
+// The navbar, the home page and the browser tab show the AgentOS mark and wordmark that agentos.sh
+// shows in its header (components/branding/AgentOSWordmark.tsx and public/favicon.svg in
+// framerslab/agentos.sh), at its size there: 160 by 40 pixels.
+test("the navbar, home page and tab show agentos.sh's header logo at its size", () => {
+  const home = readFileSync(resolve(BUILD, 'index.html'), 'utf8');
+  for (const look of ['light', 'dark']) {
+    const imgs = home.match(new RegExp(`<img\\b[^>]*src="/img/logo-${look}\\.svg"[^>]*>`, 'g')) ?? [];
+    assert.ok(imgs.length > 0, `the home page has no navbar logo for the ${look} look`);
+    for (const img of imgs) assert.match(img, /height="40px"/, `the ${look} navbar logo is not 40px high: ${img}`);
+    // An SVG shown through <img> cannot load the site's web font, so the wordmark's letters are
+    // outlines: a <text> element would fall back to whatever sans-serif the visitor's system has.
+    const svg = readFileSync(resolve(BUILD, `img/logo-${look}.svg`), 'utf8');
+    assert.doesNotMatch(svg, /<text\b/, `img/logo-${look}.svg draws its letters with a font`);
+  }
+  // The home page's mark is the tab's mark.
+  assert.match(home, /<img\b[^>]*src="\/img\/logo\.svg"/, 'the home page does not show /img/logo.svg');
+  assert.equal(
+    readFileSync(resolve(BUILD, 'img/logo.svg'), 'utf8'),
+    readFileSync(resolve(BUILD, 'img/favicon.svg'), 'utf8'),
+    'the home page mark and the favicon differ',
+  );
+});
