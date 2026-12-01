@@ -114,6 +114,14 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
       },
     },
     {
+      tagName: 'link',
+      attributes: {
+        rel: 'apple-touch-icon',
+        sizes: '256x256',
+        href: '/img/agentos-icon.png',
+      },
+    },
+    {
       tagName: 'meta',
       attributes: {
         name: 'description',
@@ -515,7 +523,7 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
         src: 'img/logo-light.svg',
         srcDark: 'img/logo-dark.svg',
         href: '/',
-        height: '52px',
+        height: '40px',
         style: { marginRight: '0.75rem' },
       },
       items: [
