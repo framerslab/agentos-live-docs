@@ -135,14 +135,14 @@ article h6,
 }
 
 /* -- Navbar logo size ------------------------------------------------------
- * Larger than Docusaurus default so the brand reads cleanly. height: 52px
- * is set inline in docusaurus.config.ts; this rule ensures the <img>
- * inside scales with it (Docusaurus injects an inline height attr on the
- * img but max-height keeps it bound). */
+ * The wordmark agentos.sh shows in its header, at the size it shows it there:
+ * 160 by 40 pixels. height: 40px is set inline in docusaurus.config.ts; this
+ * rule ensures the <img> inside scales with it (Docusaurus injects an inline
+ * height attr on the img but max-height keeps it bound). */
 .navbar__logo,
 .navbar__logo img {
-  height: 52px;
-  max-height: 52px;
+  height: 40px;
+  max-height: 40px;
   width: auto;
 }
 
