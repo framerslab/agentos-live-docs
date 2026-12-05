@@ -1,0 +1,15 @@
+# Dependabot opens one pull request for all of the npm security updates it finds in a run, instead of one
+# pull request each: every pull request builds the whole site (10 to 15 minutes). Version updates stay off
+# (open-pull-requests-limit: 0); security updates are still raised, grouped.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
