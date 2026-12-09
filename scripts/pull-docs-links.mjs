@@ -50,9 +50,10 @@ function toMonorepoSourceBlob(hrefPath) {
 }
 
 // Source and config files a guide can link to inside its own repository. A relative link to one of them resolves
-// on GitHub but not on this site, so it is rewritten to the file's GitHub page. JSON and images are left alone:
-// the site can serve those from static/.
-const REPO_FILE_PATTERN = /\.(?:mjs|cjs|js|jsx|ts|tsx|sh|py|ya?ml|toml)$/i;
+// on GitHub but not on this site, so it is rewritten to the file's GitHub page. JSON files count too: pull-docs
+// copies Markdown only, so a relative link to a JSON file beside a guide never resolves here (agentos-extensions
+// links ./registry/published-elsewhere.json from two published pages). Images are left alone.
+const REPO_FILE_PATTERN = /\.(?:mjs|cjs|js|jsx|ts|tsx|sh|py|ya?ml|toml|json)$/i;
 
 function toSourceRepoBlob(hrefPath, sourceRepo) {
   if (!sourceRepo?.blobBase) return null;
