@@ -40,6 +40,8 @@ const linkRewrites = {
   'tool-permissions.md': '/architecture/tool-permissions',
   'extension-loading.md': '/architecture/extension-loading',
   'skills-engine.md': '/architecture/skills-engine',
+  // Not a published page; the Library Index links to it, so point at its GitHub copy.
+  'TAG_SUGGESTIONS.md': 'https://github.com/framerslab/agentos/blob/master/docs/features/TAG_SUGGESTIONS.md',
 };
 
 /** Rewrite curated registry folder links -> docs pages */
