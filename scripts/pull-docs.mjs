@@ -31,6 +31,10 @@ const {
 
 /** Map old filename references to new Docusaurus paths */
 const linkRewrites = {
+  // Guides a published page links to that the manifest does not publish yet go to their GitHub page, so the
+  // build does not stop on an unresolved link. They sit before the manifest's map: once a guide is published,
+  // its own entry replaces the fallback.
+  'TAG_SUGGESTIONS.md': 'https://github.com/framerslab/agentos/blob/master/docs/features/TAG_SUGGESTIONS.md',
   ...buildFilenameRewriteMap(),
   'NESTJS_ARCHITECTURE.md': '/architecture/backend-api',
   'MULTI_GMI_IMPLEMENTATION_PLAN.md': '/architecture/multi-gmi-implementation-plan',
@@ -62,6 +66,9 @@ const exactLinkRewrites = {
   './api/index.html': '/api/',
   './docs/api/index.html': '/api/',
   './security-pipeline.md': '/features/human-in-the-loop',
+  // The extensions README and auto-loading guide link this registry file from the repository root. The site does
+  // not serve it, so the link goes to its GitHub page.
+  './registry/published-elsewhere.json': `${EXTENSIONS_GITHUB_REPO}/blob/master/registry/published-elsewhere.json`,
   '../src/core/tools/ITool.ts': '/api/interfaces/ITool',
   '../src/extensions/ExtensionManager.ts': '/api/classes/ExtensionManager',
   '../../src/core/tools/ITool.ts': '/api/interfaces/ITool',
