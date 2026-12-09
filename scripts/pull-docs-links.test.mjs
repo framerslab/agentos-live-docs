@@ -121,11 +121,26 @@ test('rewriteMarkdownLinks resolves repository file links against the source fil
 
   assert.equal(
     withRepo,
-    'Run [the check](https://github.com/framerslab/agentos/blob/master/scripts/verify.mjs), read [Getting Started](/getting-started), see [data](./schema.json).',
+    'Run [the check](https://github.com/framerslab/agentos/blob/master/scripts/verify.mjs), read [Getting Started](/getting-started), see [data](https://github.com/framerslab/agentos/blob/master/docs/schema.json).',
   );
   assert.equal(
     rewriteMarkdownLinks(input, options),
     'Run [the check](../scripts/verify.mjs), read [Getting Started](/getting-started), see [data](./schema.json).',
+  );
+});
+
+test('rewriteMarkdownLinks turns a link to a JSON file in the source repository into its GitHub page', () => {
+  // agentos-extensions README.md and AUTO_LOADING_EXTENSIONS.md link the registry list this way; the site copies
+  // Markdown only, so the build failed on two broken links.
+  const input = 'Listed in [the registry](./registry/published-elsewhere.json).';
+  const output = rewriteMarkdownLinks(input, {
+    ...options,
+    sourceRepo: { blobBase: 'https://github.com/framerslab/agentos-extensions/blob/master/', dir: '' },
+  });
+
+  assert.equal(
+    output,
+    'Listed in [the registry](https://github.com/framerslab/agentos-extensions/blob/master/registry/published-elsewhere.json).',
   );
 });
 
