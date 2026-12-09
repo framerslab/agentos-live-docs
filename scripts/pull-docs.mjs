@@ -66,6 +66,9 @@ const exactLinkRewrites = {
   './api/index.html': '/api/',
   './docs/api/index.html': '/api/',
   './security-pipeline.md': '/features/human-in-the-loop',
+  // The extensions README and auto-loading guide link this registry file from the repository root. The site does
+  // not serve it, so the link goes to its GitHub page.
+  './registry/published-elsewhere.json': `${EXTENSIONS_GITHUB_REPO}/blob/master/registry/published-elsewhere.json`,
   '../src/core/tools/ITool.ts': '/api/interfaces/ITool',
   '../src/extensions/ExtensionManager.ts': '/api/classes/ExtensionManager',
   '../../src/core/tools/ITool.ts': '/api/interfaces/ITool',
