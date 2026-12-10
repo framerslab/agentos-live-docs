@@ -34,7 +34,7 @@
   --ifm-font-family-base: 'Inter', system-ui, -apple-system, sans-serif;
   --ifm-heading-font-family: 'Inter', system-ui, -apple-system, sans-serif;
   --ifm-font-family-monospace: 'JetBrains Mono', 'Fira Code', monospace;
-  --docusaurus-highlighted-code-line-bg: rgba(99, 102, 241, 0.12);
+  --docusaurus-highlighted-code-line-bg: rgba(99, 102, 241, 0.08);
 
   /* Brand accents */
   --ao-indigo: #6366f1;
@@ -59,7 +59,7 @@
   --ifm-background-surface-color: #0f172a;
   --ifm-footer-background-color: #010410;
   --ifm-navbar-background-color: rgba(2, 6, 23, 0.96);
-  --docusaurus-highlighted-code-line-bg: rgba(129, 140, 248, 0.15);
+  --docusaurus-highlighted-code-line-bg: rgba(129, 140, 248, 0.12);
 }
 
 /* -- Typography ----------------------------------------------------------- */
@@ -491,24 +491,18 @@ html, body {
 
 /* -- Code blocks ---------------------------------------------------------- */
 [data-theme='dark'] .prism-code {
-  background-color: #010410 !important;
-  border: 1px solid rgba(99, 102, 241, 0.12);
+  background-color: #0b0f1d !important;
+  border: 1px solid rgba(129, 140, 248, 0.22);
 }
 
-[data-theme='dark'] code {
-  background-color: rgba(99, 102, 241, 0.08);
-  border: 1px solid rgba(99, 102, 241, 0.1);
+[data-theme='dark'] :not(pre) > code {
+  background-color: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(129, 140, 248, 0.2);
   color: #c7d2fe;
   font-family: var(--ifm-font-family-monospace);
 }
 
 pre { border-radius: 0.5rem; border: 1px solid var(--ifm-toc-border-color); }
-
-[data-theme='dark'] .token.comment { color: rgba(129, 140, 248, 0.4); }
-[data-theme='dark'] .token.keyword { color: #c084fc; }
-[data-theme='dark'] .token.string { color: #67e8f9; }
-[data-theme='dark'] .token.function { color: #818cf8; }
-[data-theme='dark'] .token.number { color: #06b6d4; }
 
 [data-theme='dark'] .codeBlockTitle_node_modules-\@docusaurus-theme-classic-lib-theme-CodeBlock-Content-styles-module {
   background-color: rgba(99, 102, 241, 0.08) !important;
@@ -1334,7 +1328,7 @@ pre, .prism-code {
   max-width: 100%;
   -webkit-overflow-scrolling: touch;
 }
-code { word-break: break-word; }
+:not(pre) > code { word-break: break-word; }
 
 /* -- Table responsive wrapper -------------------------------------------- */
 .markdown table {
@@ -1370,7 +1364,8 @@ article img {
 
 /* -- Inline code on mobile -- wrap instead of overflow -------------------- */
 @media (max-width: 768px) {
-  .markdown code {
+  .markdown > code,
+  .markdown :not(pre) > code {
     word-break: break-all;
     white-space: pre-wrap;
   }

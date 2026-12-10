@@ -1,10 +1,44 @@
-import { themes as prismThemes } from 'prism-react-renderer';
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import { existsSync } from 'fs';
 import { resolve } from 'path';
 import { fetchGithubStars, starsBadge } from './plugins/github-stars.js';
 import { landingCountsPlugin, remarkCookbookCounts } from './plugins/landing-counts.js';
+
+type DocsPrismTheme = NonNullable<Preset.ThemeConfig['prism']>['theme'];
+
+// WCAG AAA Twilight Neo Prism palettes (>= 7.4:1 light, >= 7.8:1 dark on both base & highlighted lines)
+const twilightLightTheme: DocsPrismTheme = {
+  plain: { color: '#0f172a', backgroundColor: '#f8fafc' },
+  styles: [
+    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: '#3f4d63', fontStyle: 'italic' } },
+    { types: ['punctuation'], style: { color: '#3f4d63' } },
+    { types: ['keyword', 'tag', 'atrule', 'selector'], style: { color: '#5b21b6', fontWeight: '500' } },
+    { types: ['string', 'attr-value', 'char', 'inserted', 'regex'], style: { color: '#064e3b' } },
+    { types: ['function', 'function-variable', 'method'], style: { color: '#0c4a6e' } },
+    { types: ['class-name', 'maybe-class-name', 'constant', 'symbol', 'variable'], style: { color: '#78350f' } },
+    { types: ['property', 'property-access', 'literal-property', 'attr-name', 'parameter'], style: { color: '#1e3a8a' } },
+    { types: ['number', 'boolean'], style: { color: '#7c2d12' } },
+    { types: ['builtin', 'console', 'important', 'deleted'], style: { color: '#881337' } },
+    { types: ['operator', 'arrow', 'entity', 'url'], style: { color: '#581c87' } },
+  ],
+};
+
+const twilightDarkTheme: DocsPrismTheme = {
+  plain: { color: '#f1f5f9', backgroundColor: '#0b0f1d' },
+  styles: [
+    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: '#a5b4cc', fontStyle: 'italic' } },
+    { types: ['punctuation'], style: { color: '#a5b4cc' } },
+    { types: ['keyword', 'tag', 'atrule', 'selector'], style: { color: '#d8b4fe', fontWeight: '500' } },
+    { types: ['string', 'attr-value', 'char', 'inserted', 'regex'], style: { color: '#5eead4' } },
+    { types: ['function', 'function-variable', 'method'], style: { color: '#38ebff' } },
+    { types: ['class-name', 'maybe-class-name', 'constant', 'symbol', 'variable'], style: { color: '#fde047' } },
+    { types: ['property', 'property-access', 'literal-property', 'attr-name', 'parameter'], style: { color: '#7dd3fc' } },
+    { types: ['number', 'boolean'], style: { color: '#fdba74' } },
+    { types: ['builtin', 'console', 'important', 'deleted'], style: { color: '#fda4af' } },
+    { types: ['operator', 'arrow', 'entity', 'url'], style: { color: '#f0abfc' } },
+  ],
+};
 
 const disableLocalSearch = process.env.AGENTOS_DOCS_DISABLE_LOCAL_SEARCH === '1';
 const disableSearchManifest = process.env.AGENTOS_DOCS_DISABLE_SEARCH_MANIFEST === '1';
@@ -681,9 +715,16 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
       copyright: `Copyright \u00A9 ${new Date().getFullYear()} <a href="https://frame.dev" target="_blank" rel="noopener noreferrer" style="color: #00C896;">Framers Lab, Inc.</a>. Open source under Apache 2.0.<br/>Frame is a member of the <a href="https://deepgram.com/startup-program" target="_blank" rel="noopener noreferrer" style="color: #00C896;">Deepgram Startup Program</a>.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
-      additionalLanguages: ['bash', 'json', 'typescript'],
+      theme: twilightLightTheme,
+      darkTheme: twilightDarkTheme,
+      // Keep 'bash' before 'shell-session' (prismjs dependency order); json/ts/python/yaml/sql are bundled.
+      additionalLanguages: [
+        'bash',
+        'json5',
+        'diff',
+        'toml',
+        'shell-session',
+      ],
     },
     colorMode: {
       defaultMode: 'dark',
