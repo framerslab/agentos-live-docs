@@ -1,4 +1,37 @@
-import { themes as prismThemes } from 'prism-react-renderer';
+import type { PrismTheme } from 'prism-react-renderer';
+
+const twilightLightTheme: PrismTheme = {
+  plain: { color: '#0f172a', backgroundColor: '#f8fafc' },
+  styles: [
+    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: '#475569', fontStyle: 'italic' } },
+    { types: ['punctuation'], style: { color: '#475569' } },
+    { types: ['keyword', 'tag', 'deleted', 'atrule', 'selector'], style: { color: '#5b21b6', fontWeight: '500' } },
+    { types: ['string', 'attr-value', 'char', 'inserted', 'regex'], style: { color: '#065f46' } },
+    { types: ['function', 'function-variable', 'method'], style: { color: '#075985' } },
+    { types: ['class-name', 'maybe-class-name', 'constant', 'symbol', 'variable'], style: { color: '#78350f' } },
+    { types: ['property', 'property-access', 'literal-property', 'attr-name', 'parameter'], style: { color: '#1e40af' } },
+    { types: ['number', 'boolean'], style: { color: '#7c2d12' } },
+    { types: ['builtin', 'console', 'important'], style: { color: '#9f1239' } },
+    { types: ['operator', 'arrow', 'entity', 'url'], style: { color: '#6b21a8' } },
+  ],
+};
+
+const twilightDarkTheme: PrismTheme = {
+  plain: { color: '#f1f5f9', backgroundColor: '#0b0f1d' },
+  styles: [
+    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: '#94a3b8', fontStyle: 'italic' } },
+    { types: ['punctuation'], style: { color: '#94a3b8' } },
+    { types: ['keyword', 'tag', 'deleted', 'atrule', 'selector'], style: { color: '#d8b4fe', fontWeight: '500' } },
+    { types: ['string', 'attr-value', 'char', 'inserted', 'regex'], style: { color: '#5eead4' } },
+    { types: ['function', 'function-variable', 'method'], style: { color: '#38ebff' } },
+    { types: ['class-name', 'maybe-class-name', 'constant', 'symbol', 'variable'], style: { color: '#fde047' } },
+    { types: ['property', 'property-access', 'literal-property', 'attr-name', 'parameter'], style: { color: '#7dd3fc' } },
+    { types: ['number', 'boolean'], style: { color: '#fdba74' } },
+    { types: ['builtin', 'console', 'important'], style: { color: '#fda4af' } },
+    { types: ['operator', 'arrow', 'entity', 'url'], style: { color: '#f0abfc' } },
+  ],
+};
+
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import { existsSync } from 'fs';
@@ -681,9 +714,20 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
       copyright: `Copyright \u00A9 ${new Date().getFullYear()} <a href="https://frame.dev" target="_blank" rel="noopener noreferrer" style="color: #00C896;">Framers Lab, Inc.</a>. Open source under Apache 2.0.<br/>Frame is a member of the <a href="https://deepgram.com/startup-program" target="_blank" rel="noopener noreferrer" style="color: #00C896;">Deepgram Startup Program</a>.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
-      additionalLanguages: ['bash', 'json', 'typescript'],
+      theme: twilightLightTheme,
+      darkTheme: twilightDarkTheme,
+      additionalLanguages: [
+        'bash',
+        'json',
+        'json5',
+        'typescript',
+        'python',
+        'yaml',
+        'sql',
+        'diff',
+        'toml',
+        'shell-session',
+      ],
     },
     colorMode: {
       defaultMode: 'dark',
