@@ -294,14 +294,14 @@
     <circle cx="52" cy="70" r="24" class="disc-7" filter="url(#sa-disc-glow)" />
     <text x="52" y="77" text-anchor="middle" class="num">7</text>
     <text x="92" y="48" class="layer-title">I/O + providers</text>
-    <text x="92" y="74" class="layer-sub">Voice · channels · media · 13 LLM providers</text>
+    <text x="92" y="74" class="layer-sub">Voice · channels · media · 15 LLM providers</text>
     <text x="92" y="108" class="lbl">External surface</text>
 
     <g transform="translate(500, 26)">
       <g><rect width="180" height="34" rx="10" class="pill-emph" /><text x="90" y="22" text-anchor="middle" class="pill-emph-t">Voice (STT · TTS)</text></g>
       <g transform="translate(192, 0)"><rect width="120" height="34" rx="10" class="pill-emph" /><text x="60" y="22" text-anchor="middle" class="pill-emph-t">Channels</text></g>
       <g transform="translate(324, 0)"><rect width="260" height="34" rx="10" class="pill-emph" /><text x="130" y="22" text-anchor="middle" class="pill-emph-t">Media (image · video · audio)</text></g>
-      <g transform="translate(596, 0)"><rect width="170" height="34" rx="10" class="pill-emph" /><text x="85" y="22" text-anchor="middle" class="pill-emph-t">13 LLM providers</text></g>
+      <g transform="translate(596, 0)"><rect width="170" height="34" rx="10" class="pill-emph" /><text x="85" y="22" text-anchor="middle" class="pill-emph-t">15 LLM providers</text></g>
       <g transform="translate(778, 0)"><rect width="160" height="34" rx="10" class="pill-emph" /><text x="80" y="22" text-anchor="middle" class="pill-emph-t">fallback chains</text></g>
     </g>
     <g transform="translate(500, 76)">
