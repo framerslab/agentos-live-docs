@@ -160,7 +160,7 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
       attributes: {
         name: 'description',
         content:
-          'AgentOS documentation — guides, tutorials, and TypeDoc API reference for building production AI agents with TypeScript. Graph orchestration, cognitive memory, RAG, guardrails, voice pipelines, and 13 LLM providers.',
+          'AgentOS documentation — guides, tutorials, and TypeDoc API reference for building production AI agents with TypeScript. Graph orchestration, cognitive memory, RAG, guardrails, voice pipelines, and 15 LLM providers.',
       },
     },
     {
@@ -542,14 +542,6 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
 
   themeConfig: {
     image: 'img/og-image-v2.png',
-    announcementBar: {
-      id: 'longmemeval-reader-router-2026-10-20',
-      content:
-        'New benchmarks: 85.6% on LongMemEval-S and 70.2% on LongMemEval-M, with gpt-4o and gpt-5-mini readers routed per question type. <a href="https://agentos.sh/en/blog/agentos-memory-sota-longmemeval">Read the post →</a>',
-      backgroundColor: 'var(--ifm-color-primary-darkest)',
-      textColor: 'var(--ifm-color-white)',
-      isCloseable: true,
-    },
     navbar: {
       title: '',
       logo: {
