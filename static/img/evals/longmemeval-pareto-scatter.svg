@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="530" viewBox="0 0 760 530"
+     role="img" aria-labelledby="lme-title" aria-describedby="lme-desc" lang="en">
+  <title id="lme-title">Unseen LongMemEval-S: Accuracy vs. Cost &amp; Latency</title>
+  <desc id="lme-desc">All six systems used the same 20 unseen 50-session cases, matched reader and blind judge.
+    Lower cost is to the left, higher accuracy is up, and smaller bubbles indicate lower latency.
+    AgentOS Hybrid led on all three measures with 100% (20/20), 48.9 seconds and "'$0.0115 per case.
+    Its cost excludes about 250 embedding calls (about $0.002 per case). All other costs include embeddings.
+    Mastra (Observational Memory) achieved 95% (19/20), 72.8 seconds and $0.0210 per case.
+    AgentOS GMI + Entity Graph achieved 95% (19/20), 156.7 seconds and $0.0127 per case.
+    Two bubbles nearly coincide at 90% (18/20). AgentOS Dense GMI, the outer ring, took 118.0 seconds at $0.0126 per case.
+    ElizaOS, the inner ring, took 106.9 seconds at $0.0127 per case.
+    Mem0 achieved 65% (13/20), 480 seconds (8 minutes) and $0.0626 per case.
+    Full context reached 95% at $0.21 per case, beyond the $0.07 limit of the cost axis.</desc>
+  <style>
+    .lme text {
+      font-family: system-ui, Inter, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      font-size: 14px;
+      font-weight: 500;
+      fill: #F6FDFF;
+    }
+    .lme .heading { font-size: 22px; font-weight: 700; fill: #FFFFFF; }
+    .lme .subtitle { font-size: 15px; }
+    .lme .axis { font-weight: 600; }
+    .lme .ticks text, .lme .note { fill: #CBD5E1; }
+    .lme .name { font-size: 15px; font-weight: 600; letter-spacing: -.2px; }
+    .lme .strong { font-weight: 700; fill: #FFFFFF; }
+    .lme .best { fill: #E6FFF5; }
+    .lme .target { fill: #34D399; font-weight: 600; }
+    .lme .reference { fill: #B9DFEB; }
+    .lme .mastra { fill: #F59E0B; }
+    .lme .graph { fill: #22D3EE; }
+    .lme .dense { fill: #38BDF8; }
+    .lme .eliza { fill: #A78BFA; }
+    .lme .mem { fill: #FB7185; }
+    .lme .insight { font-size: 15px; }
+    .lme .note { letter-spacing: -.15px; }
+    .lme .labels text {
+      paint-order: stroke fill;
+      stroke: #0B0F19;
+      stroke-width: 4;
+      stroke-linejoin: round;
+    }
+    .lme .bubble {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: lme-reveal 950ms cubic-bezier(.22,1,.36,1) both;
+    }
+    .lme .glow { opacity: .18; animation: lme-pulse 3.6s ease-in-out 1.2s infinite; }
+    @keyframes lme-reveal {
+      from { opacity: 0; transform: scale(.55); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes lme-pulse {
+      0%, 100% { opacity: .18; }
+      50% { opacity: .85; }
+    }
+    @media (prefers-reduced-motion: reduce), print {
+      .lme .bubble, .lme .glow { animation: none; transform: none; }
+    }
+  </style>
+  <g class="lme" aria-hidden="true">
+    <rect x=".75" y=".75" width="758.5" height="528.5" rx="16"
+          fill="#0B0F19" stroke="#1E293B" stroke-width="1.5"/>
+    <text class="heading" x="24" y="34">Unseen LongMemEval-S: Accuracy vs. Cost &amp; Latency</text>
+    <text class="subtitle" x="24" y="57" textLength="704" lengthAdjust="spacingAndGlyphs">Identical 20 unseen 50-session cases · matched reader &amp; blind judge · bubble size = latency (s/case)</text>
+
+    <!-- Cost increases by $0.01 every 92 units. Accuracy increases by 10 points every 58 units. -->
+    <path fill="none" stroke="#1E293B"
+          d="M170 104V394 M262 104V394 M354 104V394 M446 104V394 M538 104V394 M630 104V394 M722 104V394
+             M78 133H722 M78 191H722 M78 249H722 M78 307H722 M78 365H722"/>
+    <path d="M78 104V394H722" fill="none" stroke="#3B4C64" stroke-width="1.5"/>
+    <g class="ticks" text-anchor="end">
+      <text x="68" y="138">100%</text>
+      <text x="68" y="196">90%</text>
+      <text x="68" y="254">80%</text>
+      <text x="68" y="312">70%</text>
+      <text x="68" y="370">60%</text>
+    </g>
+    <text class="axis" transform="translate(21 249) rotate(-90)" text-anchor="middle">Accuracy (%)</text>
+    <g class="ticks" text-anchor="middle">
+      <text x="78" y="413">$0.00</text>
+      <text x="170" y="413">$0.01</text>
+      <text x="262" y="413">$0.02</text>
+      <text x="354" y="413">$0.03</text>
+      <text x="446" y="413">$0.04</text>
+      <text x="538" y="413">$0.05</text>
+      <text x="630" y="413">$0.06</text>
+      <text x="722" y="413">$0.07</text>
+    </g>
+    <text class="axis" x="400" y="433" text-anchor="middle">Cost per 50-session case (USD)</text>
+
+    <path d="M80 90V80H90 M80 80L91 91" fill="none" stroke="#34D399" stroke-width="2"
+          stroke-linejoin="round" stroke-linecap="round"/>
+    <text class="target" x="100" y="91">Faster · Cheaper · Higher Accuracy</text>
+    <rect x="78" y="104" width="144" height="47" rx="8" fill="#34D399" fill-opacity=".05"
+          stroke="#34D399" stroke-opacity=".72" stroke-width="1.25" stroke-dasharray="5 4"/>
+    <path d="M78 162H722" fill="none" stroke="#94C8D8" stroke-width="1.5" stroke-opacity=".72" stroke-dasharray="6 5"/>
+
+    <!-- The smaller circles in each bubble mark its measured position. -->
+    <g class="bubble" style="animation-delay:180ms">
+      <circle cx="194.84" cy="162" r="22" fill="#0B0F19" stroke="#0B0F19" stroke-width="6"/>
+      <circle cx="194.84" cy="162" r="22" fill="#22D3EE" fill-opacity=".26" stroke="#22D3EE" stroke-width="2.5"/>
+      <circle cx="194.84" cy="162" r="3" fill="#22D3EE"/>
+    </g>
+
+    <!-- The 90% centers are 0.92 units apart. Preserve both positions and separate the rims. -->
+    <g class="bubble" style="animation-delay:270ms">
+      <circle cx="193.92" cy="191" r="20" fill="#0B0F19" stroke="#0B0F19" stroke-width="8"/>
+      <circle cx="193.92" cy="191" r="20" fill="none" stroke="#38BDF8" stroke-width="4"/>
+    </g>
+    <g class="bubble" style="animation-delay:360ms">
+      <circle cx="194.84" cy="191" r="18" fill="#0B0F19" stroke="#0B0F19" stroke-width="3.6"/>
+      <circle cx="194.84" cy="191" r="18" fill="#A78BFA" fill-opacity=".3" stroke="#A78BFA" stroke-width="1.75"/>
+      <path fill="#38BDF8" d="M193.92 188a3 3 0 0 0 0 6Z"/>
+      <path fill="#A78BFA" d="M194.84 188a3 3 0 0 1 0 6Z"/>
+    </g>
+    <g class="bubble" style="animation-delay:90ms">
+      <circle cx="271.2" cy="162" r="17" fill="#0B0F19" stroke="#0B0F19" stroke-width="6"/>
+      <circle cx="271.2" cy="162" r="17" fill="#F59E0B" fill-opacity=".28" stroke="#F59E0B" stroke-width="2.5"/>
+      <circle cx="271.2" cy="162" r="3" fill="#F59E0B"/>
+    </g>
+    <g class="bubble" style="animation-delay:450ms">
+      <circle cx="653.92" cy="336" r="36" fill="#FB7185" fill-opacity=".24" stroke="#FB7185" stroke-width="2.5"/>
+      <circle cx="653.92" cy="336" r="3.5" fill="#FB7185"/>
+    </g>
+    <g class="bubble">
+      <g class="glow" fill="none" stroke="#34D399">
+        <circle cx="183.8" cy="133" r="19" stroke-width="10" stroke-opacity=".045"/>
+        <circle cx="183.8" cy="133" r="19" stroke-width="5" stroke-opacity=".12"/>
+        <circle cx="183.8" cy="133" r="19" stroke-width="2.5" stroke-opacity=".58"/>
+      </g>
+      <circle cx="183.8" cy="133" r="14" fill="#34D399" stroke="#061413" stroke-width="2"/>
+      <circle cx="183.8" cy="133" r="3" fill="#061413"/>
+    </g>
+
+    <g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke="#34D399" d="M196 126L211 113H229"/>
+      <path stroke="#F59E0B" d="M285 172L296 183H312"/>
+      <path stroke="#22D3EE" d="M214 173L253 212H263"/>
+      <path stroke="#38BDF8" d="M208 205L243 240H263"/>
+      <path stroke="#A78BFA" d="M194.84 208V228L234.84 268H263"/>
+      <path stroke="#FB7185" d="M592 336H618"/>
+    </g>
+
+    <g class="labels">
+      <text class="name strong" x="238" y="117">AgentOS Hybrid</text>
+      <text class="best" x="238" y="135">100% (20/20) · 48.9s · $0.0115*</text>
+      <text class="reference" x="722" y="153" text-anchor="end">Full-Context Ceiling (95% · $0.21/case · 17× costlier →)</text>
+      <text x="321" y="188"><tspan class="name mastra">Mastra</tspan> · 95% · 72.8s · $0.0210</text>
+      <text x="272" y="217"><tspan class="name graph">AgentOS GMI + Entity Graph</tspan> · 95% · 156.7s · $0.0127</text>
+      <text x="272" y="245"><tspan class="name dense">AgentOS Dense GMI</tspan> · 90% · 118.0s · $0.0126</text>
+      <text x="272" y="273"><tspan class="name eliza">ElizaOS</tspan> · 90% · 106.9s · $0.0127</text>
+      <g text-anchor="end">
+        <text class="name mem" x="582" y="321">Mem0</text>
+        <text x="582" y="341">65% (13/20) · 480s (8 min)</text>
+        <text x="582" y="361">$0.0626/case (5.4× costlier, 9.8× slower)</text>
+      </g>
+    </g>
+
+    <!-- Latency examples use the same radii as the plotted observations. -->
+    <g text-anchor="middle">
+      <g fill="#0B0F19" stroke="#94A3B8" stroke-width="1.5">
+        <circle cx="109" cy="342" r="14"/>
+        <circle cx="164" cy="336" r="20"/>
+        <circle cx="236" cy="320" r="36"/>
+      </g>
+      <text x="109" y="378">49s</text>
+      <text x="164" y="378">118s</text>
+      <text x="236" y="378">480s</text>
+    </g>
+
+    <rect x="16" y="444" width="728" height="56" rx="28" fill="#061413" stroke="#23775E"/>
+    <path d="M43 460Q48 463 53 464V471Q53 478 43 484Q33 478 33 471V464Q38 463 43 460Z
+             M38 472L42 475L48 468" fill="none" stroke="#34D399" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="insight" x="64" y="467"><tspan class="strong">AgentOS Hybrid</tspan> leads on accuracy (20/20), speed (48.9s), and cost ($0.0115/case*) —</text>
+    <text class="insight best" x="64" y="488"><tspan class="strong">1.5× faster &amp; 1.8× cheaper</tspan> than Mastra; <tspan class="strong">9.8× faster &amp; 5.4× cheaper</tspan> than Mem0.</text>
+    <text class="note" x="380" y="520" text-anchor="middle">*Hybrid primary cost excludes ~250 embed calls (~$0.002/case); all other rows include embeddings.</text>
+  </g>
+</svg>

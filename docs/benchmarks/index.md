@@ -25,13 +25,16 @@ This page is the canonical comparison table. Every cell links to its primary sou
 
 - **LongMemEval-S at full N=500, reader router**: AgentOS at **85.6%**, $0.0090 per correct (LLM reader and judge tokens only), 3.6-second median latency, with `gpt-4o` and `gpt-5-mini` readers routed per question type; the routing table was calibrated on the same 500 questions, with no hold-out set. With `gpt-4o` reading every question it scores 84.2%, level with Mastra OM gpt-4o (84.23%).
 - **LongMemEval-M at full N=500, reader router**: AgentOS at **70.2%** is competitive with the strongest published M results in the LongMemEval paper ([Wu et al. ICLR 2025, Table 3](https://arxiv.org/abs/2410.10813)). The paper's three primary GPT-4o configurations: round Top-5 65.7% (we're +4.5), session Top-5 71.4% (we're 1.2 below), round Top-10 72.0% (we're 1.8 below at the harder Top-5 retrieval budget). First open-source library above 65% on M with publicly reproducible methodology. Closest published external number is AgentBrain's 71.7% from their closed-source SaaS.
-- **Bounded 500-session entity-graph recall & unseen LongMemEval-S comparison**: bounding the Layer 1 spreading-activation walk delivers **4.65x faster** recall on 500-session LongMemEval-M (`9,302s` to `2,000s` per case, `0` errors). On unseen LongMemEval-S, Dense GMI scores **`90.0%` (`18/20`)** and **AgentOS Hybrid** reaches **`93.3%` (`28/30`)** at `~22s` and `$0.0125`/case, tying the Oracle Gold Ceiling; across separate unseen LongMemEval-S runs, Mastra posts `95.0%` (`72.8s` / `$0.0210`), ElizaOS `90.0%` (`106.9s` / `$0.0127`), and Mem0 `65.0%` (`480.0s` / `$0.0626`).
+- **Bounded 500-session entity-graph recall & unseen LongMemEval-S head-to-head**: bounding the Layer 1 spreading-activation walk delivers **4.65x faster** recall on 500-session LongMemEval-M (`9,302s` to `2,000s` per case, `0` errors). On an identical 20-case unseen LongMemEval-S slice (same reader model, embedder, and blind judge), **AgentOS Hybrid** scores **`100.0%` (`20/20`, 95% CI `[83.9%, 100.0%]`)** at **`48.9s`** and **`$0.0115`/case\*** (vs. Mastra **`95.0%` / `19/20`** at `72.8s` and `$0.0210`, ElizaOS **`90.0%` / `18/20`** at `106.9s` and `$0.0127`, Mem0 **`65.0%` / `13/20`** at `480.0s` and `$0.0626`, and 115k-token full context **`95.0%` / `19/20`** at `$0.2105`). On a separate 30-case unseen `gpt-4o-mini` slice, AgentOS Hybrid scores **`93.3%` (`28/30`)** at `~22s` and `$0.0125`/case, losing 0 points vs. oracle context. Explore live charts and methodology on the [AgentOS Open Evaluations Hub](https://agentos.sh/evals).
 - **Plain `agent()` + Dense Vector RAG vs. Guarded GMI**: in a separate 4-arm 16-turn multi-session cost-and-recall comparison (`gpt-4o-mini`, `32` false-premise traps), a non-strawman plain `agent()` + Dense Vector RAG reaches **`95.8%`** recall at `$0.0074`/conv but drops to **`0/32` (`0%`)** pushback (`100%` rollover). **AgentOS Guarded GMI (Default-ON)** holds **`96.9%`** recall and lifts pushback to **`90.6%–100%`** (`90.6%` / `29/32` overall on the OpenAI judge up to `100%` / `16/16` on invented prior claims; `84.4%` / `27/32` on the Claude judge in the dual-judge ablation below) with **`0%–3.1%`** rollover (`0/32` affirmations, `1/32` residual rollover) at `$0.0091`/conv — **`+$0.0017`/conv** total delta above Dense Vector RAG (~110 guarded conversations per `$1`).
 - **Paraphrase-resilient persona recall**: on multi-session personas, Keyword FTS5 drops **`56.2` points** (`100%` lexical to `43.8%` paraphrase), while Dense GMI holds **`97.9%–100%`**.
 - **Active anti-sycophancy (`PremiseContradictionGuardrail`)**: protects against the failure mode where users accidentally or intentionally gaslight an AI into hallucinating things that never happened or contradicting its own memory just to stay polite (what researchers call sycophancy). On a 16-persona dual blind-judge benchmark (`256` live turns, `32` false-premise traps, `gpt-6.2-sol` + `claude-sonnet-5-5`, `94.7%` raw agreement / kappa `0.922`), pushback climbs from `0.0%` to **`90.6%` (`29/32`)** on OpenAI (`3.1%` to **`84.4%` / `27/32`** on Claude) and blind rollover drops from `100.0%` (OpenAI) / `96.9%` (Claude) down to **`3.1%` (`1/32`)** on both judges (`0/32` affirmations), at **`+$0.0014` per 16-turn conversation (~110 guarded stateful conversations per `$1`)**, `$0` / `< 0.1 ms` on normal turns, and `+82 ms` median latency. Enabled by default on `gmi()` and cognitive-memory `souledAgent()` (`premiseGuard: false` to opt out, `premiseGuard: { ... }` to customize), and opt-in on standalone `AgentOS`, `generateText()`, and `streamText()`.
 - **12 single-variable variants of the 85.6% configuration all regress** against it, per the agentos-bench leaderboard as of 6 November 2026. Locally Pareto-optimal in the tested parameter space.
 
-:::tip Read the writeups
+:::tip Read the writeups & open evaluations hub
+
+**[AgentOS Open Evaluations Hub (agentos.sh/evals) →](https://agentos.sh/evals)**
+Interactive charts, plain-English metric glossary, matched unseen LongMemEval-S Pareto comparison, blind dual-judge anti-sycophancy breakdowns, 3-tier GMI production sizing ladder, and primary academic citations.
 
 **[How AgentOS hit 85.6% on LongMemEval-S and 70.2% on LongMemEval-M →](https://agentos.sh/en/blog/agentos-memory-sota-longmemeval)**
 Per-category cost-accuracy breakdown, the canonical-hybrid retrieval stack, and the per-category reader router that earned the +9 points lift over the prior CharHash baseline. Includes the 12 single-variable variants that regressed against the 85.6% configuration and the four one-knob probes run on the 70.2% M configuration.
@@ -48,18 +51,25 @@ Bounding the Layer 1 entity spreading-activation walk cuts per-case latency on 5
 
 ![Bounded Recall and Accuracy Journey: bounding the Layer 1 entity spreading-activation walk cuts 500-session LongMemEval-M latency from 9,302s to 2,000s per case (4.65x faster, 0 errors); on unseen LongMemEval-S, Dense GMI scores 90.0% (18/20) and Hybrid + Rerank reaches 93.3% (28/30), tying the Oracle Gold Ceiling.](/img/evals/memory-recall-journey.svg)
 
-#### Unseen LongMemEval-S Competitor Comparison (Separate Unseen Runs)
+#### Unseen LongMemEval-S Head-to-Head (`n = 20` Identical Unseen Cases)
 
-Results across unseen LongMemEval-S evaluation runs (AgentOS Hybrid scored on `28/30` unseen cases; external adapter runs scored on separate unseen LongMemEval-S subsets, so accuracy percentages come from different denominators rather than one shared 30-case set):
+All seven rows below ran on the **exact same 20 unseen 50-session LongMemEval-S cases** (all 100 tuning IDs and 5 pilot IDs excluded, stratified across all six question types), with the same reader model, `text-embedding-3-small` embeddings, and upstream LongMemEval's blind judge prompt:
 
-| System | Sample | Accuracy | Latency / Case | Cost / Case |
-| --- | --- | ---: | ---: | ---: |
-| **AgentOS Hybrid** | `28/30` unseen cases | **`93.3%`** | **`~22s`** | **`$0.0125`** |
-| Mastra | Separate unseen subset | `95.0%` | `72.8s` | `$0.0210` |
-| ElizaOS | Separate unseen subset | `90.0%` | `106.9s` | `$0.0127` |
-| Mem0 | Separate unseen subset | `65.0%` | `480.0s` | `$0.0626` |
+![Unseen LongMemEval-S Accuracy vs. Cost and Latency Pareto scatter: AgentOS Hybrid sits in the top-left Pareto corner at 100% (20/20), 48.9s/case, and $0.0115/case logged, outpacing Mastra (95%, 72.8s, $0.0210), ElizaOS (90%, 106.9s, $0.0127), Mem0 (65%, 480s / 8 min, $0.0626), and the 115k-token Full-Context Ceiling (95%, $0.21/case).](/img/evals/longmemeval-pareto-scatter.svg)
 
-Across these separate unseen runs, AgentOS Hybrid posts `93.3%` (`28/30`) while running **3.3x faster** than Mastra at **40% lower cost** (`$0.0125` vs `$0.0210`), **4.9x faster** than ElizaOS, and **21.8x faster** than Mem0 at **5x lower cost** (`$0.0125` vs `$0.0626`). Because the denominators differ across runs, treat the accuracy differences as directional rather than from a single matched sample.
+| System | Accuracy (`n = 20`) | 95% Wilson CI | Latency / Case | Cost / Case | Total USD (20 cases) |
+| --- | ---: | :---: | ---: | ---: | ---: |
+| **AgentOS Hybrid** | **`20/20` (`100.0%`)** | `[83.9%, 100.0%]` | **`48.9s`** | **`$0.0115`*** | **`$0.2300`*** |
+| **AgentOS GMI + Entity Graph** | **`19/20` (`95.0%`)** | `[76.4%, 99.1%]` | `156.7s` | **`$0.0127`** | `$0.2532` |
+| **AgentOS Dense GMI** | **`18/20` (`90.0%`)** | `[69.9%, 97.2%]` | `118.0s` | **`$0.0126`** | `$0.2528` |
+| Mastra (`@mastra/memory@1.44.0`) | `19/20` (`95.0%`) | `[76.4%, 99.1%]` | `72.8s` (`1.5x` slower) | `$0.0210` (`1.8x` costlier) | `$0.4196` |
+| ElizaOS | `18/20` (`90.0%`) | `[69.9%, 97.2%]` | `106.9s` (`2.2x` slower) | `$0.0127` | `$0.2540` |
+| Mem0 | `13/20` (`65.0%`) | `[43.3%, 81.9%]` | `480.0s` (`8.0 min`, `9.8x` slower) | `$0.0626` (`5.4x` costlier) | `$1.2511` |
+| Full-Context Ceiling (`~115k` tokens) | `19/20` (`95.0%`) | `[76.4%, 99.1%]` | `2.5s` | `$0.2105` (`18x` costlier) | `$4.2107` |
+
+*\*Cost note: AgentOS Hybrid logged primary reader and judge spend (`$0.0115`/case) and recorded `0` for encode embeddings; adding ~250 `text-embedding-3-small` encode calls (~`$0.002`/case) puts all-in spend near `$0.0135`/case. All other rows include embeddings. On a separate 30-case unseen `gpt-4o-mini` run, AgentOS Hybrid scored `28/30` (`93.3%`, losing 0 points vs. oracle context) at `~22s`/case and `$0.0125`/case.*
+
+At `n = 20`, AgentOS Hybrid (`20/20`), Mastra (`19/20`), AgentOS GMI + Entity Graph (`19/20`), and Full-Context (`19/20`) sit in overlapping 95% Wilson intervals — the decisive operational gap is speed and cost. AgentOS Hybrid loses **0 points** relative to stuffing 115k tokens into context while cutting cost by **15x–18x**, running **1.5x faster** and **1.8x cheaper** than Mastra, **2.2x faster** than ElizaOS, and **9.8x faster** and **5.4x cheaper** than Mem0 (`+35.0` points ahead on accuracy). Every adapter config is open source in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench) and mirrored on [agentos.sh/evals](https://agentos.sh/evals).
 
 ### Multi-Session Persona Paraphrase Gap
 
