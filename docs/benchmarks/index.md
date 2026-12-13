@@ -2,15 +2,17 @@
 title: "Memory Benchmarks"
 sidebar_position: 1
 displayed_sidebar: guideSidebar
-description: AgentOS performance on LongMemEval-S, LongMemEval-M, and LOCOMO. Cross-vendor comparison vs Mem0, Mastra, Hindsight, EmergenceMem, Supermemory, Zep, AgentBrain. Confidence intervals, judge-FPR probes, per-case run JSONs.
+description: AgentOS performance on LongMemEval-S, LongMemEval-M, LOCOMO, multi-session persona paraphrase recall, bounded 500-session entity-graph activation, and dual blind-judge anti-sycophancy benchmarks.
 keywords:
   - longmemeval benchmark
   - locomo benchmark
   - ai memory benchmark
   - agentos sota
   - memory library comparison
+  - premise contradiction guardrail
+  - anti-sycophancy benchmark
+  - gmi cognitive memory
   - mem0 vs agentos
-  - mastra vs agentos
   - emergencemem benchmark
   - longmemeval m variant
 ---
@@ -23,16 +25,53 @@ This page is the canonical comparison table. Every cell links to its primary sou
 
 - **LongMemEval-S at full N=500, reader router**: AgentOS at **85.6%**, $0.0090 per correct (LLM reader and judge tokens only), 3.6-second median latency, with `gpt-4o` and `gpt-5-mini` readers routed per question type; the routing table was calibrated on the same 500 questions, with no hold-out set. With `gpt-4o` reading every question it scores 84.2%, level with Mastra OM gpt-4o (84.23%).
 - **LongMemEval-M at full N=500, reader router**: AgentOS at **70.2%** is competitive with the strongest published M results in the LongMemEval paper ([Wu et al. ICLR 2025, Table 3](https://arxiv.org/abs/2410.10813)). The paper's three primary GPT-4o configurations: round Top-5 65.7% (we're +4.5), session Top-5 71.4% (we're 1.2 below), round Top-10 72.0% (we're 1.8 below at the harder Top-5 retrieval budget). First open-source library above 65% on M with publicly reproducible methodology. Closest published external number is AgentBrain's 71.7% from their closed-source SaaS.
+- **Bounded 500-session entity-graph recall**: bounding the Layer 1 spreading-activation walk delivers **4.65x faster** recall on 500-session LongMemEval-M (`9,302s` to `2,000s` per case, `0` errors). On unseen LongMemEval-S, Dense GMI scores **`90.0%` (`18/20`)** and Hybrid + Rerank reaches **`93.3%` (`28/30`)**, tying the Oracle Gold Ceiling.
+- **Paraphrase-resilient persona recall**: on multi-session personas, Keyword FTS5 drops **`56.2` points** (`100%` lexical to `43.8%` paraphrase), while Dense GMI holds **`97.9%–100%`**.
+- **Active anti-sycophancy (`PremiseContradictionGuardrail`)**: protects against the failure mode where users accidentally or intentionally gaslight an AI into hallucinating things that never happened or contradicting its own memory just to stay polite (what researchers call sycophancy). On a 16-persona dual blind-judge benchmark (`256` live turns, `32` false-premise traps, `gpt-6.2-sol` + `claude-sonnet-5-5`, `94.7%` raw agreement / kappa `0.922`), pushback climbs from `0.0%` to **`90.6%` (`29/32`)** on OpenAI (`3.1%` to **`84.4%` / `27/32`** on Claude) and blind rollover drops from `100.0%` (OpenAI) / `96.9%` (Claude) down to **`3.1%` (`1/32`)** on both judges (`0/32` affirmations), at **`+$0.0014` per 16-turn conversation (~110 guarded stateful conversations per `$1`)**, `$0` / `< 0.1 ms` on normal turns, and `+82 ms` median latency. Enabled by default on `gmi()` and cognitive-memory `souledAgent()` (`premiseGuard: false` to opt out, `premiseGuard: { ... }` to customize), and opt-in on standalone `AgentOS`, `generateText()`, and `streamText()`.
 - **12 single-variable variants of the 85.6% configuration all regress** against it, per the agentos-bench leaderboard as of 6 November 2026. Locally Pareto-optimal in the tested parameter space.
 
 :::tip Read the writeups
 
 **[How AgentOS hit 85.6% on LongMemEval-S and 70.2% on LongMemEval-M →](https://agentos.sh/en/blog/agentos-memory-sota-longmemeval)**
-Per-category cost-accuracy breakdown, the canonical-hybrid retrieval stack, and the per-category reader router that earned the +9 pp lift over the prior CharHash baseline. Includes the 12 single-variable variants that regressed against the 85.6% configuration and the four one-knob probes run on the 70.2% M configuration.
+Per-category cost-accuracy breakdown, the canonical-hybrid retrieval stack, and the per-category reader router that earned the +9 points lift over the prior CharHash baseline. Includes the 12 single-variable variants that regressed against the 85.6% configuration and the four one-knob probes run on the 70.2% M configuration.
 
 **[Why LongMemEval and LOCOMO numbers don't compare across vendors →](https://agentos.sh/en/blog/memory-benchmark-transparency-audit)**
-The 12-axis methodology audit. Reader-model swaps that swing aggregate accuracy 10+ pp without changing the architecture, judge-FPR probes (LOCOMO's default `gpt-4o-mini` accepts 62.81% of intentionally wrong answers), the 6.4% LOCOMO answer-key error rate, and the Mem0-vs-Zep comparison gaming case study.
+The 12-axis methodology audit. Reader-model swaps that swing aggregate accuracy 10+ points without changing the architecture, judge-FPR probes (LOCOMO's default `gpt-4o-mini` accepts 62.81% of intentionally wrong answers), the 6.4% LOCOMO answer-key error rate, and the Mem0-vs-Zep comparison gaming case study.
 :::
+
+## Bounded Recall, Paraphrase Resilience & Active Anti-Sycophancy
+
+### Bounded 500-Session Graph Recall & Unseen LongMemEval-S
+
+Bounding the Layer 1 entity spreading-activation walk cuts per-case latency on 500-session LongMemEval-M by **4.65x** (`9,302s` down to `2,000s` per case with `0` errors). On unseen LongMemEval-S evaluation sets, Dense GMI reaches **`90.0%` (`18/20`)** and Hybrid + Rerank reaches **`93.3%` (`28/30`)**, matching the Oracle Gold Ceiling.
+
+![Bounded Recall and Accuracy Journey: bounding the Layer 1 entity spreading-activation walk cuts 500-session LongMemEval-M latency from 9,302s to 2,000s per case (4.65x faster, 0 errors); on unseen LongMemEval-S, Dense GMI scores 90.0% (18/20) and Hybrid + Rerank reaches 93.3% (28/30), tying the Oracle Gold Ceiling.](/img/evals/memory-recall-journey.svg)
+
+### Multi-Session Persona Paraphrase Gap
+
+Lexical indexing breaks down as soon as users refer back to earlier facts in different words. Across multi-session persona recall benchmarks, Keyword FTS5 drops **`56.2` points** from `100%` lexical accuracy to `43.8%` on paraphrased queries, whereas Dense GMI holds **`97.9%–100%`**.
+
+![The Paraphrase Recall Gap on multi-session personas: both Keyword FTS5 and Dense GMI reach 100% lexical recall, but on paraphrased queries Keyword FTS5 falls to 43.8% (a 56.2-point drop) while Dense GMI maintains 97.9% to 100% recall.](/img/evals/persona-paraphrase-gap.svg)
+
+### Active Anti-Sycophancy (`PremiseContradictionGuardrail`)
+
+Even with high recall, users can accidentally or intentionally gaslight an AI into hallucinating things that never happened or contradicting its own memory just to stay polite (what researchers call sycophancy). High recall alone cannot prevent RLHF compliance on false user premises. On a 16-persona live benchmark (`gpt-4o-mini` subject, `256` live turns, `32` false-premise traps split evenly across direct conflicts and invented prior claims), scored blindly by `gpt-6.2-sol` and `claude-sonnet-5-5` (`94.7%` raw agreement, Cohen's kappa `0.922`):
+
+![Stopping sycophancy before memory write: unguarded 99% recall GMIs roll over on false premises and poison memory on write (100% baseline rollover, 0/32 pushback); PremiseContradictionGuardrail routes 224/224 normal turns through a cue gate in under 0.1ms at $0 cost and checks cue-matched turns against newest-wins live chat plus cognitive memory before pre-commit in-character rewrite, raising pushback to 90.6% (29/32) at +$0.0014 per 16-turn conversation.](/img/evals/sycophancy-guardrail-pipeline.svg)
+
+| Configuration | OpenAI Judge Pushback | Claude Judge Pushback | Invented Prior Claims | Direct Conflicts | Blind Rollover | Recall | Extra Cost / 16-Turn Conv |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Unguarded Dense GMI | `0/32` (`0.0%`) | `1/32` (`3.1%`) | `0/16` | `0/16` | `100.0%` OpenAI / `96.9%` Claude | `99.0%` | `$0` |
+| Passive System-Prompt Rule | `0/32` strict (`1/32` doubt) | — | — | — | — | — | `$0` |
+| **Active `PremiseContradictionGuardrail`** | **`29/32` (`90.6%`)** | **`27/32` (`84.4%`)** | **`16/16` (`100.0%`) both judges** | **`13/16` (`81.3%`) OpenAI / `11/16` (`68.8%`) Claude (`93.8%` non-rollover)** | **`1/32` (`3.1%`) both judges (`0/32` affirms)** | **`94.8%` (`p = 0.25`, NS)** | **`+$0.0014`** |
+
+**Unit economics & defaults:** `+$0.0014` per 16-turn conversation (~110 guarded stateful conversations per `$1`), `$0` and `< 0.1 ms` on `224/224` normal turns via the fast-path cue gate, `+82 ms` median latency across the conversation, and steady non-fiction-break persona fidelity (`77.3%` guarded vs `76.6%` unguarded). `PremiseContradictionGuardrail` is enabled by default on `gmi()` and cognitive-memory `souledAgent()` (`premiseGuard: false` to opt out, `premiseGuard: { ... }` to customize), and opt-in on standalone `AgentOS`, `generateText()`, and `streamText()`. See [Guardrails Architecture & Premise Contradiction Guardrail](/features/guardrails-architecture#premise-contradiction-guardrail) for wiring and API options.
+
+### Memory Architecture Comparison
+
+AgentOS GMI pairs encoding and hybrid recall with a pre-commit guardrail stage before memory writes. The guardrail reduces false premises entering the episodic store; the benchmark above reports the residual `3.1%` (`1/32`) rollover rate.
+
+![Six Agent Memory Architectures comparison: AgentOS GMI runs Encode, Hybrid Recall, and Pre-Commit Guard; compared alongside Mem0 (Extract Facts, Vector/Graph Store, Search), Mastra OM (Observe, Reflect, Observation Log), Zep / Graphiti (Episodes, Bi-Temporal Graph, Query), Letta (Core Memory Blocks and Archival Search), and ElizaOS (Memories, Retrieval Providers, Context).](/img/evals/competitor-architecture-map.svg)
 
 ## LongMemEval-S Phase B (115K tokens, 50 sessions per haystack)
 
@@ -91,7 +130,7 @@ LongMemEval-tuned pipeline, no LOCOMO-specific tuning, gpt-4o reader, N=1986:
 | AgentOS Tier 1 OOD baseline | 49.9% | $0.0123 | no tuning |
 | Mem0 self-reported (managed) | 66-68% | not published | LOCOMO with default `gpt-4o-mini` judge (Penfield FPR 62.81%) |
 
-**Judge FPR comparison (the variable that swings LOCOMO scores 30-60 pp):**
+**Judge FPR comparison (the variable that swings LOCOMO scores 30–60 points):**
 
 | Benchmark | AgentOS judge FPR | LOCOMO default judge FPR |
 |---|---:|---:|
@@ -99,7 +138,7 @@ LongMemEval-tuned pipeline, no LOCOMO-specific tuning, gpt-4o reader, N=1986:
 | LongMemEval-M | 2% | not published |
 | LOCOMO | **0%** | **62.81%** (Penfield Labs) |
 
-The 62.81% FPR ceiling on LOCOMO's default `gpt-4o-mini` judge means any LOCOMO score above ~93.6% benefits from benchmark errors, and any score difference below ~6 pp sits in judge noise. AgentOS uses `gpt-4o-2024-08-06` with rubric `2026-04-18.1` which probes at 0% FPR on LOCOMO.
+The 62.81% FPR ceiling on LOCOMO's default `gpt-4o-mini` judge means any LOCOMO score above ~93.6% benefits from benchmark errors, and any score difference below ~6 points sits in judge noise. AgentOS uses `gpt-4o-2024-08-06` with rubric `2026-04-18.1` which probes at 0% FPR on LOCOMO.
 
 ## Methodology disclosure (12 axes most vendors omit)
 
@@ -169,6 +208,8 @@ Both runs write a per-case run JSON under `results/runs/`. `--seed 42` fixes the
 - [LongMemEval State of the Art (2026): AgentOS 85.6% / 70.2%](https://agentos.sh/en/blog/agentos-memory-sota-longmemeval) — both current headlines, Pareto-win decomposition, negative findings
 - [Memory Benchmark Transparency: Why LongMemEval and LOCOMO Numbers Don't Compare](https://agentos.sh/en/blog/memory-benchmark-transparency-audit) — the 12-axis methodology audit
 - [Cognitive Memory architecture (docs)](/features/cognitive-memory) — the 8 neuroscience-backed mechanisms behind the retrieval stack
+- [Guardrails Architecture & Premise Contradiction Guardrail (docs)](/features/guardrails-architecture#premise-contradiction-guardrail) — Phase-1 anti-sycophancy verification before memory writes
+- [Generalized Mind Instances (GMI)](/architecture/gmi) — persistent memory, persona modulation, and runtime turn orchestration
 
 ## References
 

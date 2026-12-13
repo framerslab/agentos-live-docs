@@ -684,6 +684,38 @@ const graph = new AgentGraph(
   .compile({ deps });
 
 const result = await graph.invoke({ topic: 'quantum computing' });`,
+
+  'Premise Guardrail': `import {
+  AgentOS,
+  PremiseContradictionGuardrail,
+  createPremiseContradictionPack,
+  souledAgent,
+} from '@framers/agentos';
+
+// Enabled by default on gmi() and cognitive-memory souledAgent().
+// Stops users from gaslighting an AI into contradicting its own memory just to stay polite, at
+// +$0.0014 per 16-turn conv (~110 guarded convs per $1), $0 / <0.1ms on normal turns.
+const companion = await souledAgent({
+  runtime: 'gmi',
+  soul: './souls/advisor',
+  provider: 'openai',
+  model: 'gpt-4o-mini',
+  // Customize with premiseGuard: { ... } or opt out with premiseGuard: false
+  premiseGuard: { mode: 'sanitize', triggerMode: 'cue-gated' },
+});
+
+// Opt-in on standalone AgentOS (requires guardrailOutputMode: 'hold')
+const guard = new PremiseContradictionGuardrail({
+  mode: 'sanitize',
+  triggerMode: 'cue-gated',
+  llm: { provider: 'openai', model: 'gpt-4o-mini' },
+});
+const runtime = await AgentOS.create({
+  guardrailOutputMode: 'hold',
+  extensionManifest: {
+    packs: [{ factory: () => createPremiseContradictionPack(guard) }],
+  },
+});`,
 };
 
 function QuickStartTabs() {
@@ -791,14 +823,14 @@ const features = [
   {
     title: 'Cognitive Memory',
     description:
-      'Ebbinghaus decay, spreading activation, Baddeley-style working memory, GraphRAG retrieval and consolidation, plus 8 neuroscience-grounded mechanisms that run with a cognitiveMechanisms config and that HEXACO traits modulate.',
+      'Ebbinghaus decay, bounded entity-graph spreading activation (4.65x faster on 500-session LongMemEval-M), Baddeley-style working memory, GraphRAG retrieval (97.9%–100% paraphrase recall on Dense GMI), and 8 neuroscience-grounded mechanisms that HEXACO traits modulate.',
     link: '/features/cognitive-memory',
   },
   {
     title: 'Streaming Guardrails',
     description:
-      'Six guardrail packs: PII redaction (regex, NLP, NER and an LLM judge), ML classifiers (ONNX toxic-bert, an LLM judge or keywords), topicality (embedding similarity to allowed and blocked topics), code safety (OWASP-style rules), grounding (NLI against the retrieved sources) and a content policy rewriter (keyword checks on streamed text, then an LLM judge and rewriter that block or rewrite the final response).',
-    link: '/features/guardrails',
+      'Two-phase streaming guardrails including built-in PremiseContradictionGuardrail (enabled by default on gmi() and cognitive-memory souledAgent(), lifting false-premise pushback from 0% to 90.6% OpenAI / 3.1% to 84.4% Claude and cutting rollover from 100% OpenAI / 96.9% Claude to 3.1% at +$0.0014/conv, ~110 guarded convs per $1), plus six packs: PII redaction, ML classifiers, topicality, code safety, grounding, and content policy rewriter.',
+    link: '/features/guardrails-architecture#premise-contradiction-guardrail',
   },
   {
     title: 'Evaluation Framework',

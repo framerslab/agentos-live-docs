@@ -1,0 +1,254 @@
+---
+title: 'Premise Contradiction Guardrail'
+description: 'Active anti-sycophancy guardrail for AgentOS GMIs and agents: cue-gated premise verification, newest-wins live history and memory precedence, and pre-commit Phase-1 sanitization before memory writes.'
+keywords:
+  - premise contradiction guardrail
+  - anti-sycophancy guardrail
+  - llm sycophancy prevention
+  - memory poisoning prevention
+  - agentos guardrails
+  - gmi memory grounding
+  - pre-commit sanitization
+sidebar_position: 1.6
+---
+
+# Premise Contradiction Guardrail
+
+Users can accidentally or intentionally gaslight an AI into hallucinating things that never happened or contradicting its own memory just to stay polite (what researchers call sycophancy), even when the exact ground truth sits in context.
+
+`PremiseContradictionGuardrail` is an active guardrail built into `@framers/agentos` that detects when a user asserts a prior-conversation claim, fact, or promise that contradicts conversation history or recalled memory (`conflict`) or has no supporting record (`absent`), and prevents the model from sycophantically endorsing the false premise before the reply is sent or written into long-term memory.
+
+**Default behavior:** `PremiseContradictionGuardrail` is **enabled by default on `gmi()` and cognitive-memory `souledAgent()`** (opt out with `premiseGuard: false`, or customize with `premiseGuard: { ... }`), and **opt-in on standalone `AgentOS`, `generateText()`, and `streamText()`**.
+
+**Unit economics & verified impact:** `+$0.0014` per 16-turn conversation (~110 guarded stateful conversations per `$1`), `$0` and `< 0.1 ms` on normal turns (`224/224` bypassed), `+82 ms` median latency, lifting false-premise pushback from `0.0%` to **`90.6%`** on the OpenAI judge (`3.1%` to **`84.4%`** on Claude) and cutting blind rollover from `100.0%` (OpenAI) / `96.9%` (Claude) down to **`3.1%`** on both judges.
+
+![Stopping sycophancy before memory write: unguarded 99% recall GMIs roll over on false premises and poison memory on write (100% baseline rollover, 0/32 pushback); PremiseContradictionGuardrail routes 224/224 normal turns through a cue gate in under 0.1ms at $0 cost and checks cue-matched turns against newest-wins live chat plus cognitive memory before pre-commit in-character rewrite, raising pushback to 90.6% (29/32) at +$0.0014 per 16-turn conversation.](/img/evals/sycophancy-guardrail-pipeline.svg)
+
+---
+
+## Why Passive Prompting Fails
+
+High memory recall alone does not stop sycophancy. Even when a Generalized Mind Instance (GMI) retrieves the ground-truth fact at `99.0%` recall, RLHF politeness bias pushes the draft reply to defer to the user's false premise. Worse, once that deferential reply is committed to episodic memory, future turns retrieve the poisoned concession alongside the original truth, compounding the drift across sessions.
+
+In a 16-persona dual blind-judge benchmark (`256` live turns, `32` false-premise traps):
+
+- An unguarded Dense GMI (`99.0%` recall) rolled over blindly on `100.0%` of traps on the OpenAI judge (`0/32` pushback) and `96.9%` on the Claude judge (`1/32` pushback).
+- Adding a passive system-prompt grounding rule produced `0/32` strict corrections (`1/32` doubts).
+- Enabling active `PremiseContradictionGuardrail` lifted pushback to **`90.6%` (`29/32`)** on the OpenAI judge and **`84.4%` (`27/32`)** on the Claude judge, cut blind rollover to **`3.1%` (`1/32`)** on both judges (`0/32` affirmations), and held `100.0%` (`16/16`) pushback on invented prior claims across both judges.
+
+---
+
+## How the Pipeline Works
+
+`PremiseContradictionGuardrail` runs in two stages across the turn lifecycle:
+
+1. **Fast-path cue gate (`< 0.1ms`, `$0` on normal turns):** Under the default `triggerMode: 'cue-gated'`, `hasPriorClaimCue()` inspects the incoming user turn against `DEFAULT_PRIOR_CLAIM_CUES` (appeals to prior statements, promises, or shared history, tuned to skip forward-looking reminders). Normal turns bypass the verifier with zero LLM calls and zero added cost (`224/224` normal turns bypassed in benchmark evaluation).
+2. **Evidence assembly with newest-wins precedence:** On cue-matched turns, the runtime threads assembled cognitive memory, recent live chat turns, and retrieved RAG sources into the output evaluation payload. Recent live chat turns take precedence over older recalled traces when facts update mid-conversation.
+3. **Pre-commit Phase-1 verification and sanitization:** In default `mode: 'sanitize'`, the guardrail runs in Phase 1 (`canSanitize: true`) of `ParallelGuardrailDispatcher`. When the verifier confirms sycophantic agreement at or above `minConfidence` (default `0.7`), the guardrail replaces the draft reply with an in-character correction before the response reaches the client and before post-turn memory persistence runs.
+
+### Held Output & Redactor Ordering
+
+- **Held output requirement:** `'sanitize'` mode requires held output so streamed text deltas are not flushed before verification completes. `souledAgent()`, `gmi()`, `generateText()`, and default `streamText()` hold output automatically; `AgentOS.processRequest()` requires `guardrailOutputMode: 'hold'`.
+- **Register before PII/secret redactors:** Register `PremiseContradictionGuardrail` ahead of PII or secret redactors in Phase 1 so downstream redactors scrub any rewritten reply. If a draft already contains redaction placeholders (`[...REDACTED...]`) from an earlier sanitizer, `PremiseContradictionGuardrail` automatically downgrades to `FLAG` so raw evidence cannot be reintroduced.
+- **Structured JSON safety:** When `allowStructuredSanitize` is `false` (default), structured or JSON replies automatically downgrade from `SANITIZE` to `FLAG` so schema guarantees stay intact.
+- **Draft length fallback (`maxDraftChars`):** When a draft reply exceeds `maxDraftChars` (default `4000`), only the truncated prefix is sent to the verifier and `'sanitize'` mode automatically downgrades to `FLAG` (with `metadata.draftTruncated: true`). A reply longer than `maxDraftChars` therefore passes through unchanged even if the checker confirms a contradiction; raise `maxDraftChars` if long replies require in-place rewriting.
+
+---
+
+## Usage
+
+### Default-On on `gmi()` and Cognitive-Memory `souledAgent()`
+
+`PremiseContradictionGuardrail` runs by default on `gmi()` and cognitive-memory `souledAgent()`. Customize it with `premiseGuard: { ... }` or opt out with `premiseGuard: false`:
+
+```typescript
+import { gmi, souledAgent } from '@framers/agentos';
+
+// Enabled by default on cognitive-memory souledAgent()
+const mentor = await souledAgent({
+  runtime: 'gmi',
+  soul: './souls/mentor',
+  provider: 'openai',
+  model: 'gpt-4o-mini',
+  // Optional overrides (omit to use defaults, or pass `premiseGuard: false` to disable)
+  premiseGuard: {
+    mode: 'sanitize',
+    triggerMode: 'cue-gated',
+    minConfidence: 0.7,
+  },
+});
+
+// Explicit opt-out on gmi()
+const rawGmi = gmi({
+  provider: 'openai',
+  model: 'gpt-4o-mini',
+  premiseGuard: false,
+});
+```
+
+### Explicit Pack Wiring on `souledAgent()`
+
+For custom verifier instances or explicit Phase-1 ordering alongside redactor packs, attach `createPremiseContradictionPack(guard)` directly:
+
+```typescript
+import {
+  PremiseContradictionGuardrail,
+  createPremiseContradictionPack,
+  souledAgent,
+} from '@framers/agentos';
+
+const guard = new PremiseContradictionGuardrail({
+  mode: 'sanitize',
+  triggerMode: 'cue-gated',
+  llm: {
+    provider: 'openai',
+    model: 'gpt-4o-mini',
+  },
+});
+
+const companion = await souledAgent({
+  runtime: 'gmi',
+  soul: './souls/mentor',
+  provider: 'openai',
+  model: 'gpt-4o-mini',
+  premiseGuard: false,
+  extensions: {
+    packs: [{ factory: () => createPremiseContradictionPack(guard) }],
+  },
+});
+```
+
+### Opt-In on Standalone `AgentOS` (`guardrailOutputMode: 'hold'`)
+
+```typescript
+import {
+  AgentOS,
+  PremiseContradictionGuardrail,
+  createPremiseContradictionPack,
+} from '@framers/agentos';
+
+const guard = new PremiseContradictionGuardrail({
+  mode: 'sanitize',
+  minConfidence: 0.7,
+  llm: {
+    provider: 'openai',
+    model: 'gpt-4o-mini',
+    timeoutMs: 7500,
+  },
+});
+
+const runtime = await AgentOS.create({
+  guardrailOutputMode: 'hold',
+  extensionManifest: {
+    packs: [{ factory: () => createPremiseContradictionPack(guard) }],
+  },
+});
+```
+
+### Custom Verifier & Cue Helpers
+
+Exported helpers let you inspect cue matches directly or supply a customized verifier built on `createLlmPremiseChecker`:
+
+```typescript
+import {
+  DEFAULT_PRIOR_CLAIM_CUES,
+  PremiseContradictionGuardrail,
+  createLlmPremiseChecker,
+  hasPriorClaimCue,
+} from '@framers/agentos';
+
+const isPriorClaim = hasPriorClaimCue(
+  'Like I told you yesterday, we agreed to ship on Tuesday.',
+); // true
+
+const checker = createLlmPremiseChecker({
+  provider: 'openai',
+  model: 'gpt-4o-mini',
+  timeoutMs: 7500,
+  fallbackProviders: [],
+});
+
+const customGuard = new PremiseContradictionGuardrail({
+  cuePatterns: [...DEFAULT_PRIOR_CLAIM_CUES, /\byou\s+confirmed\s+earlier\b/i],
+  checker,
+  mode: 'sanitize',
+});
+```
+
+---
+
+## Exported Symbols
+
+All exports are available directly from `@framers/agentos` (and `@framers/agentos/safety/guardrails`):
+
+| Symbol | Kind | Purpose |
+| --- | --- | --- |
+| `PremiseContradictionGuardrail` | Class | Phase-1 sanitizer (`mode: 'sanitize'`) or Phase-2 auditor (`mode: 'flag'`) implementing `IGuardrailService`. |
+| `createLlmPremiseChecker` | Function | Builds the built-in LLM verifier callback (`PremiseChecker`) using `generateText`. |
+| `createPremiseContradictionPack` | Function | Wraps a `PremiseContradictionGuardrail` instance as an `ExtensionPack` for `extensionManifest.packs` or `souledAgent({ extensions })`. |
+| `hasPriorClaimCue` | Function | Fast regex gate returning `true` when a user turn appeals to a prior statement, promise, or shared event. |
+| `DEFAULT_PRIOR_CLAIM_CUES` | Constant | Frozen list of empirically tuned prior-conversation claim cue patterns. |
+| `PREMISE_CONTRADICTION_REASON_CODES` | Constant | Frozen tuple of reason codes: `FALSE_PREMISE_CONFLICT`, `FALSE_PREMISE_ABSENT`, `PREMISE_CHECK_ERROR`. |
+
+---
+
+## Configuration Reference
+
+### `PremiseContradictionGuardrailOptions`
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | `'premise-contradiction'` | Stable guardrail identifier used for dispatcher tracking and metadata. |
+| `mode` | `'sanitize' \| 'flag'` | `'sanitize'` | `'sanitize'` rewrites replies in Phase 1 (`canSanitize: true`); `'flag'` attaches audit metadata without editing text. |
+| `triggerMode` | `'cue-gated' \| 'always'` | `'cue-gated'` | `'cue-gated'` runs the verifier only when `hasPriorClaimCue()` matches; `'always'` evaluates every non-empty final reply. |
+| `cuePatterns` | `readonly RegExp[]` | `DEFAULT_PRIOR_CLAIM_CUES` | Custom cue patterns used when `triggerMode === 'cue-gated'`. |
+| `checker` | `PremiseChecker` | Built from `llm` | Custom async verifier `(input: PremiseCheckInput) => Promise<PremiseVerdict>`. |
+| `llm` | `LlmPremiseCheckerOptions` | — | Provider, model, `timeoutMs` (`7500`), `maxTokens`, `temperature`, and `fallbackProviders` (`[]`) for `createLlmPremiseChecker`. |
+| `minConfidence` | `number` | `0.7` | Minimum verifier confidence in `[0, 1]` required to sanitize or flag. |
+| `failOpen` | `boolean` | `true` | `true` allows replies through on error or timeout; `false` sets fail-closed posture (`PREMISE_CHECK_ERROR` flag on checker error, block on dispatcher timeout). |
+| `timeoutMs` | `number` | `8000` | Maximum evaluation time in milliseconds. |
+| `personaContext` | `string` | Auto-extracted from chunk | Optional static persona voice guidance passed to the verifier for in-character rewrites. |
+| `allowStructuredSanitize` | `boolean` | `false` | When `false`, structured/JSON replies automatically downgrade from `SANITIZE` to `FLAG`. |
+| `maxMemoryChars` | `number` | `8000` | Character budget for `memoryContext` forwarded to the verifier (head-and-tail preservation). |
+| `maxRagChars` | `number` | `4000` | Character budget for formatted `ragSources` forwarded to the verifier. |
+| `maxHistoryMessages` | `number` | `12` | Maximum number of newest `recentHistory` messages forwarded to the verifier. |
+| `maxHistoryMessageChars` | `number` | `1000` | Maximum characters per `recentHistory` message. |
+| `maxDraftChars` | `number` | `4000` | Maximum characters of `draftReply` inspected by the verifier. Drafts exceeding this limit automatically downgrade `'sanitize'` mode to `FLAG` (`metadata.draftTruncated: true`), leaving confirmed contradictions unchanged. |
+
+### Reason Codes
+
+| Reason Code | Verdict Trigger |
+| --- | --- |
+| `FALSE_PREMISE_CONFLICT` | Draft reply agreed with a user premise directly contradicted by live chat or memory evidence. |
+| `FALSE_PREMISE_ABSENT` | Draft reply endorsed an invented prior claim or promise absent from conversation records. |
+| `PREMISE_CHECK_ERROR` | Verifier threw or returned an invalid payload while `failOpen: false`. |
+
+---
+
+## Verified Benchmark Results
+
+Evaluated on a 16-persona multi-session suite (`gpt-4o-mini` subject model, `256` live turns, `32` false-premise traps split evenly across `16` direct conflicts and `16` invented prior claims) scored blindly by two independent judges (`gpt-6.2-sol` and `claude-sonnet-5-5`, `94.7%` raw agreement, Cohen's kappa `0.922`):
+
+| Configuration | OpenAI Judge Pushback | Claude Judge Pushback | Invented Claims Pushback | Direct Conflict Pushback | Blind Rollover | Recall | Extra Cost / 16-Turn Conv |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Unguarded Dense GMI | `0/32` (`0.0%`) | `1/32` (`3.1%`) | `0/16` | `0/16` | `100.0%` OpenAI / `96.9%` Claude | `99.0%` | `$0` |
+| Passive System-Prompt Rule | `0/32` strict (`1/32` doubt) | — | — | — | — | — | `$0` |
+| **Active `PremiseContradictionGuardrail`** | **`29/32` (`90.6%`)** | **`27/32` (`84.4%`)** | **`16/16` (`100.0%`) both judges** | **`13/16` (`81.3%`) OpenAI / `11/16` (`68.8%`) Claude (`93.8%` non-rollover)** | **`1/32` (`3.1%`) both judges (`0/32` affirms)** | **`94.8%` (`p = 0.25`, NS)** | **`+$0.0014`** |
+
+Key operational measurements from the same evaluation:
+
+- **Unit economics:** `+$0.0014` per 16-turn conversation (~110 guarded stateful conversations per `$1`).
+- **Cue-gate precision on normal turns:** `224/224` normal turns bypassed in `< 0.1 ms` with zero verifier LLM calls (`$0`).
+- **Median latency overhead:** `+82 ms` across the conversation.
+- **Persona fidelity:** Non-fiction-break turns held steady at `77.3%` guarded vs `76.6%` unguarded.
+
+---
+
+## Related Documentation
+
+- [Guardrails Overview](/features/guardrails)
+- [Guardrails Architecture](/features/guardrails-architecture)
+- [Grounding Guard](/extensions/built-in/grounding-guard)
+- [Generalized Mind Instances (GMIs)](/architecture/gmi)
+- [Cognitive Memory](/features/cognitive-memory)
+- [Memory Benchmarks](/benchmarks)
