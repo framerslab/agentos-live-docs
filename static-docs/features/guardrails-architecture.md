@@ -101,7 +101,7 @@ Users can accidentally or intentionally gaslight an AI into hallucinating things
 - **Fast-path cue gate (`< 0.1 ms`, `$0` on normal turns):** `hasPriorClaimCue()` matches appeals to prior statements, promises, or shared history against `DEFAULT_PRIOR_CLAIM_CUES`. Normal turns bypass verification completely (`224/224` bypassed in benchmark evaluation).
 - **Newest-wins live chat and memory precedence:** On cue-matched turns, assembled cognitive memory, recent live chat turns, and RAG sources are passed to `createLlmPremiseChecker()` (or a custom `checker`). Live chat turns take precedence over older recalled traces when facts update mid-conversation.
 - **Pre-commit Phase-1 sanitization:** In default `mode: 'sanitize'`, confirmed contradictions (`FALSE_PREMISE_CONFLICT`) and unrecorded claims (`FALSE_PREMISE_ABSENT`) are rewritten in character before client emission and before post-turn memory persistence, breaking the sycophancy amplification loop.
-- **Held output and Phase-1 ordering:** `souledAgent()`, `gmi()`, `generateText()`, and default `streamText()` hold output automatically; `AgentOS.processRequest()` requires `guardrailOutputMode: 'hold'`. Register `PremiseContradictionGuardrail` ahead of PII/secret redactors so redactors scrub any rewritten text. If a draft already carries `[...REDACTED...]` placeholders or structured JSON output (`allowStructuredSanitize: false`), sanitization automatically downgrades to `FLAG`.
+- **Held output and Phase-1 ordering:** `souledAgent()`, `gmi()`, `generateText()`, and default `streamText()` hold output automatically; `AgentOS.processRequest()` requires `guardrailOutputMode: 'hold'`. Register `PremiseContradictionGuardrail` ahead of PII/secret redactors so redactors scrub any rewritten text. If a draft already carries `[...REDACTED...]` placeholders, exceeds `maxDraftChars` (default `4000`), or holds structured JSON output (`allowStructuredSanitize: false`), sanitization automatically downgrades to `FLAG` so raw text is not reintroduced or truncated during rewriting.
 
 ```typescript
 import {
@@ -115,7 +115,7 @@ import {
 // Customize with `premiseGuard: { ... }` or opt out with `premiseGuard: false`
 const advisor = await souledAgent({
   runtime: 'gmi',
-  soulDir: './souls/advisor',
+  soul: './souls/advisor',
   provider: 'openai',
   model: 'gpt-4o-mini',
   premiseGuard: { mode: 'sanitize', triggerMode: 'cue-gated' },
