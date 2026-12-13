@@ -62,14 +62,14 @@ All seven rows below ran on the **exact same 20 unseen 50-session LongMemEval-S 
 | **AgentOS Hybrid** | **`20/20` (`100.0%`)** | `[83.9%, 100.0%]` | **`48.9s`** | **`$0.0115`*** | **`$0.2300`*** |
 | **AgentOS GMI + Entity Graph** | **`19/20` (`95.0%`)** | `[76.4%, 99.1%]` | `156.7s` | **`$0.0127`** | `$0.2532` |
 | **AgentOS Dense GMI** | **`18/20` (`90.0%`)** | `[69.9%, 97.2%]` | `118.0s` | **`$0.0126`** | `$0.2528` |
-| Mastra (`@mastra/memory@1.44.0`) | `19/20` (`95.0%`) | `[76.4%, 99.1%]` | `72.8s` (`1.5x` slower) | `$0.0210` (`1.8x` costlier) | `$0.4196` |
+| Mastra (`@mastra/memory@1.44.0`) | `19/20` (`95.0%`) | `[76.4%, 99.1%]` | `72.8s` (`1.5x` slower) | `$0.0210` (`1.8x` logged / `~1.6x` all-in) | `$0.4196` |
 | ElizaOS | `18/20` (`90.0%`) | `[69.9%, 97.2%]` | `106.9s` (`2.2x` slower) | `$0.0127` | `$0.2540` |
-| Mem0 | `13/20` (`65.0%`) | `[43.3%, 81.9%]` | `480.0s` (`8.0 min`, `9.8x` slower) | `$0.0626` (`5.4x` costlier) | `$1.2511` |
-| Full-Context Ceiling (`~115k` tokens) | `19/20` (`95.0%`) | `[76.4%, 99.1%]` | `2.5s` | `$0.2105` (`18x` costlier) | `$4.2107` |
+| Mem0 | `13/20` (`65.0%`) | `[43.3%, 81.9%]` | `480.0s` (`8.0 min`, `9.8x` slower) | `$0.0626` (`5.4x` logged / `~4.6x` all-in) | `$1.2511` |
+| Full-Context Ceiling (`~115k` tokens) | `19/20` (`95.0%`) | `[76.4%, 99.1%]` | `2.5s` | `$0.2105` (`18x` logged / `~15.6x` all-in) | `$4.2107` |
 
 *\*Cost note: AgentOS Hybrid logged primary reader and judge spend (`$0.0115`/case) and recorded `0` for encode embeddings; adding ~250 `text-embedding-3-small` encode calls (~`$0.002`/case) puts all-in spend near `$0.0135`/case. All other rows include embeddings. On a separate 30-case unseen `gpt-4o-mini` run, AgentOS Hybrid scored `28/30` (`93.3%`, losing 0 points vs. oracle context) at `~22s`/case and `$0.0125`/case.*
 
-At `n = 20`, AgentOS Hybrid (`20/20`), Mastra (`19/20`), AgentOS GMI + Entity Graph (`19/20`), and Full-Context (`19/20`) sit in overlapping 95% Wilson intervals — the decisive operational gap is speed and cost. AgentOS Hybrid loses **0 points** relative to stuffing 115k tokens into context while cutting cost by **15x–18x**, running **1.5x faster** and **1.8x cheaper** than Mastra, **2.2x faster** than ElizaOS, and **9.8x faster** and **5.4x cheaper** than Mem0 (`+35.0` points ahead on accuracy). Every adapter config is open source in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench) and mirrored on [agentos.sh/evals](https://agentos.sh/evals).
+At `n = 20`, AgentOS Hybrid (`20/20`), Mastra (`19/20`), AgentOS GMI + Entity Graph (`19/20`), and Full-Context (`19/20`) sit in overlapping 95% Wilson intervals — the decisive operational gap is speed and cost. AgentOS Hybrid loses **0 points** relative to stuffing 115k tokens into context while cutting cost by **~15.6x all-in** (`18x` logged), running **1.5x faster** and **~1.6x cheaper all-in** (`1.8x` logged) than Mastra, **2.2x faster** than ElizaOS, and **9.8x faster** and **~4.6x cheaper all-in** (`5.4x` logged) than Mem0 (`+35.0` points ahead on accuracy). Every adapter config is open source in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench) and mirrored on [agentos.sh/evals](https://agentos.sh/evals).
 
 ### Multi-Session Persona Paraphrase Gap
 
