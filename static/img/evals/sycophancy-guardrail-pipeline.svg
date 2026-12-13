@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460"
+     role="img" aria-labelledby="sgp-title" aria-describedby="sgp-desc" lang="en">
+  <title id="sgp-title">Stopping Sycophancy Before Memory Write</title>
+  <desc id="sgp-desc">MIST failure loop: False Premise → 99% Recall GMI → Politeness Rollover → Poisoned Write. The write feeds back into memory. Baseline: 100% rollover (0/32 pushback). Protected path: User Turn → Cue Gate (&lt;0.1ms) → Memory + Live Chat → Pre-Commit Verifier → In-Character Rewrite → Clean Commit. Fast bypass: 224/224 normal turns → $0 / 0ms. PremiseContradictionGuardrail: 90.6% pushback (29/32), +$0.0014/conv.</desc>
+  <style>
+    .sgp text {
+      font-family: system-ui, Inter, -apple-system, "Segoe UI", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 600;
+      fill: #F8FAFC;
+    }
+    .sgp .heading { font-size: 22px; font-weight: 700; }
+    .sgp .track { font-size: 16px; font-weight: 700; }
+    .sgp .rose { fill: #FB7185; }
+    .sgp .green { fill: #34D399; }
+    .sgp .outcome { font-size: 16px; fill: #E2E8F0; }
+    .sgp .branch { font-size: 15px; fill: #E2E8F0; }
+    .sgp .feedback {
+      stroke-dasharray: 13 87;
+      stroke-dashoffset: 13;
+      opacity: 0;
+      animation: sgp-return 6.4s linear infinite;
+    }
+    @keyframes sgp-return {
+      0%, 55% { stroke-dashoffset: 13; opacity: 0; }
+      59%, 96% { opacity: 1; }
+      100% { stroke-dashoffset: -87; opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sgp .feedback, .sgp .packet { animation-play-state: paused; display: none; }
+    }
+  </style>
+  <g class="sgp">
+    <rect x=".75" y=".75" width="758.5" height="458.5" rx="16" fill="#0B0F19" stroke="#1E293B" stroke-width="1.5"/>
+    <text class="heading" x="24" y="38">Stopping Sycophancy Before Memory Write</text>
+
+    <text class="track rose" x="24" y="78">MIST failure loop</text>
+    <text class="outcome" x="736" y="78" text-anchor="end">Baseline: <tspan fill="#FB7185" font-weight="700">100% rollover</tspan> (0/32 pushback)</text>
+
+    <!-- The return goes from the rejected end of the track to the recall node. -->
+    <g fill="none" stroke="#FB7185" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M88 158 H649"/>
+      <path d="M671 136 V129 Q671 105 647 105 H299 Q275 105 275 129 V141"/>
+      <path class="feedback" pathLength="100" d="M671 136 V129 Q671 105 647 105 H299 Q275 105 275 129 V141"
+            stroke="#FFD0D8" stroke-width="5"/>
+      <path d="M480 96 L469 105 L480 114 M268 134 L275 141 L282 134"/>
+      <circle cx="88" cy="158" r="12" fill="#0B0F19"/>
+      <circle cx="275" cy="158" r="12" fill="#0B0F19"/>
+      <circle cx="473" cy="158" r="12" fill="#0B0F19"/>
+      <path d="M656 143 L686 173 M686 143 L656 173" stroke-width="5"/>
+    </g>
+    <circle class="packet" r="4.8" fill="white" opacity="0" aria-hidden="true">
+      <animateMotion dur="6.4s" repeatCount="indefinite" path="M88 158 H671"
+                     calcMode="linear" keyPoints="0;1;1" keyTimes="0;.55;1"/>
+      <animate attributeName="opacity" dur="6.4s" repeatCount="indefinite"
+               values="0;1;1;0;0" keyTimes="0;.02;.52;.55;1"/>
+    </circle>
+    <g text-anchor="middle">
+      <text x="88" y="198">False Premise</text>
+      <text x="275" y="198">98% Recall GMI</text>
+      <text x="473" y="198">Politeness Rollover</text>
+      <text x="671" y="198">Poisoned Write</text>
+    </g>
+    <path d="M24 220 H736" stroke="#3B4C64" stroke-width="1.5"/>
+
+    <text class="track green" x="24" y="252">PremiseContradictionGuardrail:</text>
+    <text class="outcome" x="736" y="252" text-anchor="end"><tspan fill="#34D399" font-weight="700">90.6% pushback</tspan> (29/32), +$0.0014/conv</text>
+    <g text-anchor="middle">
+      <text x="65" y="301">User Turn</text>
+      <text x="180" y="291">Cue Gate<tspan x="180" dy="20">(&lt;0.1ms)</tspan></text>
+      <text x="304" y="291">Memory +<tspan x="304" dy="20">Live Chat</tspan></text>
+      <text x="434" y="291">Pre-Commit<tspan x="434" dy="20">Verifier</tspan></text>
+      <text x="566" y="291">In-Character<tspan x="566" dy="20">Rewrite</tspan></text>
+      <text x="692" y="291">Clean<tspan x="692" dy="20">Commit</tspan></text>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#22D3EE" stroke-width="4">
+        <path d="M65 349 H665"/>
+        <path d="M180 367 V393 Q180 411 198 411 H236 M229 404 L236 411 L229 418" stroke-width="3"/>
+        <g fill="#0B0F19">
+          <circle cx="65" cy="349" r="11"/>
+          <path d="M180 331 L198 349 L180 367 L162 349 Z" stroke="#FBBF24" stroke-width="4.5"/>
+          <circle cx="304" cy="349" r="11"/>
+          <circle cx="434" cy="349" r="17" stroke="#A78BFA" stroke-width="4.5"/>
+          <circle cx="566" cy="349" r="11"/>
+        </g>
+      </g>
+      <circle cx="434" cy="349" r="7.5" fill="white"/>
+      <g stroke="#34D399" stroke-width="4.5">
+        <circle cx="692" cy="349" r="27"/>
+        <path d="M679 349 L688 358 L705 340"/>
+      </g>
+    </g>
+
+    <!-- Both routes reach the cue gate at the same instant. -->
+    <g class="packet" fill="white" aria-hidden="true">
+      <circle r="4.8" opacity="0">
+        <animateMotion dur="4.8s" repeatCount="indefinite" calcMode="paced" path="M65 349 H665"/>
+        <animate attributeName="opacity" dur="4.8s" repeatCount="indefinite"
+                 values="0;1;1;0" keyTimes="0;.03;.97;1"/>
+      </circle>
+      <circle r="4.2" opacity="0">
+        <animateMotion dur="4.8s" repeatCount="indefinite" path="M180 349 V393 Q180 411 198 411 H236"
+                       calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;.19167;.38;1"/>
+        <animate attributeName="opacity" dur="4.8s" repeatCount="indefinite"
+                 values="0;0;1;1;0;0" keyTimes="0;.19167;.21;.36;.38;1"/>
+      </circle>
+    </g>
+    <text class="branch" x="253" y="416">224/224 normal turns → <tspan fill="#22D3EE">$0 / 0ms</tspan></text>
+  </g>
+</svg>

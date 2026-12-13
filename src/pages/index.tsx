@@ -684,6 +684,31 @@ const graph = new AgentGraph(
   .compile({ deps });
 
 const result = await graph.invoke({ topic: 'quantum computing' });`,
+
+  'Premise Guardrail': `import {
+  PremiseContradictionGuardrail,
+  createPremiseContradictionPack,
+  souledAgent,
+} from '@framers/agentos';
+
+// Active pre-commit anti-sycophancy verification. Normal turns bypass
+// in under 0.1ms at $0; cue-matched turns verify against newest-wins
+// live chat + cognitive memory before writing to memory.
+const guard = new PremiseContradictionGuardrail({
+  mode: 'sanitize',
+  triggerMode: 'cue-gated',
+  llm: { provider: 'openai', model: 'gpt-4o-mini' },
+});
+
+const companion = await souledAgent({
+  runtime: 'gmi',
+  soulDir: './souls/advisor',
+  provider: 'openai',
+  model: 'gpt-4o-mini',
+  extensions: {
+    packs: [{ factory: () => createPremiseContradictionPack(guard) }],
+  },
+});`,
 };
 
 function QuickStartTabs() {
@@ -791,14 +816,14 @@ const features = [
   {
     title: 'Cognitive Memory',
     description:
-      'Ebbinghaus decay, spreading activation, Baddeley-style working memory, GraphRAG retrieval and consolidation, plus 8 neuroscience-grounded mechanisms that run with a cognitiveMechanisms config and that HEXACO traits modulate.',
+      'Ebbinghaus decay, bounded entity-graph spreading activation (4.65x faster on 500-session LongMemEval-M), Baddeley-style working memory, GraphRAG retrieval (97.9%–100% paraphrase recall on Dense GMI), and 8 neuroscience-grounded mechanisms that HEXACO traits modulate.',
     link: '/features/cognitive-memory',
   },
   {
     title: 'Streaming Guardrails',
     description:
-      'Six guardrail packs: PII redaction (regex, NLP, NER and an LLM judge), ML classifiers (ONNX toxic-bert, an LLM judge or keywords), topicality (embedding similarity to allowed and blocked topics), code safety (OWASP-style rules), grounding (NLI against the retrieved sources) and a content policy rewriter (keyword checks on streamed text, then an LLM judge and rewriter that block or rewrite the final response).',
-    link: '/features/guardrails',
+      'Two-phase streaming guardrails including the built-in PremiseContradictionGuardrail (active pre-commit anti-sycophancy lifting false-premise pushback from 0% to 90.6% and cutting rollover to 3.1% at +$0.0014/conv), plus six packs: PII redaction, ML classifiers, topicality, code safety, grounding, and content policy rewriter.',
+    link: '/features/guardrails-architecture#premise-contradiction-guardrail',
   },
   {
     title: 'Evaluation Framework',

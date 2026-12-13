@@ -319,9 +319,16 @@ The NLI function is made once and shared through the [`ISharedServiceRegistry`](
 
 ---
 
+## Pairing with `PremiseContradictionGuardrail`
+
+`Grounding Guard` verifies factual claims in model output against retrieved RAG documents (`ragSources`) in Phase 2 (`FLAG` or `BLOCK`). For multi-session conversational agents and Generalized Mind Instances (GMIs) facing user-injected false premises or sycophancy traps, pair it with the built-in [`PremiseContradictionGuardrail`](/features/guardrails-architecture#premise-contradiction-guardrail), which runs in Phase 1 before memory writes using a fast cue gate (`< 0.1ms`, `$0` on normal turns), newest-wins live chat and cognitive memory precedence, and pre-commit in-character sanitization.
+
+---
+
 ## Related Documentation
 
 - [Guardrails](/features/guardrails)
+- [Guardrails Architecture & Premise Contradiction Guardrail](/features/guardrails-architecture#premise-contradiction-guardrail)
 - [Extension Architecture](/extensions/extension-architecture)
 - [Extensions Overview](/extensions)
 - [RAG Memory](/features/rag-memory)

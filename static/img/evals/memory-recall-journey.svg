@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" viewBox="0 0 760 360"
+     role="img" aria-labelledby="mrj-title" aria-describedby="mrj-desc" lang="en">
+  <title id="mrj-title">Bounded Recall &amp; Accuracy Journey</title>
+  <desc id="mrj-desc">Stations 1 and 2 measure latency per case on 500-session LongMemEval-M. The unbounded 3-hop walk took 9,302s. The bounded walk in PR #1096 took 2,000s, 4.65x faster with 0 errors. Stations 3 and 4 measure recall accuracy on unseen LongMemEval-S. Dense GMI scored 90.0% (18/20). Hybrid + Rerank scored 93.3% (28/30), tying the Oracle Gold Ceiling.</desc>
+  <style>
+    .mrj text {
+      font-family: system-ui, Inter, -apple-system, "Segoe UI", sans-serif;
+      font-variant-numeric: tabular-nums;
+      fill: #F8FAFC;
+    }
+    .mrj .heading { font-size: 22px; font-weight: 700; }
+    .mrj .group { font-size: 15px; font-weight: 600; fill: #DDE6F3; }
+    .mrj .label { font-size: 15px; font-weight: 600; }
+    .mrj .metric { font-size: 20px; font-weight: 700; fill: currentColor; }
+    .mrj .note { font-size: 14px; font-weight: 500; fill: #CBD5E1; }
+    .mrj .pulse {
+      stroke: white;
+      stroke-dasharray: 9 91;
+      opacity: .55;
+      animation: mrj-sweep 2.8s linear infinite;
+    }
+    .mrj .channel { animation-delay: -.93s; }
+    .mrj .exit { animation-delay: -1.86s; }
+    @keyframes mrj-sweep {
+      from { stroke-dashoffset: 9; }
+      to   { stroke-dashoffset: -91; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mrj .pulse, .mrj .packet { animation-play-state: paused; display: none; }
+    }
+  </style>
+  <g class="mrj">
+    <rect x=".75" y=".75" width="758.5" height="358.5" rx="16" fill="#0B0F19" stroke="#1E293B" stroke-width="1.5"/>
+    <text class="heading" x="24" y="38">Bounded Recall &amp; Accuracy Journey</text>
+
+    <!-- The two braces mark different benchmarks and units. -->
+    <g text-anchor="middle">
+      <text class="group" x="211" y="76">500-session latency</text>
+      <text class="group" x="577" y="76">Unseen LongMemEval-S recall accuracy</text>
+      <path d="M24 96 V89 H398 V96 M418 96 V89 H736 V96"
+            fill="none" stroke="#60748E" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M408 105 V151 M408 189 V336" fill="none" stroke="#344459" stroke-dasharray="3 5" stroke-width="1.5"/>
+    </g>
+
+    <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Six leaves, three merges, then the common handoff. -->
+      <g stroke="#FBBF24">
+        <path d="M38 110 H67 C80 110 76 122 91 122
+                 M38 134 H67 C80 134 76 122 91 122
+                 M38 158 H67 C80 158 76 170 91 170
+                 M38 182 H67 C80 182 76 170 91 170
+                 M38 206 H67 C80 206 76 218 91 218
+                 M38 230 H67 C80 230 76 218 91 218"/>
+        <path d="M91 122 H132 C174 122 164 170 212 170
+                 M91 170 H212 M91 218 H132 C174 218 164 170 212 170"/>
+        <path class="pulse" pathLength="100" d="M38 110 H67 C80 110 76 122 91 122 H132 C174 122 164 170 212 170"/>
+        <g fill="#0B0F19">
+          <circle cx="38" cy="110" r="6.5"/><circle cx="38" cy="134" r="6.5"/>
+          <circle cx="38" cy="158" r="6.5"/><circle cx="38" cy="182" r="6.5"/>
+          <circle cx="38" cy="206" r="6.5"/><circle cx="38" cy="230" r="6.5"/>
+          <circle cx="113" cy="122" r="8"/><circle cx="113" cy="170" r="8"/><circle cx="113" cy="218" r="8"/>
+        </g>
+      </g>
+      <g stroke="#22D3EE">
+        <path d="M212 170 C239 170 240 150 273 150 H431 C462 150 460 170 490 170
+                 M212 170 H490
+                 M212 170 C239 170 240 190 273 190 H431 C462 190 460 170 490 170"/>
+        <path class="pulse channel" pathLength="100" d="M212 170 C239 170 240 190 273 190 H431 C462 190 460 170 490 170"/>
+      </g>
+      <path stroke="#34D399" d="M490 170 H663"/>
+      <path class="pulse exit" pathLength="100" d="M490 170 H663"/>
+      <circle cx="212" cy="170" r="8" fill="white"/>
+      <g fill="#0B0F19" stroke-width="5">
+        <g stroke="#A78BFA">
+          <circle cx="490" cy="170" r="32"/>
+          <circle cx="490" cy="170" r="17" stroke-width="3.5"/>
+        </g>
+        <g stroke="#34D399">
+          <circle cx="663" cy="170" r="45"/>
+          <circle cx="663" cy="170" r="28"/>
+        </g>
+      </g>
+    </g>
+    <g class="packet" fill="white" aria-hidden="true">
+      <circle r="5" opacity="0">
+        <animateMotion dur="5.6s" repeatCount="indefinite" calcMode="paced"
+          path="M38 110 H67 C80 110 76 122 91 122 H132 C174 122 164 170 212 170 C239 170 240 150 273 150 H431 C462 150 460 170 490 170 H663"/>
+        <animate attributeName="opacity" dur="5.6s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.04;.96;1"/>
+      </circle>
+      <circle r="5" opacity="0">
+        <animateMotion begin="-2.8s" dur="5.6s" repeatCount="indefinite" calcMode="paced"
+          path="M38 230 H67 C80 230 76 218 91 218 H132 C174 218 164 170 212 170 C239 170 240 190 273 190 H431 C462 190 460 170 490 170 H663"/>
+        <animate attributeName="opacity" begin="-2.8s" dur="5.6s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.04;.96;1"/>
+      </circle>
+    </g>
+
+    <g text-anchor="middle">
+      <g color="#FBBF24">
+        <text class="label" x="112" y="265" textLength="174" lengthAdjust="spacingAndGlyphs">Unbounded 3-Hop Walk</text>
+        <text class="metric" x="112" y="296">9,302s / case</text>
+        <text class="note" x="116" y="323" textLength="193" lengthAdjust="spacingAndGlyphs">500-session LongMemEval-M</text>
+      </g>
+      <g color="#22D3EE">
+        <text class="label" x="303" y="265" textLength="184" lengthAdjust="spacingAndGlyphs">Bounded Walk (PR #1096)</text>
+        <text class="metric" x="303" y="296" textLength="182" lengthAdjust="spacingAndGlyphs"><tspan font-size="18">2,000s · 4.65x faster</tspan></text>
+        <text class="note" x="303" y="323">0 errors</text>
+      </g>
+      <g color="#A78BFA">
+        <text class="label" x="490" y="265">Dense GMI</text>
+        <text class="metric" x="490" y="296">90.0% (18/20)</text>
+        <text class="note" x="495" y="323" textLength="154" lengthAdjust="spacingAndGlyphs">unseen LongMemEval-S</text>
+      </g>
+      <g color="#34D399">
+        <text class="label" x="663" y="265">Hybrid + Rerank</text>
+        <text class="metric" x="663" y="296">93.3% (28/30)</text>
+        <text class="note" x="663" y="323">ties Oracle Gold Ceiling</text>
+      </g>
+    </g>
+  </g>
+</svg>
