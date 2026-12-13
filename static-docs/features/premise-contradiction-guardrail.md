@@ -14,7 +14,13 @@ sidebar_position: 1.6
 
 # Premise Contradiction Guardrail
 
-`PremiseContradictionGuardrail` is an active, opt-in guardrail built into `@framers/agentos` that detects when a user asserts a prior-conversation claim, fact, or promise that contradicts conversation history or recalled memory (`conflict`) or has no supporting record (`absent`), and prevents the model from sycophantically endorsing the false premise before the reply is sent or written into long-term memory.
+**AI sycophancy (the "yes-man" bug)** happens when an AI agrees with things a user never said or contradicts its own memory just to sound polite, even while holding the exact truth in context.
+
+`PremiseContradictionGuardrail` is an active guardrail built into `@framers/agentos` that detects when a user asserts a prior-conversation claim, fact, or promise that contradicts conversation history or recalled memory (`conflict`) or has no supporting record (`absent`), and prevents the model from sycophantically endorsing the false premise before the reply is sent or written into long-term memory.
+
+**Default behavior:** `PremiseContradictionGuardrail` is **enabled by default on `gmi()` and cognitive-memory `souledAgent()`** (opt out with `premiseGuard: false`, or customize with `premiseGuard: { ... }`), and **opt-in on standalone `AgentOS`, `generateText()`, and `streamText()`**.
+
+**Unit economics & verified impact:** `+$0.0014` per 16-turn conversation (~110 guarded stateful conversations per `$1`), `$0` and `< 0.1 ms` on normal turns (`224/224` bypassed), `+82 ms` median latency, lifting false-premise pushback from `0.0%` to **`90.6%`** on the OpenAI judge (`3.1%` to **`84.4%`** on Claude) and cutting blind rollover from `100.0%` to **`3.1%`** on both judges.
 
 ![Stopping sycophancy before memory write: unguarded 99% recall GMIs roll over on false premises and poison memory on write (100% baseline rollover, 0/32 pushback); PremiseContradictionGuardrail routes 224/224 normal turns through a cue gate in under 0.1ms at $0 cost and checks cue-matched turns against newest-wins live chat plus cognitive memory before pre-commit in-character rewrite, raising pushback to 90.6% (29/32) at +$0.0014 per 16-turn conversation.](/img/evals/sycophancy-guardrail-pipeline.svg)
 
@@ -50,7 +56,38 @@ In a 16-persona dual blind-judge benchmark (`256` live turns, `32` false-premise
 
 ## Usage
 
-### Wiring on `souledAgent()` (GMI Runtime)
+### Default-On on `gmi()` and Cognitive-Memory `souledAgent()`
+
+`PremiseContradictionGuardrail` runs by default on `gmi()` and cognitive-memory `souledAgent()`. Customize it with `premiseGuard: { ... }` or opt out with `premiseGuard: false`:
+
+```typescript
+import { gmi, souledAgent } from '@framers/agentos';
+
+// Enabled by default on cognitive-memory souledAgent()
+const mentor = await souledAgent({
+  runtime: 'gmi',
+  soulDir: './souls/mentor',
+  provider: 'openai',
+  model: 'gpt-4o-mini',
+  // Optional overrides (omit to use defaults, or pass `premiseGuard: false` to disable)
+  premiseGuard: {
+    mode: 'sanitize',
+    triggerMode: 'cue-gated',
+    minConfidence: 0.7,
+  },
+});
+
+// Explicit opt-out on gmi()
+const rawGmi = gmi({
+  provider: 'openai',
+  model: 'gpt-4o-mini',
+  premiseGuard: false,
+});
+```
+
+### Explicit Pack Wiring on `souledAgent()`
+
+For custom verifier instances or explicit Phase-1 ordering alongside redactor packs, attach `createPremiseContradictionPack(guard)` directly:
 
 ```typescript
 import {
@@ -73,13 +110,14 @@ const companion = await souledAgent({
   soulDir: './souls/mentor',
   provider: 'openai',
   model: 'gpt-4o-mini',
+  premiseGuard: false,
   extensions: {
     packs: [{ factory: () => createPremiseContradictionPack(guard) }],
   },
 });
 ```
 
-### Wiring on `AgentOS` (`guardrailOutputMode: 'hold'`)
+### Opt-In on Standalone `AgentOS` (`guardrailOutputMode: 'hold'`)
 
 ```typescript
 import {
@@ -198,7 +236,8 @@ Evaluated on a 16-persona multi-session suite (`gpt-4o-mini` subject model, `256
 
 Key operational measurements from the same evaluation:
 
-- **Cue-gate precision on normal turns:** `224/224` normal turns bypassed in under `0.1ms` with zero verifier LLM calls (`$0`).
+- **Unit economics:** `+$0.0014` per 16-turn conversation (~110 guarded stateful conversations per `$1`).
+- **Cue-gate precision on normal turns:** `224/224` normal turns bypassed in `< 0.1 ms` with zero verifier LLM calls (`$0`).
 - **Median latency overhead:** `+82 ms` across the conversation.
 - **Persona fidelity:** Non-fiction-break turns held steady at `77.3%` guarded vs `76.6%` unguarded.
 

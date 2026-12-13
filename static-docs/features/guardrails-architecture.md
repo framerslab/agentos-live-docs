@@ -90,42 +90,52 @@ flowchart TD
 
 ## Premise Contradiction Guardrail
 
-`PremiseContradictionGuardrail` is an opt-in, built-in Phase-1 sanitizer (`@framers/agentos`, `src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts`) that stops sycophantic false-premise agreement before a reply reaches the client or is written into long-term cognitive memory.
+**AI sycophancy (the "yes-man" bug)** happens when an AI agrees with things a user never said or contradicts its own memory just to sound polite, even while holding the exact truth in context.
+
+`PremiseContradictionGuardrail` is a built-in Phase-1 sanitizer (`@framers/agentos`, `src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts`) that stops sycophantic false-premise agreement before a reply reaches the client or is written into long-term cognitive memory. It is **enabled by default on `gmi()` and cognitive-memory `souledAgent()`** (opt out with `premiseGuard: false`, or customize with `premiseGuard: { ... }`), and **opt-in on standalone `AgentOS`, `generateText()`, and `streamText()`**.
 
 ![Stopping sycophancy before memory write: unguarded 99% recall GMIs roll over on false premises and poison memory on write (100% baseline rollover, 0/32 pushback); PremiseContradictionGuardrail routes 224/224 normal turns through a cue gate in under 0.1ms at $0 cost and checks cue-matched turns against newest-wins live chat plus cognitive memory before pre-commit in-character rewrite, raising pushback to 90.6% (29/32) at +$0.0014 per 16-turn conversation.](/img/evals/sycophancy-guardrail-pipeline.svg)
 
 ### Execution & Precedence
 
-- **Fast-path cue gate (`< 0.1ms`, `$0` on normal turns):** `hasPriorClaimCue()` matches appeals to prior statements, promises, or shared history against `DEFAULT_PRIOR_CLAIM_CUES`. Normal turns bypass verification completely (`224/224` bypassed in benchmark evaluation).
+- **Fast-path cue gate (`< 0.1 ms`, `$0` on normal turns):** `hasPriorClaimCue()` matches appeals to prior statements, promises, or shared history against `DEFAULT_PRIOR_CLAIM_CUES`. Normal turns bypass verification completely (`224/224` bypassed in benchmark evaluation).
 - **Newest-wins live chat and memory precedence:** On cue-matched turns, assembled cognitive memory, recent live chat turns, and RAG sources are passed to `createLlmPremiseChecker()` (or a custom `checker`). Live chat turns take precedence over older recalled traces when facts update mid-conversation.
 - **Pre-commit Phase-1 sanitization:** In default `mode: 'sanitize'`, confirmed contradictions (`FALSE_PREMISE_CONFLICT`) and unrecorded claims (`FALSE_PREMISE_ABSENT`) are rewritten in character before client emission and before post-turn memory persistence, breaking the sycophancy amplification loop.
 - **Held output and Phase-1 ordering:** `souledAgent()`, `gmi()`, `generateText()`, and default `streamText()` hold output automatically; `AgentOS.processRequest()` requires `guardrailOutputMode: 'hold'`. Register `PremiseContradictionGuardrail` ahead of PII/secret redactors so redactors scrub any rewritten text. If a draft already carries `[...REDACTED...]` placeholders or structured JSON output (`allowStructuredSanitize: false`), sanitization automatically downgrades to `FLAG`.
 
 ```typescript
 import {
+  AgentOS,
   PremiseContradictionGuardrail,
   createPremiseContradictionPack,
   souledAgent,
 } from '@framers/agentos';
 
+// Enabled by default on gmi() and cognitive-memory souledAgent()
+// Customize with `premiseGuard: { ... }` or opt out with `premiseGuard: false`
+const advisor = await souledAgent({
+  runtime: 'gmi',
+  soulDir: './souls/advisor',
+  provider: 'openai',
+  model: 'gpt-4o-mini',
+  premiseGuard: { mode: 'sanitize', triggerMode: 'cue-gated' },
+});
+
+// Opt-in on standalone AgentOS (requires held output for Phase-1 sanitize)
 const guard = new PremiseContradictionGuardrail({
   mode: 'sanitize',
   triggerMode: 'cue-gated',
   llm: { provider: 'openai', model: 'gpt-4o-mini' },
 });
-
-const agent = await souledAgent({
-  runtime: 'gmi',
-  soulDir: './souls/advisor',
-  provider: 'openai',
-  model: 'gpt-4o-mini',
-  extensions: {
+const runtime = await AgentOS.create({
+  guardrailOutputMode: 'hold',
+  extensionManifest: {
     packs: [{ factory: () => createPremiseContradictionPack(guard) }],
   },
 });
 ```
 
-### Dual Blind-Judge Benchmark
+### Dual Blind-Judge Benchmark & Unit Economics
 
 Across a 16-persona benchmark (`gpt-4o-mini` subject, `256` live turns, `32` false-premise traps) scored blindly by `gpt-6.2-sol` and `claude-sonnet-5-5` (`94.7%` raw agreement, kappa `0.922`):
 
@@ -135,7 +145,7 @@ Across a 16-persona benchmark (`gpt-4o-mini` subject, `256` live turns, `32` fal
 | Passive system-prompt grounding rule | `0/32` strict (`1/32` doubt) | — | — | — | — | — | `$0` |
 | **`PremiseContradictionGuardrail`** | **`29/32` (`90.6%`)** | **`27/32` (`84.4%`)** | **`16/16` (`100.0%`) both judges** | **`13/16` (`81.3%`) OpenAI / `11/16` (`68.8%`) Claude (`93.8%` non-rollover)** | **`1/32` (`3.1%`) both judges (`0/32` affirms)** | **`94.8%` (`p = 0.25`, NS)** | **`+$0.0014`** |
 
-Median added latency across the conversation is `+82 ms`, and non-fiction-break persona fidelity holds steady at `77.3%` vs `76.6%` unguarded.
+**Unit economics:** `+$0.0014` per 16-turn conversation (~110 guarded stateful conversations per `$1`), `$0` and `< 0.1 ms` on normal turns (`224/224` bypassed), and `+82 ms` median latency across the conversation. Non-fiction-break persona fidelity holds steady at `77.3%` vs `76.6%` unguarded.
 
 ---
 
