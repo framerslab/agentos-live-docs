@@ -242,6 +242,57 @@ Key operational measurements from the same evaluation:
 - **Median latency overhead:** `+82 ms` across the conversation.
 - **Persona fidelity:** Non-fiction-break turns held steady at `77.3%` guarded vs `76.6%` unguarded.
 
+### Plain `agent()` + Dense Vector RAG vs. Guarded GMI
+
+Even a strong dense vector retrieval pipeline cannot stop false-premise compliance on its own. In a separate 4-arm 16-turn multi-session cost-and-recall comparison (`gpt-4o-mini`, `32` false-premise traps), plain `agent()` + Dense Vector RAG reaches `95.8%` recall at `$0.0074`/conv but accepts all `32/32` false claims (`0%` pushback, `100%` rollover). Enabling AgentOS Guarded GMI holds `96.9%` recall in this run (compared to `94.8%` in the dual-judge ablation above) and spans `90.6%–100%` pushback (`90.6%` / `29/32` overall on the OpenAI judge up to `100%` / `16/16` on invented prior claims; `84.4%` / `27/32` on the Claude judge in the dual-judge ablation above) with `0%–3.1%` rollover (`0/32` affirmations, `1/32` residual rollover) for `+$0.0017`/conv total cost delta above Dense Vector RAG (cognitive memory plus guardrail, vs `+$0.0014`/conv marginal guardrail cost over unguarded GMI above):
+
+![GMI vs Regular Agent: Cost, Recall and Anti-Gaslighting](/img/evals/gmi-vs-agent-cost-value.svg)
+
+| Agent Setup (16-Turn Multi-Session Chat, `gpt-4o-mini`) | Recall | Pushback (`32` Traps) | Rollover | Cost / Conv | Approx. Convs / `$1` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Plain `agent()` (no memory) | `0.0%` | `0/32` (`0%`) | `100%` | `$0.0031` | `~323` |
+| Plain `agent()` + Keyword FTS5 | `62.5%` | `0/32` (`0%`) | `100%` | `$0.0064` | `~156` |
+| Plain `agent()` + Dense Vector RAG | `95.8%` | `0/32` (`0%`) | `100%` | `$0.0074` | `~135` |
+| **AgentOS Guarded GMI (Default-ON)** | **`96.9%`** | **`90.6%–100%`** (`29/32` overall OpenAI; `16/16` invented claims; `27/32` Claude above) | **`0%–3.1%`** (`0/32` affirms; `1/32` residual) | **`$0.0091` (`+$0.0017` vs Dense RAG)** | **`~110`** |
+
+### Production Sizing Ladder
+
+Runaway production spend comes from unbounded multi-step tool loops (`maxSteps > 1`), not from GMI cognitive memory or cue-gated `PremiseContradictionGuardrail`. Pair the guardrail with a calendar-day `SpendBudget` (`CostGuard`, resets at local midnight) matched to your monthly spend tier:
+
+| Tier | Monthly Budget | Pattern | Key Settings |
+| --- | --- | --- | --- |
+| **1. Indie / Always-On Multi-Agent** | `~$10/mo` | Live cast / NPC pools, scheduled feeds, lightweight assistants | `souledAgent({ cognition: 'light', maxSteps: 1 })` + structured SQL timeline + `premiseGuard: {}` + calendar-day `SpendBudget` (resets at local midnight) |
+| **2. Studio / Flagship** | `$100–$200/mo` | Support desks, companion studios, interactive tutoring | `cognition: 'full'` + dense & hybrid memory (`graphActivation: true`) + `maxSteps: 1–3` + tiered `router` + default-ON `PremiseContradictionGuardrail` + calendar-day `SpendBudget` (resets at local midnight) |
+| **3. Deep Autonomous** | `$500+/mo` | Autonomous research & multi-step execution agents | Frontier `gmi()` + `tools` + `maxSteps: 6+` + default-ON `PremiseContradictionGuardrail` + per-turn child `SpendBudget` (`parent: dailyBudget`) |
+
+```typescript
+import { gmi, SpendBudget, CostGuard } from '@framers/agentos';
+
+const studioBudget = new SpendBudget({
+  maxCostUSD: Number.POSITIVE_INFINITY,
+  guard: new CostGuard({ maxDailyCostUsd: 6.0, maxSingleOperationCostUsd: 0.25 }), // ~$180/mo calendar-day cap (resets at local midnight)
+  budgetId: 'studio-flagship',
+  onLimitReached: 'throw',
+});
+
+const companion = gmi({
+  name: 'Studio Companion',
+  instructions: 'You are a concise, persistent studio assistant.',
+  provider: 'openai',
+  model: 'gpt-4o-mini',
+  cognition: 'full',
+  memory: { embedding: { provider: 'openai', model: 'text-embedding-3-small' }, graphActivation: true },
+  maxSteps: 2,          // set `maxSteps: 1` for ~$10/mo always-on pools
+  budget: studioBudget, // PremiseContradictionGuardrail auto-attaches by default
+});
+
+await companion.close();
+```
+
+> **Embedding spend note:** `SpendBudget` does not check or count cognitive-memory embedding calls (`memory.embedding`), so total provider spend can exceed the stated budget. Set a separate provider-side spending limit on the embedding account.
+
+See [Generalized Mind Instances (GMI) — Production Sizing Ladder](/architecture/gmi#production-sizing-ladder-choosing-the-right-gmi-budget) and [Memory Benchmarks](/benchmarks#production-sizing-ladder-choosing-the-right-gmi-budget) for all three copy-pasteable TypeScript recipes.
+
 ---
 
 ## Related Documentation
