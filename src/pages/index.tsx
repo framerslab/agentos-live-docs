@@ -693,7 +693,7 @@ const result = await graph.invoke({ topic: 'quantum computing' });`,
 } from '@framers/agentos';
 
 // Enabled by default on gmi() and cognitive-memory souledAgent().
-// Stops AI sycophancy (the "yes-man" bug) before memory writes at
+// Stops users from gaslighting an AI into contradicting its own memory just to stay polite, at
 // +$0.0014 per 16-turn conv (~110 guarded convs per $1), $0 / <0.1ms on normal turns.
 const companion = await souledAgent({
   runtime: 'gmi',

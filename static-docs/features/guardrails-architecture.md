@@ -90,7 +90,7 @@ flowchart TD
 
 ## Premise Contradiction Guardrail
 
-**AI sycophancy (the "yes-man" bug)** happens when an AI agrees with things a user never said or contradicts its own memory just to sound polite, even while holding the exact truth in context.
+Users can accidentally or intentionally gaslight an AI into hallucinating things that never happened or contradicting its own memory just to stay polite (what researchers call sycophancy), even when the exact ground truth sits in context.
 
 `PremiseContradictionGuardrail` is a built-in Phase-1 sanitizer (`@framers/agentos`, `src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts`) that stops sycophantic false-premise agreement before a reply reaches the client or is written into long-term cognitive memory. It is **enabled by default on `gmi()` and cognitive-memory `souledAgent()`** (opt out with `premiseGuard: false`, or customize with `premiseGuard: { ... }`), and **opt-in on standalone `AgentOS`, `generateText()`, and `streamText()`**.
 

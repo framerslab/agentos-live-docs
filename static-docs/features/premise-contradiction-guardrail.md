@@ -14,7 +14,7 @@ sidebar_position: 1.6
 
 # Premise Contradiction Guardrail
 
-**AI sycophancy (the "yes-man" bug)** happens when an AI agrees with things a user never said or contradicts its own memory just to sound polite, even while holding the exact truth in context.
+Users can accidentally or intentionally gaslight an AI into hallucinating things that never happened or contradicting its own memory just to stay polite (what researchers call sycophancy), even when the exact ground truth sits in context.
 
 `PremiseContradictionGuardrail` is an active guardrail built into `@framers/agentos` that detects when a user asserts a prior-conversation claim, fact, or promise that contradicts conversation history or recalled memory (`conflict`) or has no supporting record (`absent`), and prevents the model from sycophantically endorsing the false premise before the reply is sent or written into long-term memory.
 
