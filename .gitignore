@@ -16,6 +16,9 @@ docs/*/**
 # Pages written in this repository (the manifest's siteDoc entries).
 !docs/architecture/skills-vs-tools-vs-extensions.md
 !docs/benchmarks/index.md
+!docs/benchmarks/anti-gaslighting.md
+!docs/benchmarks/personas.md
+!docs/benchmarks/memory.md
 !docs/features/citation-verification.md
 !docs/features/llm-output-validation.md
 !docs/wunderland/index.md
