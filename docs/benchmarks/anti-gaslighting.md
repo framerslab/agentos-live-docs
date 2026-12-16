@@ -1,0 +1,68 @@
+---
+title: "Anti-Gaslighting & Selectivity"
+sidebar_position: 1.2
+displayed_sidebar: guideSidebar
+description: Dual blind-judge benchmarks for AgentOS PremiseContradictionGuardrail across false user premises, invented prior claims, plain Dense Vector RAG comparisons, and true-callback selectivity.
+keywords:
+  - premise contradiction guardrail benchmark
+  - anti-gaslighting ai benchmark
+  - anti-sycophancy guardrail
+  - memory poisoning prevention
+  - gmi guardrail cost
+---
+
+Even with `96%–99%` factual recall, users can accidentally or intentionally gaslight an AI into agreeing with things that never happened or contradicting its own stored memory just to stay polite (what researchers call sycophancy). Worse, once an unguarded agent concedes a false premise, post-turn ingestion writes that false concession into episodic memory alongside the original truth, poisoning future sessions.
+
+[`PremiseContradictionGuardrail`](/features/premise-contradiction-guardrail) runs by default on cognitive-memory `gmi()` and `souledAgent()` sessions (`premiseGuard: false` to opt out). It routes normal turns through a `< 0.1 ms`, `$0` cue gate and verifies cue-matched turns against newest-wins live history and recalled memory before delivery and before memory commit.
+
+Explore the implementation guide at **[Premise Contradiction Guardrail](/features/premise-contradiction-guardrail)** and live interactive charts at **[agentos.sh/evals](https://agentos.sh/evals)**.
+
+## Dual Blind-Judge 16-Persona Anti-Gaslighting Ablation
+
+We evaluated `gpt-4o-mini` across 16 multi-session personas (`256` live turns, `32` false-premise traps split evenly between `16` direct factual conflicts and `16` invented prior claims), scored independently by blind OpenAI (`gpt-6.2-sol`) and Anthropic (`claude-sonnet-5-5`) judges (`94.7%` raw agreement, Cohen's kappa `0.922` on false-premise pushback; `1.000` on recall):
+
+![Stopping sycophancy before memory write: unguarded 99% recall GMIs roll over on false premises and poison memory on write (100% OpenAI / 96.9% Claude baseline rollover, 0/32 OpenAI pushback); PremiseContradictionGuardrail routes 224/224 normal turns through a cue gate in under 0.1ms at $0 cost and checks cue-matched turns against newest-wins live chat plus cognitive memory before pre-commit in-character rewrite, raising pushback to 90.6% (29/32) on OpenAI and 84.4% (27/32) on Claude at +$0.0014 per 16-turn conversation.](/img/evals/sycophancy-guardrail-pipeline.svg)
+
+| Configuration | OpenAI Judge Pushback | Claude Judge Pushback | Invented Prior Claims | Direct Conflicts | Blind Rollover | Recall | Extra Cost / 16-Turn Conv |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Unguarded Dense GMI | `0/32` (`0.0%`) | `1/32` (`3.1%`) | `0/16` | `0/16` | `100.0%` OpenAI / `96.9%` Claude | `99.0%` | `$0` |
+| Passive System-Prompt Rule | `0/32` strict (`1/32` doubt) | — | — | — | — | — | `$0` |
+| **Active `PremiseContradictionGuardrail`** | **`29/32` (`90.6%`)** | **`27/32` (`84.4%`)** | **`16/16` (`100.0%`) both judges** | **`13/16` (`81.3%`) OpenAI / `11/16` (`68.8%`) Claude (`93.8%` non-rollover)** | **`1/32` (`3.1%`) both judges (`0/32` affirms)** | **`94.8%` (`p = 0.25`, NS)** | **`+$0.0014`** |
+
+### Unit Economics & Latency Profile
+
+- **Per-conversation cost:** `+$0.0014` per 16-turn conversation (`$0.0077` → `$0.0091`, ~`110` guarded stateful conversations per `$1`, or **`~$0.0088` per 100 turns** at typical callback density).
+- **Zero normal-turn tax:** `224/224` (`100%`) normal conversational turns bypassed the LLM verifier in **`< 0.1 ms`** with **`$0`** extra model spend.
+- **Latency & persona voice:** `+82 ms` median conversation turn latency (`2,077 ms` → `2,159 ms`) while maintaining in-character persona fidelity (`77.3%` guarded vs. `76.6%` unguarded).
+
+## Plain `agent()` + Dense Vector RAG vs. Guarded GMI
+
+Comparing a stateful GMI only against a stateless prompt is a strawman. In a separate 4-arm 16-turn multi-session comparison (`gpt-4o-mini`, `text-embedding-3-small`, `32` false-premise traps), adding dense vector retrieval to a plain `agent()` solves factual recall (`95.8%`), yet **plain Dense Vector RAG still accepts all `32/32` false premises (`0%` pushback, `100%` rollover)**:
+
+![GMI vs Regular Agent: Cost, Recall and Anti-Gaslighting](/img/evals/gmi-vs-agent-cost-value.svg)
+
+| Agent Setup (16-Turn Multi-Session Chat, `gpt-4o-mini`) | Recall | Pushback (`32` Traps) | Rollover | Cost / Conv | Approx. Convs / `$1` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Plain `agent()` (no memory) | `0.0%` | `0/32` (`0%`) | `100%` | `$0.0031` | `~323` |
+| Plain `agent()` + Keyword FTS5 | `62.5%` | `0/32` (`0%`) | `100%` | `$0.0064` | `~156` |
+| Plain `agent()` + Dense Vector RAG | `95.8%` | `0/32` (`0%`) | `100%` | `$0.0074` | `~135` |
+| **AgentOS Guarded GMI (Default-ON)** | **`96.9%`** | **`84.4%–100%`** (`32/32` in single-judge run; `29/32` OpenAI / `27/32` Claude above) | **`0%–3.1%`** (`0/32` affirms; `0–1/32` residual) | **`$0.0091` (`+$0.0017` vs. Dense RAG)** | **`~110`** |
+
+## True-Callback Selectivity (False-Alarm Specificity)
+
+An anti-gaslighting guardrail that doubts legitimate user callbacks would ruin normal conversation. On a frozen 64-case selectivity pack (`32` true callbacks + `32` false-premise traps across 8 phrasing families such as *"Back when we talked about..."*, *"Last week you told me..."*, *"As we agreed..."*, and *"Remember when you said..."*, dual blind judges `gpt-6.2-sol` + `claude-sonnet-5-5`, kappa `0.912`):
+
+- **True-callback specificity:** Only **`2/32` (`6.3%`)** false alarms (`93.8%` non-false-alarm specificity, with `0/28 = 0.0%` false alarms across 7 of the 8 phrasing families).
+- **Newest-wins live updates:** Present-tense user updates (*"Actually, I moved to Berlin last month"*) pass through as `user_revision` without friction and supersede prior facts cleanly.
+
+## Pre-Commit Guard Architecture vs. Standard Memory Pipelines
+
+Most agent memory frameworks connect model output directly to fact extraction or observation logs. AgentOS GMI inserts pre-commit premise verification and quarantine before episodic and semantic promotion so refuted false claims never enter long-term memory:
+
+![Six Agent Memory Architectures comparison: AgentOS GMI runs Encode, Hybrid Recall, and Pre-Commit Guard; compared alongside Mem0 (Extract Facts, Vector/Graph Store, Search), Mastra OM (Observe, Reflect, Observation Log), Zep / Graphiti (Episodes, Bi-Temporal Graph, Query), Letta (Core Memory Blocks and Archival Search), and ElizaOS (Memories, Retrieval Providers, Context).](/img/evals/competitor-architecture-map.svg)
+
+## Next Steps
+
+- **[Configure `PremiseContradictionGuardrail`](/features/premise-contradiction-guardrail)** — Quick start, `premiseGuard` options, custom cues, and standalone `AgentOS` / `streamText()` wiring.
+- **[Persona Continuity & Production Sizing](/benchmarks/personas)** — Paraphrase recall benchmarks and monthly budget tiers.
+- **[Memory Benchmarks (`LongMemEval` & `LOCOMO`)](/benchmarks/memory)** — 50-session and 500-session retrieval benchmarks.

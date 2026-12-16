@@ -457,6 +457,8 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
           // Internal spec accidentally published pre-migration; redirect the
           // stale indexed URL to the public page covering the same material.
           { from: '/superpowers/specs/2026-04-14-skills-vs-tools-vs-extensions-design', to: '/architecture/skills-vs-tools-vs-extensions' },
+          { from: '/features/anti-gaslighting', to: '/features/premise-contradiction-guardrail' },
+          { from: '/features/anti-gaslighting-guardrail', to: '/features/premise-contradiction-guardrail' },
         ],
         createRedirects(existingPath: string) {
           // Redirect old /docs/ prefixed guide paths to root (docs are now at /),
@@ -560,13 +562,15 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
           to: '/getting-started',
           items: [
             { label: 'Getting Started', to: '/getting-started' },
+            { label: 'Persistent Personas (SOUL.md)', to: '/features/personas' },
+            { label: 'Anti-Gaslighting Guardrail', to: '/features/premise-contradiction-guardrail' },
             { label: 'Memory System', to: '/features/cognitive-memory' },
             { label: 'HEXACO Personality', to: '/features/hexaco-personality' },
             { label: 'Adaptive Prompt Intelligence', to: '/features/adaptive-prompt-intelligence' },
             { label: 'RAG & Vector Storage', to: '/features/rag-memory' },
             { label: 'Vector Scaling', to: '/features/sql-storage' },
             { label: 'Text Processing & Search', to: '/text' },
-            { label: 'Guardrails', to: '/features/guardrails' },
+            { label: 'Guardrails Overview', to: '/features/guardrails' },
             { label: 'Human-in-the-Loop (HITL)', to: '/features/human-in-the-loop' },
             { label: 'PII Redaction & PHI Scrubbing', to: '/features/pii-redaction' },
             { label: 'Voice Pipeline', to: '/features/voice-pipeline' },
@@ -600,6 +604,12 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
           className: 'navbar-collapse-lg',
           items: [
             { label: 'What a GMI is', to: '/architecture/gmi' },
+            { label: 'Persistent Personas (SOUL.md)', to: '/features/personas' },
+            { label: 'Anti-Gaslighting Guardrail', to: '/features/premise-contradiction-guardrail' },
+            { label: 'Benchmarks Overview', to: '/benchmarks' },
+            { label: 'Anti-Gaslighting Benchmarks', to: '/benchmarks/anti-gaslighting' },
+            { label: 'Persona Continuity & Sizing', to: '/benchmarks/personas' },
+            { label: 'Memory Benchmarks (LongMemEval)', to: '/benchmarks/memory' },
             { label: 'GMI vs agent: the study', to: '/benchmarks/gmi-vs-agent' },
           ],
         },
