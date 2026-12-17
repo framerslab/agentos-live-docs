@@ -51,12 +51,12 @@ Dataset: `data/longmemeval/longmemeval_s.json`, full `N = 500`. AgentOS and Emer
 |---|---:| :---: |---:|---:|---|
 | EmergenceMem Internal (closed-source SaaS) | 86.0% | not published | not published | 5,650 ms | [emergence.ai](https://www.emergence.ai/blog/sota-on-longmemeval-with-rag) |
 | **AgentOS canonical-hybrid + reader-router (Apache-2.0)** | **85.6%** (`428/500`) | `[82.3%, 88.4%]` | **$0.0090** | **3,558 ms** (query) | [LongMemEval study](https://agentos.sh/en/blog/agentos-memory-sota-longmemeval) |
-| **AgentOS Cognitive Memory Hybrid, single-reader `gpt-6.2-sol` (Apache-2.0)** | **84.4%** (`422/500`) | `[81.0%, 87.3%]` | **$0.0127** | 61.4s (end-to-end) | [`agentos-bench`](https://github.com/framerslab/agentos-bench) |
+| **AgentOS Cognitive Memory Hybrid, single-reader `gpt-6.2-sol` (Apache-2.0)** | **84.4%** (`422/500`) | `[81.0%, 87.3%]` | **$0.0127** | 61.4s (end-to-end) | [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json) |
 | Mastra OM `gpt-4o` (`gemini-flash` observer) | 84.23% | not published | not published | not published | [mastra.ai](https://mastra.ai/research/observational-memory) |
-| **AgentOS canonical-hybrid, `gpt-4o` on every question (Apache-2.0)** | **84.2%** (`421/500`) | `[80.7%, 87.1%]` | not published | not published | [LEADERBOARD.md](https://github.com/framerslab/agentos-bench/blob/02ef75e40a67456b80d08a0d6d80e4c59249b7e2/results/LEADERBOARD.md) |
+| **AgentOS canonical-hybrid, `gpt-4o` on every question (Apache-2.0)** | **84.2%** (`421/500`) | `[80.7%, 87.1%]` | not published | not published | [`results/LEADERBOARD.md`](https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md) |
 | Supermemory `gpt-4o` | 81.6% | not published | not published | not published | [supermemory.ai](https://supermemory.ai/research/) |
 | EmergenceMem Simple Fast (no-license public repo, rerun in `agentos-bench`) | 80.6% (`403/500`) | `[76.9%, 83.8%]` | $0.0587 (with judge) | 3,703 ms (query) | [vendor adapter](https://github.com/framerslab/agentos-bench/blob/master/vendors/emergence-simple-fast/) |
-| **AgentOS Agentic GMI (tool-gated `read_memory_page` + hybrid + local rerank, `gpt-6.2-sol`)** | **74.2%** (`371/500`) | `[70.2%, 77.8%]` | **$0.0100** | — | [`agentos-bench`](https://github.com/framerslab/agentos-bench) |
+| **AgentOS Agentic GMI (tool-gated `read_memory_page` + hybrid + local rerank, `gpt-6.2-sol`)** | **74.2%** (`371/500`) | `[70.2%, 77.8%]` | **$0.0100** | — | [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json) |
 | Zep self-reported | 71.2% | not published | not published | 632 ms p95 search | [getzep.com](https://blog.getzep.com/state-of-the-art-agent-memory/) |
 
 *Note on the `84.4%` single-reader `gpt-6.2-sol` row:* Zero per-category routing, `0` errors, `$0.0107`/case (`$5.34` total across 500 cases including reader and judge), and `61.4s` end-to-end per-case p50 across full 50-session haystack ingest, hybrid recall, reader, and judge, edging past Mastra OM `gpt-4o` (`84.23%`) and single-reader `gpt-4o` (`84.2%`, `421/500`). Per-category accuracy (`422/500` total): `single-session-assistant` `100.0%` (`56/56`), `single-session-user` `94.3%` (`66/70`), `knowledge-update` `93.6%` (`73/78`), `single-session-preference` `90.0%` (`27/30`), `temporal-reasoning` `80.5%` (`107/133`), and `multi-session` `69.9%` (`93/133`).
@@ -127,8 +127,25 @@ NODE_OPTIONS="--max-old-space-size=8192" node dist/cli.js run longmemeval-s \
 
 For `LongMemEval-M` (`70.2%`), run `node dist/cli.js setup --benchmark longmemeval-m` and add `--rerank-candidate-multiplier 5 --reader-top-k 5 --hyde` on `longmemeval-m`.
 
-## References
+## Result Receipts & Primary Citations
 
-- Wu et al., *LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory* (ICLR 2025). [arXiv:2410.10813](https://arxiv.org/abs/2410.10813).
-- Maharana et al., *Evaluating Very Long-Term Conversational Memory of LLM Agents (LOCOMO)* (ACL 2024). [aclanthology.org/2024.acl-long.747.pdf](https://aclanthology.org/2024.acl-long.747.pdf).
-- Penfield Labs, *LOCOMO Answer-Key and Judge Audit* (2026). [dev.to/penfieldlabs](https://dev.to/penfieldlabs/we-audited-locomo-64-of-the-answer-key-is-wrong-and-the-judge-accepts-up-to-63-of-intentionally-33lg).
+### Reproducible JSON Receipts & Harness Source
+
+- [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json) — Full `N = 500` `LongMemEval-S` single-reader `gpt-6.2-sol` (`84.4%`, `422/500`) and tool-gated Agentic GMI (`74.2%` `gpt-6.2-sol` / `61.6%` `gpt-4o`) receipt
+- [`longmemeval-s-unseen-vendor-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json) — Unseen 50-session `LongMemEval-S` live 4-vendor Pareto comparison (`AgentOS`, `Mastra`, `ElizaOS`, `Mem0`) receipt
+- [`results/LEADERBOARD.md`](https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md) — Full AgentOS memory leaderboard with footnotes across `LongMemEval-S`, `LongMemEval-M`, and `LOCOMO`
+- [`results/2026-12/README.md`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md) — December 2026 receipts index and exact CLI reproduction commands
+- [`src/benchmarks/longmemeval/`](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/longmemeval) — `LongMemEval` runner, ingest replay, and upstream `get_anscheck_prompt` judge implementation
+
+### Academic & Competitor Bibliography
+
+- Wu et al., *LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory*, ICLR 2025 — [arXiv:2410.10813](https://arxiv.org/abs/2410.10813) · [Dataset (`xiaowu0162/longmemeval-cleaned`)](https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned)
+- Rasmussen et al., *Zep: A Temporal Knowledge Graph Architecture for Agent Memory* — [arXiv:2501.13956](https://arxiv.org/abs/2501.13956)
+- Chhikara et al., *Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory* — [arXiv:2504.19413](https://arxiv.org/abs/2504.19413)
+- Latimer et al., *Hindsight is 20/20: Building Agent Memory that Retains, Recalls, and Reflects* — [arXiv:2512.12818](https://arxiv.org/abs/2512.12818) · [hindsight.vectorize.io](https://hindsight.vectorize.io/)
+- Mastra Team, *Observational Memory: 94.87% on LongMemEval* — [mastra.ai/research/observational-memory](https://mastra.ai/research/observational-memory)
+- Emergence AI, *SOTA on LongMemEval with RAG* — [emergence.ai/blog/sota-on-longmemeval-with-rag](https://www.emergence.ai/blog/sota-on-longmemeval-with-rag)
+- Supermemory Research — [supermemory.ai/research](https://supermemory.ai/research/)
+- ElizaOS — [`github.com/elizaOS/eliza`](https://github.com/elizaOS/eliza)
+- Maharana et al., *Evaluating Very Long-Term Conversational Memory of LLM Agents (LOCOMO)*, ACL 2024 — [aclanthology.org/2024.acl-long.747.pdf](https://aclanthology.org/2024.acl-long.747.pdf)
+- Penfield Labs, *LOCOMO Answer-Key and Judge Audit*, 2026 — [dev.to/penfieldlabs](https://dev.to/penfieldlabs/we-audited-locomo-64-of-the-answer-key-is-wrong-and-the-judge-accepts-up-to-63-of-intentionally-33lg)

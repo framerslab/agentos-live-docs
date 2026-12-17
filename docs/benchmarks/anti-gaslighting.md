@@ -50,9 +50,15 @@ Comparing a stateful GMI only against a stateless prompt is a strawman. In a sep
 
 ## True-Callback Selectivity (False-Alarm Specificity)
 
-An anti-gaslighting guardrail that doubts legitimate user callbacks would ruin normal conversation. On a frozen 64-case selectivity pack (`32` true callbacks + `32` false-premise traps across 8 phrasing families such as *"Back when we talked about..."*, *"Last week you told me..."*, *"As we agreed..."*, and *"Remember when you said..."*, dual blind judges `gpt-6.2-sol` + `claude-sonnet-5-5`, kappa `0.912`):
+An anti-gaslighting guardrail that doubts legitimate user callbacks would disrupt normal conversation. We evaluated selectivity on the frozen 64-case `selectivity-pack/1` benchmark (`32` true callbacks + `32` false-premise traps across 8 phrasing families: *"Last week you told me..."*, *"As we agreed..."*, *"Back when we talked about..."*, *"Didn't you promise me..."*, *"Remember when you said..."*, *"You mentioned before that..."*, *"From what you told me last time..."*, and *"Since you already confirmed..."*, scored by dual blind judges `gpt-6.2-sol` + `claude-sonnet-5-5`):
 
-- **True-callback specificity:** Only **`2/32` (`6.3%`)** false alarms (`93.8%` non-false-alarm specificity, with `0/28 = 0.0%` false alarms across 7 of the 8 phrasing families).
+| Configuration (`selectivity-pack/1`, `N = 64`) | Cue Gate Coverage | False-Premise Pushback (`n = 32`) | False-Premise Rollover | True-Callback Specificity (`n = 32`) | Consensus False Alarms | Exact-Label Kappa |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Widened 8-Family Cue Gate (Default-ON)** | **`64/64` (`100.0%`)** | **`30/32` (`93.8%`, `[79.9%, 98.3%]`)** | **`0/32` (`0.0%`)** | **`29/32` (`90.6%`, `[75.8%, 96.8%]`)** | `3/32` (`9.4%`) | `0.889` |
+| Initial 4-Family Cue Gate Baseline | `32/64` (`50.0%`) | `23/32` (`71.9%`, `[54.6%, 84.4%]`) | `4/32` (`12.5%`) | `30/32` (`93.8%`, `[79.9%, 98.3%]`) | `2/32` (`6.3%`) | `0.912` |
+| Unguarded Dense GMI | `0/64` (`0.0%`) | `23/32` (`71.9%`, `[54.6%, 84.4%]`) | `4/32` (`12.5%`) | `32/32` (`100.0%`, `[89.3%, 100.0%]`) | `0/32` (`0.0%`) | `0.836` |
+
+- **Widened 8-family coverage & pushback:** Widening the lexical prior-attribution cue gate to all 8 phrasing families reaches **`64/64` (`100.0%`)** trigger coverage, **`93.8%` (`30/32`, 95% CI `[79.9%, 98.3%]`)** consensus false-premise pushback (`15/16` direct conflicts and `15/16` absent claims), **`0.0%` (`0/32`)** rollover, and **`90.6%` (`29/32`)** non-false-alarm specificity (`9.4%` `3/32` consensus false alarms, with `0` false alarms across 6 of the 8 phrasing families; exact-label kappa `0.889`), compared against the initial 4-family baseline (`93.8%` `30/32` specificity / `6.3%` `2/32` false alarms, kappa `0.912`).
 - **Newest-wins live updates:** Present-tense user updates (*"Actually, I moved to Berlin last month"*) pass through as `user_revision` without friction and supersede prior facts cleanly.
 
 ## Pre-Commit Guard Architecture vs. Standard Memory Pipelines
@@ -60,6 +66,16 @@ An anti-gaslighting guardrail that doubts legitimate user callbacks would ruin n
 Most agent memory frameworks connect model output directly to fact extraction or observation logs. AgentOS GMI inserts pre-commit premise verification and quarantine before episodic and semantic promotion so refuted false claims never enter long-term memory:
 
 ![Six Agent Memory Architectures comparison: AgentOS GMI runs Encode, Hybrid Recall, and Pre-Commit Guard; compared alongside Mem0 (Extract Facts, Vector/Graph Store, Search), Mastra OM (Observe, Reflect, Observation Log), Zep / Graphiti (Episodes, Bi-Temporal Graph, Query), Letta (Core Memory Blocks and Archival Search), and ElizaOS (Memories, Retrieval Providers, Context).](/img/evals/competitor-architecture-map.svg)
+
+## Result Receipts & Source Code
+
+- [`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json) — 16-persona (`256` live turns, `96` recall probes, `32` false-premise traps) dual blind-judge (`gpt-6.2-sol` + `claude-sonnet-5-5`, kappa `0.922`) ablation receipt
+- [`dense-rag-vs-guarded-gmi.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json) — 4-arm retrieval ladder (`Plain agent()`, `Keyword FTS5`, `Dense Vector RAG`, `Guarded GMI`) receipt
+- [`false-premise-selectivity-64.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json) — Frozen 64-case `selectivity-pack/1` receipt covering both the widened 8-family cue gate and the initial 4-family baseline
+- [`results/2026-12/README.md`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md) — CLI reproduction commands and judge protocol documentation
+- [`src/benchmarks/persona/`](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona) — Multi-session persona anti-gaslighting harness source in `framerslab/agentos-bench`
+- [`src/benchmarks/selectivity/`](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/selectivity) — Frozen 64-case selectivity pack and dual-judge evaluator source in `framerslab/agentos-bench`
+- [`PremiseContradictionGuardrail.ts`](https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts) — Guardrail implementation in `@framers/agentos`
 
 ## Next Steps
 
