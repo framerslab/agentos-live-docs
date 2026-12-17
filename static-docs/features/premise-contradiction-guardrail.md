@@ -255,6 +255,8 @@ Even a strong dense vector retrieval pipeline cannot stop false-premise complian
 | Plain `agent()` + Dense Vector RAG | `95.8%` | `0/32` (`0%`) | `100%` | `$0.0074` | `~135` |
 | **AgentOS Guarded GMI (Default-ON)** | **`96.9%`** | **`90.6%–100%`** (`29/32` overall OpenAI; `16/16` invented claims; `27/32` Claude above) | **`0%–3.1%`** (`0/32` affirms; `1/32` residual) | **`$0.0091` (`+$0.0017` vs Dense RAG)** | **`~110`** |
 
+In the matched 4-vendor cross-session head-to-head (`gpt-6.3-astra` + `claude-sonnet-5-5`, `1,464/1,464` blind items, `0` leaks, Cohen's kappa `0.953`; [`persona-vendor-anti-gaslighting-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json)), **Mastra Observational Memory** (`96.9%` recall, `$0.0127`/conv) and **ElizaOS** (`97.9%` recall, `$0.0057`/conv) each scored **`0/32` (`0.0%`) pushback (`100%` rollover)**, and **Mem0 OSS** (`88.5%` recall, `$0.0134`/conv, `8,865 ms` p50) scored **`2/32` (`6.3%`) pushback (`93.8%` rollover)**, versus **`28/32` (`87.5%`) OpenAI / `27/32` (`84.4%`) Claude pushback** (`16/16 = 100%` on invented claims, `97.9%–99.0%` recall, `$0.0094`/conv, `2,707 ms` p50) on **AgentOS Guarded GMI**.
+
 ### Production Sizing Ladder
 
 Runaway production spend comes from unbounded multi-step tool loops (`maxSteps > 1`), not from GMI cognitive memory or cue-gated `PremiseContradictionGuardrail`. Pair the guardrail with a calendar-day `SpendBudget` (`CostGuard`, resets at local midnight) matched to your monthly spend tier:
