@@ -187,3 +187,10 @@ await researcher.close();
 ```
 
 See [Defining & Loading Personas](/features/personas), [Soul Files & Markdown Memory Wiki](/features/soul-files), and [Generalized Mind Instances (GMI)](/architecture/gmi) for full persona configuration options.
+
+## Result Receipts & Harness Source
+
+- [`dense-rag-vs-guarded-gmi.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json) — 4-arm 16-turn multi-session retrieval ladder (`Plain agent()`, `Keyword FTS5`, `Dense Vector RAG`, `Guarded GMI`) receipt with lexical vs. paraphrased recall and per-conversation USD cost
+- [`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json) — 16-persona (`256` live turns, `96` recall probes, `32` false-premise traps) dual blind-judge recall, persona-fidelity, and anti-gaslighting receipt
+- [`src/benchmarks/persona/`](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona) — Multi-session persona recall and guardrail benchmark harness source in `framerslab/agentos-bench`
+- [`results/2026-12/README.md`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md) — December 2026 receipts index and CLI reproduction commands

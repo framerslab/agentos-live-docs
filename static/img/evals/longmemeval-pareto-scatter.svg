@@ -3,7 +3,7 @@
   <title id="lme-title">Unseen LongMemEval-S: Accuracy vs. Cost &amp; Latency</title>
   <desc id="lme-desc">All six systems used the same 20 unseen 50-session cases, matched reader and blind judge.
     Lower cost is to the left, higher accuracy is up, and smaller bubbles indicate lower latency.
-    AgentOS Hybrid led on all three measures with 100% (20/20), 48.9 seconds and "'$0.0115 per case.
+    AgentOS Hybrid led on all three measures with 100% (20/20), 48.9 seconds and $0.0115 per case.
     Its cost excludes about 250 embedding calls (about $0.002 per case). All other costs include embeddings.
     Mastra (Observational Memory) achieved 95% (19/20), 72.8 seconds and $0.0210 per case.
     AgentOS GMI + Entity Graph achieved 95% (19/20), 156.7 seconds and $0.0127 per case.
