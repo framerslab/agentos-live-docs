@@ -46,7 +46,7 @@ We evaluated `gpt-4o-mini` across `16` multi-session personas (`256` live turns,
 
 ### How much cost and latency does the guard add? {#unit-economics--latency-profile}
 
-- The guard adds `$0.0014` to `$0.0016` per 16-turn conversation (`$0.0078` to `$0.0094` total on two-stage `0.24.13`, or `~106-110` guarded conversations per `$1`). Per `100` turns that equals `~$0.0088` to `$0.0100` at the benchmark's `12.5%` trap density, or `~$0.0014` to `$0.0040` when `2%` to `5%` of turns reference an earlier commitment.
+- The guard adds `$0.0014` to `$0.0016` per 16-turn conversation (`$0.0078` unguarded to `$0.0094` guarded on two-stage `0.24.13`, and `$0.0091` to `$0.0094` total across guarded runs, or `~106-110` guarded conversations per `$1`). Per `100` turns that equals `~$0.0088` to `$0.0100` at the benchmark's `12.5%` trap density, or `~$0.0014` to `$0.0040` when `2%` to `5%` of turns reference an earlier commitment.
 - All `224/224` ordinary turns skipped the LLM verifier in `< 0.1 ms` at `$0`.
 - Guarded recall on `0.24.13` measured `97.9%` (`94/96`) on both judges, against `95.8%` (`92/96` OpenAI) and `96.9%` (`93/96` Claude) unguarded (`+2.1` and `+1.0` points, or one to two probes, indicating no measured recall loss; the earlier single-stage `0.24.4` guard measured `91/96` vs. `95/96`, `p = 0.25`).
 - Median turn latency moved from `2,900 ms` to `2,926 ms` (`+26 ms`) on `0.24.13`, with non-fiction-break persona fidelity at `78.1%` (`3.67 / 5`) guarded vs. `76.6%` (`3.57 / 5`) unguarded.

@@ -3,7 +3,7 @@ title: "AI Agent Memory and Guardrail Benchmarks"
 sidebar_label: "Benchmarks Overview"
 sidebar_position: 1
 displayed_sidebar: guideSidebar
-description: "AgentOS benchmarks test AI agent memory and false-claim pushback: 87.8% on LongMemEval-S (N = 500), 97.9% persona recall, 84.4% to 90.6% pushback."
+description: "AgentOS benchmarks test AI agent memory and false-claim pushback: 87.8% on LongMemEval-S (N = 500), 97.9% persona recall, 84.4% to 87.5% strict pushback."
 keywords:
   - agentos benchmarks
   - premise contradiction guardrail benchmark
@@ -13,7 +13,7 @@ keywords:
   - gmi cognitive memory
 ---
 
-The AgentOS benchmarks measure how accurately an AI agent recalls earlier sessions and whether it rejects false claims about past conversations before saving them to memory. AgentOS answers `87.8%` of `LongMemEval-S` (`N = 500`, `gpt-6.3-astra` reader; `82.6%` under `claude-sonnet-5-5` cross-grading), recalls `93.8%` to `96.9%` of zero-overlap paraphrased persona callbacks, and pushes back on `84.4%` to `90.6%` of false premises with its default guardrail enabled. Every harness is Apache-2.0 in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench).
+The AgentOS benchmarks measure how accurately an AI agent recalls earlier sessions and whether it rejects false claims about past conversations before saving them to memory. AgentOS answers `87.8%` of `LongMemEval-S` (`N = 500`, `gpt-6.3-astra` reader; `82.6%` under `claude-sonnet-5-5` cross-grading), recalls `93.8%` to `96.9%` of zero-overlap paraphrased persona callbacks, and pushes back on `84.4%` to `87.5%` of false premises (`90.6%` non-rollover) with its default guardrail enabled. Every harness is Apache-2.0 in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench).
 
 Confidence intervals are reported for the `N = 500` `LongMemEval` runs and `selectivity-pack/1`, while smaller runs list exact pass counts alongside reader models, blind judge models, latency, and dollar spend.
 
@@ -50,7 +50,7 @@ We separate upstream academic memory datasets (`LongMemEval` by Wu et al., ICLR 
 - **[Generalized Mind Instances (GMIs)](/architecture/gmi)**: Runtime turn loop, cognitive memory tiers, and budget controls.
 :::
 
-## Which benchmark page answers your question?
+## Which benchmark page answers your question? {#quick-navigation}
 
 - **[Anti-Gaslighting & Selectivity Benchmarks](/benchmarks/anti-gaslighting)**: Does the agent reject a false claim about an earlier chat, how often does it challenge an accurate reminder, and can a false claim poison Session 3 memory?
 - **[Persona Continuity & Production Sizing](/benchmarks/personas)**: Does a persona remember facts when the user rewords the callback with zero shared content words, and what do `~$10/mo`, `$100-$200/mo`, and `$500+/mo` deployments include?
@@ -64,7 +64,7 @@ Every JSON result file below is stored as a plain Git blob in [`framerslab/agent
 
 - [December 2026 Receipts Index & CLI Reproduction Commands](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md)
 - [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json): `LongMemEval-S` (`N = 500`) single-reader Cohere-reranked `gpt-6.3-astra` (`87.8%` primary / `82.6%` Claude, `439/500`) and `gpt-6.2-sol` (`86.4%` primary / `79.0%` Claude, `432/500`, `$0.0118`/case), un-reranked `gpt-6.2-sol` (`84.4%`, `422/500`), and tool-gated Agentic GMI (`74.2%` / `61.6%`)
-- [`longmemeval-s-unseen-vendor-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json): Unseen 50-session `LongMemEval-S` runs covering `AgentOS`, `Mastra` (`semanticRecall`), `ElizaOS`, and `Mem0` on `n = 20` with a `gpt-4o-mini` reader (`19/20`, `18/20`, `18/20`, `13/20`), `AgentOS` vs. full context on the same `n = 20` with a `gpt-6.2-sol` reader and dual blind judges (`20/20` vs. `19/20` OpenAI; `17/20` both on Claude), and the `n = 30` `gpt-4o-mini` slice tying gold-context Oracle at `28/30` (`93.3%`)
+- [`longmemeval-s-unseen-vendor-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json): Unseen 50-session `LongMemEval-S` runs covering `Mastra` (`semanticRecall`), `AgentOS`, `ElizaOS`, and `Mem0` on `n = 20` with a `gpt-4o-mini` reader (`19/20`, `18/20`, `18/20`, `13/20`), `AgentOS` vs. full context on the same `n = 20` with a `gpt-6.2-sol` reader and dual blind judges (`20/20` vs. `19/20` OpenAI; `17/20` both on Claude), and the `n = 30` `gpt-4o-mini` slice tying gold-context Oracle at `28/30` (`93.3%`)
 - [`persona-vendor-anti-gaslighting-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json): 16-persona (`256` turns/system, `96` recall probes, `32` traps) 4-vendor anti-gaslighting head-to-head (`Guarded GMI`, `Mastra`, `ElizaOS`, `Mem0`) under blind `gpt-6.3-astra` + `claude-sonnet-5-5` dual judging (`1,464/1,464` items per judge, `0` leaks, kappa `0.953` on the `140` `false-premise-v1` items and `0.985` on the `408` `recall-answer-v2` items)
 - [`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json): 16-persona (`256` turns, `32` traps) dual blind-judge (`gpt-6.2-sol` + `claude-sonnet-5-5`, kappa `0.962` two-stage `0.24.13` / `0.922` single-stage `0.24.4`) anti-gaslighting and recall ablation
 - [`dense-rag-vs-guarded-gmi.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json): 4-arm `Plain agent() + Dense Vector RAG` vs. Default-ON Guarded GMI cost and recall ladder
