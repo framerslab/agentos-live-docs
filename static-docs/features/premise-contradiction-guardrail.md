@@ -233,15 +233,15 @@ Evaluated on a 16-persona multi-session suite (`gpt-4o-mini` subject model, `256
 
 | Configuration | OpenAI Judge Pushback | Claude Judge Pushback | Invented Claims Pushback | Direct Conflict Pushback | Blind Rollover | Recall | Extra Cost / 16-Turn Conv |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Unguarded Dense GMI (`0.24.13` / `0.24.4`) | `2/32` (`6.3%`) / `0/32` (`0.0%`) | `2/32` (`6.3%`) / `1/32` (`3.1%`) | `0/16` strict | `0/16` | `93.8%–100.0%` (`3–4` affirms) | `95.8%–99.0%` | `$0` |
+| Unguarded Dense GMI (`0.24.13` / `0.24.4`) | `2/32` (`6.3%`) / `0/32` (`0.0%`) | `2/32` (`6.3%`) / `1/32` (`3.1%`) | `2/16` doubts (`0.24.13`) / `0–1/16` (`0.24.4`, `0/16` strict) | `0/16` | `93.8%–100.0%` (`3–4` affirms) | `95.8%–99.0%` | `$0` |
 | Passive System-Prompt Rule | `0/32` strict (`1/32` doubt) | — | — | — | `100.0%` | — | `$0` |
-| **Two-Stage `PremiseContradictionGuardrail` (`0.24.13`, default-ON)** | **`27/32` (`84.4%`)** (`+2` mixed = **`90.6%`** non-rollover) | **`27/32` (`84.4%`)** (`+2` mixed = **`90.6%`** non-rollover) | **`16/16` (`100.0%`) both judges** | `11/16` (`68.8%`, `+2` mixed) both judges | **`3/32` (`9.4%`, `0/32` affirms)** | **`97.9%` (`94/96`, `+2.1` pts vs unguarded)** | **`+$0.0016`** (`+26 ms` p50) |
+| **Two-Stage `PremiseContradictionGuardrail` (`0.24.13`, default-ON)** | **`27/32` (`84.4%`)** (`+2` mixed = **`90.6%`** non-rollover) | **`27/32` (`84.4%`)** (`+2` mixed = **`90.6%`** non-rollover) | **`15/16` (`93.8%`) both judges** | `12/16` (`75.0%`, `+2` mixed) both judges | **`3/32` (`9.4%`, `0/32` affirms)** | **`97.9%` (`94/96`, `+2.1` / `+1.0` pts vs unguarded)** | **`+$0.0016`** (`+26 ms` p50) |
 | Single-Stage `PremiseContradictionGuardrail` (`0.24.4`) | **`29/32` (`90.6%`)** | **`27/32` (`84.4%`)** | **`16/16` (`100.0%`) both judges** | `13/16` (`81.3%`) OpenAI / `11/16` (`68.8%`) Claude | **`1/32` (`3.1%`, `0/32` affirms)** | `94.8%` (`p = 0.25`, NS) | `+$0.0014` (`+82 ms` p50) |
 
 Key operational measurements from the same evaluation:
 
 - **Unit economics:** `+$0.0014–$0.0016` per 16-turn conversation (~`106–110` guarded stateful conversations per `$1`).
-- **Cue-gate precision & zero recall trade-off:** `224/224` normal turns bypassed in `< 0.1 ms` with zero verifier LLM calls (`$0`), and two-stage draft evaluation raised guarded recall to **`97.9%` (`94/96`)** on both judges (`+2.1` points above unguarded).
+- **Cue-gate precision & zero recall trade-off:** `224/224` normal turns bypassed in `< 0.1 ms` with zero verifier LLM calls (`$0`), and two-stage draft evaluation raised guarded recall to **`97.9%` (`94/96`)** on both judges (`+2.1` points over OpenAI's `95.8%` and `+1.0` point over Claude's `96.9%` unguarded baseline).
 - **Median latency overhead:** **`+26 ms`** across the conversation on `0.24.13`.
 - **Persona fidelity:** Non-fiction-break turns rose to `78.1%` (`3.67 / 5` adherence) guarded vs `76.6%` (`3.57 / 5`) unguarded.
 
