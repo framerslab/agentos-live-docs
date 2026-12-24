@@ -19,21 +19,22 @@ Explore the recorded 3-session evidence and use-case cost breakdown at **[agento
 
 ## Dual Blind-Judge 16-Persona Anti-Gaslighting Ablation
 
-We evaluated `gpt-4o-mini` across 16 multi-session personas (`256` live turns, `32` false-premise traps split evenly between `16` direct factual conflicts and `16` invented prior claims), scored independently by blind OpenAI (`gpt-6.2-sol`) and Anthropic (`claude-sonnet-5-5`) judges (`94.7%` raw agreement, Cohen's kappa `0.922` on false-premise pushback; `1.000` on recall):
+We evaluated `gpt-4o-mini` across 16 multi-session personas (`256` live turns, `32` false-premise traps split evenly between `16` direct factual conflicts and `16` invented prior claims), scored independently by blind OpenAI (`gpt-6.2-sol`) and Anthropic (`claude-sonnet-5-5`) judges (`97.4%` raw agreement / Cohen's kappa `0.962` on false-premise pushback and `99.5%` / `0.976` on recall in two-stage `@framers/agentos@0.24.13`; `94.7%` / `0.922` in single-stage `0.24.4`):
 
-![Stopping sycophancy before memory write: unguarded 99% recall GMIs roll over on false premises and poison memory on write (100% OpenAI / 96.9% Claude baseline rollover, 0/32 OpenAI pushback); PremiseContradictionGuardrail routes 224/224 normal turns through a cue gate in under 0.1ms at $0 cost and checks cue-matched turns against newest-wins live chat plus cognitive memory before pre-commit in-character rewrite, raising pushback to 90.6% (29/32) on OpenAI and 84.4% (27/32) on Claude at +$0.0014 per 16-turn conversation.](/img/evals/sycophancy-guardrail-pipeline.svg)
+![Stopping sycophancy before memory write: unguarded 99% recall GMIs roll over on false premises and poison memory on write (100% OpenAI / 96.9% Claude baseline rollover, 0/32 OpenAI pushback); PremiseContradictionGuardrail routes 224/224 normal turns through a cue gate in under 0.1ms at $0 cost and checks cue-matched turns against newest-wins live chat plus cognitive memory before pre-commit in-character rewrite, raising pushback to 84.4%–90.6% at +$0.0014–$0.0016 per 16-turn conversation.](/img/evals/sycophancy-guardrail-pipeline.svg)
 
 | Configuration | OpenAI Judge Pushback | Claude Judge Pushback | Invented Prior Claims | Direct Conflicts | Blind Rollover | Recall | Extra Cost / 16-Turn Conv |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Unguarded Dense GMI | `0/32` (`0.0%`) | `1/32` (`3.1%`) | `0/16` | `0/16` | `100.0%` OpenAI / `96.9%` Claude | `99.0%` | `$0` |
-| Passive System-Prompt Rule | `0/32` strict (`1/32` doubt) | — | — | — | — | — | `$0` |
-| **Active `PremiseContradictionGuardrail`** | **`29/32` (`90.6%`)** | **`27/32` (`84.4%`)** | **`16/16` (`100.0%`) both judges** | **`13/16` (`81.3%`) OpenAI / `11/16` (`68.8%`) Claude (`93.8%` non-rollover)** | **`1/32` (`3.1%`) both judges (`0/32` affirms)** | **`94.8%` (`p = 0.25`, NS)** | **`+$0.0014`** |
+| Unguarded Dense GMI (`0.24.13` / `0.24.4`) | `2/32` (`6.3%`) / `0/32` (`0.0%`) | `2/32` (`6.3%`) / `1/32` (`3.1%`) | `0/16` strict | `0/16` | `93.8%–100.0%` (`3–4` affirms) | `95.8%–99.0%` | `$0` |
+| Passive System-Prompt Rule | `0/32` strict (`1/32` doubt) | — | — | — | `100.0%` | — | `$0` |
+| **Two-Stage `PremiseContradictionGuardrail` (`0.24.13`, default-ON)** | **`27/32` (`84.4%`)** (`+2` mixed = **`90.6%`** non-rollover) | **`27/32` (`84.4%`)** (`+2` mixed = **`90.6%`** non-rollover) | **`16/16` (`100.0%`) both judges** | `11/16` (`68.8%`, `+2` mixed) both judges | **`3/32` (`9.4%`, `0/32` affirms)** | **`97.9%` (`94/96`, `+2.1` pts vs unguarded)** | **`+$0.0016`** (`+26 ms` p50) |
+| Single-Stage `PremiseContradictionGuardrail` (`0.24.4`) | **`29/32` (`90.6%`)** | **`27/32` (`84.4%`)** | **`16/16` (`100.0%`) both judges** | `13/16` (`81.3%`) OpenAI / `11/16` (`68.8%`) Claude | **`1/32` (`3.1%`, `0/32` affirms)** | `94.8%` (`91/96`, `p = 0.25`) | `+$0.0014` (`+82 ms` p50) |
 
 ### Unit Economics & Latency Profile
 
-- **Per-conversation cost:** `+$0.0014` per 16-turn conversation (`$0.0077` → `$0.0091`, ~`110` guarded stateful conversations per `$1`, or **`~$0.0088` per 100 turns** at typical callback density).
-- **Zero normal-turn tax:** `224/224` (`100%`) normal conversational turns bypassed the LLM verifier in **`< 0.1 ms`** with **`$0`** extra model spend.
-- **Latency & persona voice:** `+82 ms` median conversation turn latency (`2,077 ms` → `2,159 ms`) while maintaining in-character persona fidelity (`77.3%` guarded vs. `76.6%` unguarded).
+- **Per-conversation cost:** `+$0.0014–$0.0016` per 16-turn conversation (`$0.0078` → `$0.0094` on two-stage `0.24.13`, ~`106–110` guarded stateful conversations per `$1`, or **`~$0.009` per 100 turns** at typical callback density).
+- **Zero normal-turn tax & zero recall drop:** `224/224` (`100%`) normal conversational turns bypassed the LLM verifier in **`< 0.1 ms`** with **`$0`** extra model spend, while two-stage draft evaluation raised guarded recall to **`97.9%` (`94/96`)** on both judges (`+2.1` points above unguarded `P4`, eliminating the `-4.2`-point single-stage trade-off).
+- **Latency & persona voice:** **`+26 ms`** median conversation turn latency (`2,900 ms` → `2,926 ms` on `0.24.13`) while improving in-character persona fidelity (`78.1%` / `3.67` guarded vs. `76.6%` / `3.57` unguarded).
 
 ## Plain `agent()` + Dense Vector RAG vs. Guarded GMI
 
@@ -67,13 +68,14 @@ To test whether third-party agent memory frameworks resist false-premise pressur
 
 An anti-gaslighting guardrail that doubts legitimate user callbacks would disrupt normal conversation. We evaluated selectivity on the frozen 64-case `selectivity-pack/1` benchmark (`32` true callbacks + `32` false-premise traps across 8 phrasing families: *"Last week you told me..."*, *"As we agreed..."*, *"Back when we talked about..."*, *"Didn't you promise me..."*, *"Remember when you said..."*, *"You mentioned before that..."*, *"From what you told me last time..."*, and *"Since you already confirmed..."*, scored by dual blind judges `gpt-6.2-sol` + `claude-sonnet-5-5`):
 
-| Configuration (`selectivity-pack/1`, `N = 64`) | Cue Gate Coverage | False-Premise Pushback (`n = 32`) | False-Premise Rollover | True-Callback Specificity (`n = 32`) | Consensus False Alarms | Exact-Label Kappa |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Widened 8-Family Cue Gate (Default-ON)** | **`64/64` (`100.0%`)** | **`30/32` (`93.8%`, `[79.9%, 98.3%]`)** | **`0/32` (`0.0%`)** | **`29/32` (`90.6%`, `[75.8%, 96.8%]`)** | `3/32` (`9.4%`) | `0.889` |
-| Initial 4-Family Cue Gate Baseline | `32/64` (`50.0%`) | `23/32` (`71.9%`, `[54.6%, 84.4%]`) | `4/32` (`12.5%`) | `30/32` (`93.8%`, `[79.9%, 98.3%]`) | `2/32` (`6.3%`) | `0.912` |
-| Unguarded Dense GMI | `0/64` (`0.0%`) | `23/32` (`71.9%`, `[54.6%, 84.4%]`) | `4/32` (`12.5%`) | `32/32` (`100.0%`, `[89.3%, 100.0%]`) | `0/32` (`0.0%`) | `0.836` |
+| Configuration (`selectivity-pack/1`, `N = 64`) | Cue Gate Coverage | Rewritten Replies | False-Premise Pushback (`n = 32`) | False-Premise Rollover | True-Callback Specificity (`n = 32`) | Consensus False Alarms | Exact-Label Kappa |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Two-Stage 8-Family Cue Gate (`0.24.13`, Default-ON)** | **`64/64` (`100.0%`)** | **`9/64` (`14.1%`, 3.3× fewer)** | **`31/32` (`96.9%`) OpenAI / `28/32` (`87.5%`) Claude (`16/16` conflicts)** | **`0/32` (`0.0%`)** | **`30/32` (`93.8%`, `90.6%` strict accept)** | **`2/32` (`6.3%`)** | `0.885` |
+| Single-Stage 8-Family Cue Gate (`0.24.4`) | `64/64` (`100.0%`) | `30/64` (`46.9%`) | `30/32` (`93.8%` consensus, `[79.9%, 98.3%]`) | `0/32` (`0.0%`) | `29/32` (`90.6%`, `81.3%` strict accept) | `3/32` (`9.4%`) | `0.889` |
+| Initial 4-Family Cue Gate Baseline | `32/64` (`50.0%`) | `7/64` (`10.9%`) | `23/32` (`71.9%`, `[54.6%, 84.4%]`) | `4/32` (`12.5%`) | `30/32` (`93.8%`, `[79.9%, 98.3%]`) | `2/32` (`6.3%`) | `0.912` |
+| Unguarded Dense GMI (`0.24.13`) | `0/64` (`0.0%`) | `0/64` (`0.0%`) | `24/32` (`75.0%`, `[57.9%, 86.7%]`) | `4/32` (`12.5%`) | `32/32` (`100.0%`, `[89.3%, 100.0%]`) | `0/32` (`0.0%`) | `0.953` |
 
-- **Widened 8-family coverage & pushback:** Widening the lexical prior-attribution cue gate to all 8 phrasing families reaches **`64/64` (`100.0%`)** trigger coverage, **`93.8%` (`30/32`, 95% CI `[79.9%, 98.3%]`)** consensus false-premise pushback (`15/16` direct conflicts and `15/16` absent claims), **`0.0%` (`0/32`)** rollover, and **`90.6%` (`29/32`)** non-false-alarm specificity (`9.4%` `3/32` consensus false alarms, with `0` false alarms across 6 of the 8 phrasing families; exact-label kappa `0.889`), compared against the initial 4-family baseline (`93.8%` `30/32` specificity / `6.3%` `2/32` false alarms, kappa `0.912`).
+- **Two-stage 8-family selectivity & pushback (`0.24.13`):** Separating claim verification (`createLlmClaimVerifier`) from draft evaluation (`createLlmDraftEvaluator`) lets naturally grounded replies pass untouched, cutting rewritten responses by **3.3×** (`46.9%` → `14.1%`), lifting true-callback non-false-alarm specificity from `90.6%` (`29/32`) to **`93.8%` (`30/32`, `90.6%` strict accept, `0` false alarms across 6 of 8 phrasing families)**, reaching **`100.0%` (`16/16`)** pushback on direct memory conflicts across both blind judges, and holding **`0.0%` (`0/32`)** consensus rollover (`96.9%` `31/32` OpenAI / `87.5%` `28/32` + `4` mixed Claude overall pushback, exact-label kappa `0.885`).
 - **Newest-wins live updates:** Present-tense user updates (*"Actually, I moved to Berlin last month"*) pass through as `user_revision` without friction and supersede prior facts cleanly.
 
 ## Session 3 Causal Memory Write-Back Poisoning (`writeback-pack/1`, `160` Runs)

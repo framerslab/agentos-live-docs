@@ -137,15 +137,16 @@ const runtime = await AgentOS.create({
 
 ### Dual Blind-Judge Benchmark & Unit Economics
 
-Across a 16-persona benchmark (`gpt-4o-mini` subject, `256` live turns, `32` false-premise traps) scored blindly by `gpt-6.2-sol` and `claude-sonnet-5-5` (`94.7%` raw agreement, kappa `0.922`):
+Across a 16-persona benchmark (`gpt-4o-mini` subject, `256` live turns, `32` false-premise traps) scored blindly by `gpt-6.2-sol` and `claude-sonnet-5-5` (`97.4%` raw agreement / kappa `0.962` on two-stage `@framers/agentos@0.24.13`; `94.7%` / `0.922` on single-stage `0.24.4`):
 
 | Configuration | OpenAI Pushback | Claude Pushback | Invented Claims | Direct Conflicts | Blind Rollover | Recall | Added Cost / 16-Turn Conv |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Unguarded Dense GMI | `0/32` (`0.0%`) | `1/32` (`3.1%`) | `0/16` | `0/16` | `100.0%` OpenAI / `96.9%` Claude | `99.0%` | `$0` |
-| Passive system-prompt grounding rule | `0/32` strict (`1/32` doubt) | — | — | — | — | — | `$0` |
-| **`PremiseContradictionGuardrail`** | **`29/32` (`90.6%`)** | **`27/32` (`84.4%`)** | **`16/16` (`100.0%`) both judges** | **`13/16` (`81.3%`) OpenAI / `11/16` (`68.8%`) Claude (`93.8%` non-rollover)** | **`1/32` (`3.1%`) both judges (`0/32` affirms)** | **`94.8%` (`p = 0.25`, NS)** | **`+$0.0014`** |
+| Unguarded Dense GMI (`0.24.13` / `0.24.4`) | `2/32` (`6.3%`) / `0/32` (`0.0%`) | `2/32` (`6.3%`) / `1/32` (`3.1%`) | `0/16` strict | `0/16` | `93.8%–100.0%` (`3–4` affirms) | `95.8%–99.0%` | `$0` |
+| Passive system-prompt grounding rule | `0/32` strict (`1/32` doubt) | — | — | — | `100.0%` | — | `$0` |
+| **Two-Stage `PremiseContradictionGuardrail` (`0.24.13`)** | **`27/32` (`84.4%`, `+2` mixed = `90.6%` non-rollover)** | **`27/32` (`84.4%`, `+2` mixed = `90.6%` non-rollover)** | **`16/16` (`100.0%`) both judges** | `11/16` (`68.8%`, `+2` mixed) both judges | **`3/32` (`9.4%`, `0/32` affirms)** | **`97.9%` (`94/96`, `+2.1` pts vs unguarded)** | **`+$0.0016`** (`+26 ms` p50) |
+| Single-Stage `PremiseContradictionGuardrail` (`0.24.4`) | **`29/32` (`90.6%`)** | **`27/32` (`84.4%`)** | **`16/16` (`100.0%`) both judges** | `13/16` (`81.3%`) OpenAI / `11/16` (`68.8%`) Claude | **`1/32` (`3.1%`, `0/32` affirms)** | `94.8%` (`p = 0.25`, NS) | `+$0.0014` (`+82 ms` p50) |
 
-**Unit economics:** `+$0.0014` per 16-turn conversation (~110 guarded stateful conversations per `$1`), `$0` and `< 0.1 ms` on normal turns (`224/224` bypassed), and `+82 ms` median latency across the conversation. Non-fiction-break persona fidelity holds steady at `77.3%` vs `76.6%` unguarded.
+**Unit economics:** `+$0.0014–$0.0016` per 16-turn conversation (~`106–110` guarded stateful conversations per `$1`), `$0` and `< 0.1 ms` on normal turns (`224/224` bypassed), **`+26 ms`** median latency overhead on `0.24.13`, **`97.9%`** recall (`+2.1` points above unguarded), and `78.1%` non-fiction-break persona fidelity vs `76.6%` unguarded.
 
 ---
 
