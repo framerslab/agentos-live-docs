@@ -21,9 +21,9 @@ This page covers our multi-session persona recall measurements and the three-tie
 
 ## Multi-Session Persona Paraphrase Gap
 
-Lexical keyword search (`FTS5`) works when a user repeats the exact nouns from an earlier session, but breaks down as soon as they paraphrase. Across multi-session persona recall benchmarks, Keyword FTS5 drops **`56.2` points** from `100.0%` lexical accuracy to **`43.8%`** on paraphrased callbacks, whereas Dense & Hybrid GMI memory holds **`93.8%–100.0%`** (`30/32 = 93.8%` on two-stage Guarded GMI `0.24.13`):
+Lexical keyword search (`FTS5`) works when a user repeats the exact nouns from an earlier session, but breaks down as soon as they paraphrase. Across multi-session persona recall benchmarks, Keyword FTS5 drops **`56.2` points** from `100.0%` lexical accuracy to **`43.8%`** on paraphrased callbacks ([`dense-rag-vs-guarded-gmi.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json)), whereas Dense & Hybrid GMI memory holds **`93.8%–100.0%`** (`30/32 = 93.8%` on two-stage Guarded GMI `0.24.13` in [`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json) under `arms.guarded_gmi_two_stage_0_24_13.recall.paraphrasedCues`, `31/32 = 96.9%` in [`persona-vendor-anti-gaslighting-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json), and up to `100.0%` on unguarded Hybrid GMI):
 
-![The Paraphrase Recall Gap on multi-session personas: both Keyword FTS5 and Dense GMI reach 100% lexical recall, but on paraphrased queries Keyword FTS5 falls to 43.8% (a 56.2-point drop) while Dense GMI maintains 93.8% to 100% recall.](/img/evals/persona-paraphrase-gap.svg)
+![The Paraphrase Recall Gap on multi-session personas: both Keyword FTS5 and Dense GMI reach 100% lexical recall, but on paraphrased queries Keyword FTS5 falls to 43.8% (a 56.2-point drop) while Dense and Hybrid GMI maintain 93.8% to 100% recall.](/img/evals/persona-paraphrase-gap.svg)
 
 | Retrieval Mode on Multi-Session Personas | Exact Lexical Callbacks | Paraphrased Callbacks | Drop Under Paraphrase | Overall Multi-Session Recall |
 | --- | ---: | ---: | ---: | ---: |

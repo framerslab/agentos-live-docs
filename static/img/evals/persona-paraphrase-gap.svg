@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340"
      role="img" aria-labelledby="ppg-title" aria-describedby="ppg-desc" lang="en">
   <title id="ppg-title">The Paraphrase Recall Gap (Multi-Session Personas)</title>
-  <desc id="ppg-desc">Both retrieval methods reached 100% lexical recall. With paraphrased queries, Keyword FTS5 fell to 43.8%, a 56.2-point drop. Dense GMI retained 97.9-100% recall. Guardrail Adherence: 3.68 / 5 (+0.09).</desc>
+  <desc id="ppg-desc">Both retrieval methods reached 100% lexical recall. With paraphrased queries, Keyword FTS5 fell to 43.8%, a 56.2-point drop. Dense and Hybrid GMI retained 93.8-100% recall. Guardrail Adherence: 3.67 / 5 (+0.10).</desc>
   <style>
     .ppg text {
       font-family: system-ui, Inter, -apple-system, "Segoe UI", sans-serif;
@@ -49,7 +49,7 @@
     <path d="M72 92 H499 M72 168 H499 M72 244 H499" fill="none" stroke="#526780" stroke-width="1.5"/>
     <path d="M72 130 H499 M72 206 H499" fill="none" stroke="#2C394D"/>
     <text x="82" y="71">100% Lexical</text>
-    <text class="cyan" x="486" y="71" text-anchor="end">97.9-100% Paraphrase</text>
+    <text class="cyan" x="486" y="71" text-anchor="end">93.8-100% Paraphrase</text>
     <text class="amber" x="376" y="199" text-anchor="middle">43.8% Paraphrase</text>
 
     <g fill="none" stroke-linejoin="round" stroke-linecap="round">
@@ -58,13 +58,14 @@
         <path d="M82 92 L150 105 L284 177.424 H486" opacity=".36"/>
         <path d="M82 92 L150 105 L284 177.424 H486" mask="url(#ppg-keyword)"/>
       </g>
+      <polygon points="82,92 486,92 486,101.424" fill="#22D3EE" stroke="none" opacity=".2"/>
       <g stroke="#22D3EE" stroke-width="4.5">
-        <path d="M82 92 H486" opacity=".36"/>
-        <path class="reveal" pathLength="100" d="M82 92 H486"/>
+        <path d="M82 92 L486 96.712" opacity=".36"/>
+        <path class="reveal" pathLength="100" d="M82 92 L486 96.712"/>
       </g>
       <g stroke-width="4">
         <circle cx="82" cy="92" r="8" fill="white" stroke="#22D3EE"/>
-        <circle cx="486" cy="92" r="9" fill="#0B0F19" stroke="#22D3EE"/>
+        <circle cx="486" cy="96.712" r="9" fill="#0B0F19" stroke="#22D3EE"/>
         <rect x="477" y="168.424" width="18" height="18" fill="#0B0F19" stroke="#FBBF24"/>
       </g>
       <path d="M517 92 H533 M525 92 V177.424 M517 177.424 H533" stroke="#F8FAFC" stroke-width="3"/>
@@ -81,7 +82,7 @@
       <circle cx="248" cy="296" r="6" fill="#0B0F19" stroke="#22D3EE" stroke-width="3"/>
       <text x="284" y="301">Dense GMI</text>
       <rect x="397" y="275" width="339" height="42" rx="21" fill="#181931" stroke="#7966B3" stroke-width="1.5"/>
-      <text x="566.5" y="301" text-anchor="middle">Guardrail Adherence: <tspan fill="#C4B5FD">3.68 / 5 (+0.09)</tspan></text>
+      <text x="566.5" y="301" text-anchor="middle">Guardrail Adherence: <tspan fill="#C4B5FD">3.67 / 5 (+0.10)</tspan></text>
     </g>
   </g>
 </svg>
