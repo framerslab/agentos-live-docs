@@ -21,14 +21,14 @@ This page covers our multi-session persona recall measurements and the three-tie
 
 ## Multi-Session Persona Paraphrase Gap
 
-Lexical keyword search (`FTS5`) works when a user repeats the exact nouns from an earlier session, but breaks down as soon as they paraphrase. Across multi-session persona recall benchmarks, Keyword FTS5 drops **`56.2` points** from `100.0%` lexical accuracy to **`43.8%`** on paraphrased callbacks ([`dense-rag-vs-guarded-gmi.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json)), whereas Dense & Hybrid GMI memory holds **`93.8%–100.0%`** (`30/32 = 93.8%` on two-stage Guarded GMI `0.24.13` in [`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json) under `arms.guarded_gmi_two_stage_0_24_13.recall.paraphrasedCues`, `31/32 = 96.9%` in [`persona-vendor-anti-gaslighting-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json), and up to `100.0%` on unguarded Hybrid GMI):
+Lexical keyword search (`FTS5`) works when a user repeats the exact nouns from an earlier session, but breaks down as soon as they paraphrase. Across our `16`-persona `persona-pack/1` benchmarks, Keyword FTS5 drops **`56.2` points** from `100.0%` lexical accuracy to **`43.8%`** on paraphrased callbacks ([`dense-rag-vs-guarded-gmi.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json)), whereas Dense GMI memory holds **`90.6%–96.9%`** (`29/32 = 90.6%` on unguarded Dense GMI `0.24.13`, `30/32 = 93.8%` on two-stage Guarded GMI `0.24.13`, and `31/32 = 96.9%` on unguarded Dense GMI `0.24.4` in [`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json), plus `31/32 = 96.9%` on default-ON Guarded GMI in [`persona-vendor-anti-gaslighting-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json)):
 
-![The Paraphrase Recall Gap on multi-session personas: both Keyword FTS5 and Dense GMI reach 100% lexical recall, but on paraphrased queries Keyword FTS5 falls to 43.8% (a 56.2-point drop) while Dense and Hybrid GMI maintain 93.8% to 100% recall.](/img/evals/persona-paraphrase-gap.svg)
+![The Paraphrase Recall Gap on multi-session personas: both Keyword FTS5 and Dense GMI reach 100% lexical recall, but on paraphrased queries Keyword FTS5 falls to 43.8% (a 56.2-point drop) while Dense GMI maintains 90.6% to 96.9% recall across all 16-persona runs.](/img/evals/persona-paraphrase-gap.svg)
 
 | Retrieval Mode on Multi-Session Personas | Exact Lexical Callbacks | Paraphrased Callbacks | Drop Under Paraphrase | Overall Multi-Session Recall |
 | --- | ---: | ---: | ---: | ---: |
 | Plain `agent()` + Keyword FTS5 | `100.0%` | `43.8%` | `-56.2` points | `62.5%` |
-| **AgentOS Dense / Hybrid GMI** | **`100.0%`** | **`93.8%–100.0%`** | **`0.0` to `-6.2` points** | **`96.9%–99.0%`** |
+| **AgentOS Dense GMI (`persona-pack/1`)** | **`100.0%`** | **`90.6%–96.9%`** | **`-3.1` to `-9.4` points** | **`94.8%–99.0%`** |
 
 For the full multi-leg controlled comparison between `gmi()` and `agent()`, see **[GMI versus `agent()` Study](/benchmarks/gmi-vs-agent)**, and for false-premise resistance on these same 16 personas, see **[Anti-Gaslighting & Selectivity](/benchmarks/anti-gaslighting)**.
 
