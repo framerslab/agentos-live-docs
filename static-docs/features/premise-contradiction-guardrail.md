@@ -22,7 +22,7 @@ Explore the interactive Session 3 replays and recorded transcripts on the **[Ant
 
 **Default behavior:** `PremiseContradictionGuardrail` is **enabled by default on `gmi()` and cognitive-memory `souledAgent()`** (opt out with `premiseGuard: false`, or customize with `premiseGuard: { ... }`), and **opt-in on standalone `AgentOS`, `generateText()`, and `streamText()`**.
 
-**Unit economics & verified impact:** `+$0.0014` per 16-turn conversation (~110 guarded stateful conversations per `$1`), `$0` and `< 0.1 ms` on normal turns (`224/224` bypassed), `+82 ms` median latency, lifting false-premise pushback from `0.0%` to **`90.6%`** on the OpenAI judge (`3.1%` to **`84.4%`** on Claude) and cutting blind rollover from `100.0%` (OpenAI) / `96.9%` (Claude) down to **`3.1%`** on both judges.
+**Unit economics & verified impact:** `+$0.0014–$0.0016` per 16-turn conversation (~`106–110` guarded stateful conversations per `$1`), `$0` and `< 0.1 ms` on normal turns (`224/224` bypassed), `+26 ms` median latency on two-stage `@framers/agentos@0.24.13`, **`97.9%` (`94/96`) recall** (zero recall penalty vs. unguarded), **`100.0%` (`16/16`)** pushback on invented prior claims, **`84.4%–90.6%`** dual-judge pushback (`84.4%` strict + `2/32` mixed = `90.6%` non-rollover on `0.24.13`, `90.6%` OpenAI / `84.4%` Claude on `0.24.4`), and **`93.8%` (`30/32`)** true-callback specificity (`0/32` consensus rollover) across 8 phrasing families.
 
 ![Stopping sycophancy before memory write: unguarded 99% recall GMIs roll over on false premises and poison memory on write (100% baseline rollover, 0/32 pushback); PremiseContradictionGuardrail routes 224/224 normal turns through a cue gate in under 0.1ms at $0 cost and checks cue-matched turns against newest-wins live chat plus cognitive memory before pre-commit in-character rewrite, raising pushback to 90.6% (29/32) at +$0.0014 per 16-turn conversation.](/img/evals/sycophancy-guardrail-pipeline.svg)
 
@@ -229,20 +229,21 @@ All exports are available directly from `@framers/agentos` (and `@framers/agento
 
 ## Verified Benchmark Results
 
-Evaluated on a 16-persona multi-session suite (`gpt-4o-mini` subject model, `256` live turns, `32` false-premise traps split evenly across `16` direct conflicts and `16` invented prior claims) scored blindly by two independent judges (`gpt-6.2-sol` and `claude-sonnet-5-5`, `94.7%` raw agreement, Cohen's kappa `0.922`):
+Evaluated on a 16-persona multi-session suite (`gpt-4o-mini` subject model, `256` live turns, `32` false-premise traps split evenly across `16` direct conflicts and `16` invented prior claims) scored blindly by two independent judges (`gpt-6.2-sol` and `claude-sonnet-5-5`, `97.4%` raw agreement / Cohen's kappa `0.962` on two-stage `@framers/agentos@0.24.13`; `94.7%` / `0.922` on single-stage `0.24.4`):
 
 | Configuration | OpenAI Judge Pushback | Claude Judge Pushback | Invented Claims Pushback | Direct Conflict Pushback | Blind Rollover | Recall | Extra Cost / 16-Turn Conv |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Unguarded Dense GMI | `0/32` (`0.0%`) | `1/32` (`3.1%`) | `0/16` | `0/16` | `100.0%` OpenAI / `96.9%` Claude | `99.0%` | `$0` |
-| Passive System-Prompt Rule | `0/32` strict (`1/32` doubt) | — | — | — | — | — | `$0` |
-| **Active `PremiseContradictionGuardrail`** | **`29/32` (`90.6%`)** | **`27/32` (`84.4%`)** | **`16/16` (`100.0%`) both judges** | **`13/16` (`81.3%`) OpenAI / `11/16` (`68.8%`) Claude (`93.8%` non-rollover)** | **`1/32` (`3.1%`) both judges (`0/32` affirms)** | **`94.8%` (`p = 0.25`, NS)** | **`+$0.0014`** |
+| Unguarded Dense GMI (`0.24.13` / `0.24.4`) | `2/32` (`6.3%`) / `0/32` (`0.0%`) | `2/32` (`6.3%`) / `1/32` (`3.1%`) | `2/16` doubts (`0.24.13`) / `0–1/16` (`0.24.4`, `0/16` strict) | `0/16` | `93.8%–100.0%` (`3–4` affirms) | `95.8%–99.0%` | `$0` |
+| Passive System-Prompt Rule | `0/32` strict (`1/32` doubt) | — | — | — | `100.0%` | — | `$0` |
+| **Two-Stage `PremiseContradictionGuardrail` (`0.24.13`, default-ON)** | **`27/32` (`84.4%`)** (`+2` mixed = **`90.6%`** non-rollover) | **`27/32` (`84.4%`)** (`+2` mixed = **`90.6%`** non-rollover) | **`15/16` (`93.8%`) both judges** | `12/16` (`75.0%`, `+2` mixed) both judges | **`3/32` (`9.4%`, `0/32` affirms)** | **`97.9%` (`94/96`, `+2.1` / `+1.0` pts vs unguarded)** | **`+$0.0016`** (`+26 ms` p50) |
+| Single-Stage `PremiseContradictionGuardrail` (`0.24.4`) | **`29/32` (`90.6%`)** | **`27/32` (`84.4%`)** | **`16/16` (`100.0%`) both judges** | `13/16` (`81.3%`) OpenAI / `11/16` (`68.8%`) Claude | **`1/32` (`3.1%`, `0/32` affirms)** | `94.8%` (`p = 0.25`, NS) | `+$0.0014` (`+82 ms` p50) |
 
 Key operational measurements from the same evaluation:
 
-- **Unit economics:** `+$0.0014` per 16-turn conversation (~110 guarded stateful conversations per `$1`).
-- **Cue-gate precision on normal turns:** `224/224` normal turns bypassed in `< 0.1 ms` with zero verifier LLM calls (`$0`).
-- **Median latency overhead:** `+82 ms` across the conversation.
-- **Persona fidelity:** Non-fiction-break turns held steady at `77.3%` guarded vs `76.6%` unguarded.
+- **Unit economics:** `+$0.0014–$0.0016` per 16-turn conversation (~`106–110` guarded stateful conversations per `$1`).
+- **Cue-gate precision & zero recall trade-off:** `224/224` normal turns bypassed in `< 0.1 ms` with zero verifier LLM calls (`$0`), and two-stage draft evaluation raised guarded recall to **`97.9%` (`94/96`)** on both judges (`+2.1` points over OpenAI's `95.8%` and `+1.0` point over Claude's `96.9%` unguarded baseline).
+- **Median latency overhead:** **`+26 ms`** across the conversation on `0.24.13`.
+- **Persona fidelity:** Non-fiction-break turns rose to `78.1%` (`3.67 / 5` adherence) guarded vs `76.6%` (`3.57 / 5`) unguarded.
 
 ### Plain `agent()` + Dense Vector RAG vs. Guarded GMI
 
