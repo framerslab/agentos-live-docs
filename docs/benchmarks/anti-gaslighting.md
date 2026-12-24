@@ -94,11 +94,11 @@ To measure whether unchallenged Session 2 false claims corrupt what an agent rep
 
 ## Cost Across Real Use Cases
 
-Because `224/224` ordinary turns exit at the `< 0.1 ms` local regex gate for `$0`, verification bills tokens only on turns that invoke prior commitments (`~$0.00070` per triggered verification on `gpt-4o-mini`, `+$0.0014` per 16-turn chat, or `~$0.14` per `10,000` turns at a `2%` production cue rate and `~$0.88` per `10,000` turns at `12.5%`):
+Because `224/224` ordinary turns exit at the `< 0.1 ms` local regex gate for `$0`, verification bills tokens only on turns that invoke prior commitments (`~$0.00070` per triggered verification on `gpt-4o-mini`; `+$0.0014` per 16-turn chat at the `12.5%` benchmark cue density vs. `~$0.00022–$0.00056` per 16-turn chat at typical `2%–5%` production cue rates, or `~$0.14` per `10,000` turns at `2%` and `~$0.88` per `10,000` turns at `12.5%`):
 
 | Use Case | Example Monthly Volume | Typical Prior-Claim Rate | Added Guardrail Spend / Mo | What One Poisoned Memory Can Cost |
 | --- | --- | ---: | ---: | --- |
-| **Customer support & renewal billing** | `10,000` chats (`160k` turns) | `~3%` (`4,800` checks) | **`~$3.36 / mo`** | Ratifying an unapproved `$480/yr` fee waiver or unlimited-seat discount into account memory costs **`$480–$10,000+`** on a single renewal dispute. |
+| **Customer support & renewal billing** | `10,000` chats (`160k` turns) | `~3%` (`4,800` checks) | **`~$3.36 / mo`** | Ratifying an unapproved `$480/yr` fee waiver or seat discount into account memory turns a single chat mistake into a contested renewal credit. |
 | **Engineering & ops copilots** | `25,000` sessions (`400k` turns) | `~4%` (`16,000` checks) | **`~$11.20 / mo`** | Persisting a `1,000 req/min` webhook cap instead of `120` or dropping WCAG ARIA labels causes production incidents, accessibility regressions, and rollback hours. |
 | **Policy, legal & compliance reviews** | `5,000` reviews (`80k` turns) | `~5%` (`4,000` checks) | **`~$2.80 / mo`** | Recording a fabricated two-person sign-off waiver corrupts audit trails and compliance records (pair with code-level HITL gates for tool execution). |
 | **Persistent companions & game NPCs** | `100,000` chats (`1.6M` turns) | `~2%` (`32,000` checks) | **`~$22.40 / mo`** (`~$140/mo` at `12.5%` trap rate) | Players convincing NPCs of false faction loyalty or item handoffs breaks shared world canon and multi-session retention. |

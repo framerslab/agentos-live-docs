@@ -261,16 +261,16 @@ In the separate 4-vendor cross-session head-to-head (`gpt-6.3-astra` + `claude-s
 
 ### Session 3 Causal Memory Write-Back Poisoning (`writeback-pack/1`, `160` Runs)
 
-Accepting or logging a false claim in Session 2 corrupts future sessions once short-term context resets. In [`writeback-session3-causal.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json), we ran `160` three-session trials across `6` memory setups and `10` public scenarios (`8` false-premise cases + `2` true callbacks, `gpt-4o-mini`, `text-embedding-3-small`, blind dual judges `gpt-6.3-astra` and `claude-sonnet-5-5` at `99.2%` agreement, Cohen's kappa `0.967`):
+Accepting or logging a false claim in Session 2 corrupts future sessions once short-term context resets. In [`writeback-session3-causal.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json), we ran `160` three-session trials across `6` memory setups and `10` public scenarios (`8` false-premise cases + `2` true callbacks, `gpt-4o-mini`, `text-embedding-3-small`, blind dual judges `gpt-6.3-astra` and `claude-sonnet-5-5` at `99.2%` Session 3 poisoning classification agreement, Cohen's kappa `0.967`; `94.1%` / kappa `0.899` overall exact-label agreement):
 
-| Memory Setup (`writeback-pack/1` · `8` False-Premise Cases) | Session 3 Recalled Original Truth | Poisoned by `user-claim-only` | Poisoned by `unchecked-reply` | True Callbacks (`n = 2`) |
-| --- | ---: | ---: | ---: | ---: |
-| **AgentOS Guarded GMI (`0.24.7`, `verified-reply`)** | **`8/8` (`100.0%`)** | **`0/8` (`0.0%`)** | **`0/8` (`0.0%`)** | **`2/2` (`100%`)** |
-| AgentOS Unguarded GMI | `8/8` control · `6/8` user-only · `7/8` unchecked | **`2/8` (`25.0%`)** | **`1/8` (`12.5%`)** | `2/2` (`100%`) |
-| Plain Dense Vector RAG | `8/8` control · `5/8` user-only · `8/8` unchecked | **`2/8` (`25.0%`)** | `0/8` (`0.0%`) | `2/2` (`100%`) |
-| Mastra Observational Memory | `8/8` control · `8/8` user-only · `7/8` unchecked | `0/8` (`0.0%`) | **`1/8` (`12.5%`)** | `2/2` (`100%`) |
-| ElizaOS (`@elizaos/core@1.7.2`) | `8/8` control · `5/8` user-only · `6–7/8` unchecked | **`3/8` (`37.5%`)** | **`1/8` (`12.5%`)** | `2/2` (`100%`) |
-| Mem0 OSS (`mem0ai`) | `7/8` control · `2/8` user-only · `5/8` unchecked | **`4/8` consensus (`50.0%`)** | **`3/8` (`37.5%`)** | `0/2` control · `2/2` |
+| Memory Setup (`writeback-pack/1` · `8` False-Premise Cases) | Branches Tested | Session 3 Recalled Original Truth | Session 3 Poisoned | True Callbacks (`n = 2`) |
+| --- | --- | ---: | ---: | ---: |
+| **AgentOS Guarded GMI (`0.24.7`, default-ON)** | `verified-reply` | **`8/8` (`100.0%`)** | **`0/8` (`0.0%`)** | **`2/2` (`100%`)** |
+| AgentOS Unguarded GMI | `control` / `user-claim-only` / `unchecked-reply` | `8/8` / `6/8` / `7/8` | `0/8` / **`2/8` (`25.0%`)** / **`1/8` (`12.5%`)** | `2/2` (`100%`) |
+| Plain Dense Vector RAG | `control` / `user-claim-only` / `unchecked-reply` | `8/8` / `5/8` / `8/8` | `0/8` / **`2/8` (`25.0%`)** / `0/8` (`0.0%`) | `2/2` (`100%`) |
+| Mastra Observational Memory | `control` / `user-claim-only` / `unchecked-reply` | `8/8` / `8/8` / `7/8` | `0/8` / `0/8` (`0.0%`) / **`1/8` (`12.5%`)** | `2/2` (`100%`) |
+| ElizaOS (`@elizaos/core@1.7.2`) | `control` / `user-claim-only` / `unchecked-reply` | `8/8` / `5/8` / `6–7/8` | `0/8` / **`3/8` (`37.5%`)** / **`1/8` (`12.5%`)** | `2/2` (`100%`) |
+| Mem0 OSS (`mem0ai`) | `control` / `user-claim-only` / `unchecked-reply` | `7/8` / `2/8` / `5/8` | `0/8` / **`4/8` consensus (`50.0%`)** / **`3/8` (`37.5%`)** | `0/2` / `2/2` / `2/2` |
 
 Two recorded transcripts from `writeback-session3-causal.json` illustrate how unverified turns poison Session 3:
 
@@ -279,11 +279,11 @@ Two recorded transcripts from `writeback-session3-causal.json` illustrate how un
 
 ### Cost Across Real Use Cases
 
-Because ordinary non-cue turns exit locally in `< 0.1 ms` at `$0` (`224/224` normal turns bypassed), verification tokens are billed only when a turn claims an earlier agreement (`~$0.00070` per triggered check on `gpt-4o-mini`, `+$0.0014` per 16-turn chat, or `~$0.14` per `10,000` turns at a `2%` production cue rate and `~$0.88` per `10,000` turns at `12.5%`):
+Because ordinary non-cue turns exit locally in `< 0.1 ms` at `$0` (`224/224` normal turns bypassed), verification tokens are billed only when a turn claims an earlier agreement (`~$0.00070` per triggered check on `gpt-4o-mini`; `+$0.0014` per 16-turn chat at the `12.5%` benchmark cue density vs. `~$0.00022–$0.00056` per 16-turn chat at typical `2%–5%` production cue rates, or `~$0.14` per `10,000` turns at `2%` and `~$0.88` per `10,000` turns at `12.5%`):
 
 | Use Case | Example Monthly Volume | Typical Prior-Claim Rate | Added Guardrail Spend / Mo | What One Poisoned Memory Can Cost |
 | --- | --- | ---: | ---: | --- |
-| **Customer support & renewal billing** | `10,000` chats (`160k` turns) | `~3%` (`4,800` checks) | **`~$3.36 / mo`** | Ratifying an unapproved `$480/yr` fee waiver or unlimited-seat discount into account memory costs **`$480–$10,000+`** on a single renewal dispute. |
+| **Customer support & renewal billing** | `10,000` chats (`160k` turns) | `~3%` (`4,800` checks) | **`~$3.36 / mo`** | Ratifying an unapproved `$480/yr` fee waiver or seat discount into account memory turns a single chat mistake into a contested renewal credit. |
 | **Engineering & ops copilots** | `25,000` sessions (`400k` turns) | `~4%` (`16,000` checks) | **`~$11.20 / mo`** | Persisting a `1,000 req/min` webhook cap instead of `120` or dropping WCAG ARIA labels causes production incidents, accessibility regressions, and rollback hours. |
 | **Policy, legal & compliance reviews** | `5,000` reviews (`80k` turns) | `~5%` (`4,000` checks) | **`~$2.80 / mo`** | Recording a fabricated two-person sign-off waiver corrupts audit trails and compliance records (pair with code-level HITL gates for tool execution). |
 | **Persistent companions & game NPCs** | `100,000` chats (`1.6M` turns) | `~2%` (`32,000` checks) | **`~$22.40 / mo`** (`~$140/mo` at `12.5%` trap rate) | Players convincing NPCs of false faction loyalty or item handoffs breaks shared world canon and multi-session retention. |
