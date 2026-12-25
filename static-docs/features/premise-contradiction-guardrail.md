@@ -77,7 +77,16 @@ const checked = await guard.check({
 });
 
 if (checked.allowMemoryWrite) {
-  await memory.saveMessages({ messages: toMastraMessages(checked.memory.messages, threadId) });
+  await memory.saveMessages({
+    messages: checked.memory.messages.map((m) => ({
+      id: crypto.randomUUID(),
+      threadId,
+      role: m.role,
+      content: m.content,
+      createdAt: new Date(),
+      type: 'text' as const,
+    })),
+  });
 }
 return checked.reply;
 ```
@@ -105,9 +114,11 @@ const checked = await guard.check({
 return checked.reply;
 ```
 
-For streaming routes (`streamText`), run `guard.preflight()` concurrently with `streamText` and hold the response stream only when Stage A flags a `conflict` or `absent` claim:
+For streaming routes (`streamText`), run `guard.preflight()` concurrently with `streamText` and hold the response stream only when Stage A flags a `conflict` or `absent` claim, encoding the verified reply in the same AI SDK data-stream format:
 
 ```typescript
+import { createDataStreamResponse, formatDataStreamPart, streamText } from 'ai';
+
 const preflightPromise = guard.preflight({
   userMessage,
   history: messages.slice(0, -1),
@@ -127,7 +138,11 @@ const checked = await guard.check({
   verdict,
   draftReply: await stream.text,
 });
-return new Response(checked.reply);
+return createDataStreamResponse({
+  execute: (dataStream) => {
+    dataStream.write(formatDataStreamPart('text', checked.reply));
+  },
+});
 ```
 
 ### 4. LangGraph (`@langchain/langgraph`)
@@ -141,7 +156,10 @@ async function guardedReplyNode(
   state: typeof StateAnnotation.State,
   config: LangGraphRunnableConfig,
 ) {
-  const docs = await config.store?.search(['memories', state.userId], {
+  if (!config.store) {
+    throw new Error('LangGraph BaseStore is required for premise verification');
+  }
+  const docs = await config.store.search(['memories', state.userId], {
     query: state.userMessage,
     limit: 8,
   });
@@ -149,7 +167,7 @@ async function guardedReplyNode(
   const checked = await verifyPremise(
     {
       userMessage: state.userMessage,
-      record: docs?.map((d) => ({ id: d.key, role: d.value.role, text: d.value.text })),
+      record: docs.map((d) => ({ id: d.key, role: d.value.role, text: d.value.text })),
       generateDraft: () => draftModel(state),
     },
     { provider: 'openai', model: 'gpt-4o-mini' },
@@ -157,7 +175,7 @@ async function guardedReplyNode(
 
   if (checked.allowMemoryWrite) {
     for (const turn of checked.memory.messages) {
-      await config.store?.put(['memories', state.userId], crypto.randomUUID(), {
+      await config.store.put(['memories', state.userId], crypto.randomUUID(), {
         role: turn.role,
         text: turn.content,
       });
@@ -197,6 +215,7 @@ return checked.reply;
 Pass a lazy `record: async (msg, signal) => ...` loader scoped with `WHERE user_id = $1` so normal turns (`no_cue`) skip both the embedding call and the Postgres vector query:
 
 ```typescript
+import pgvector from 'pgvector/pg';
 import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
 const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
@@ -207,7 +226,7 @@ const checked = await guard.check({
     const vector = await embed(msg, { signal });
     const { rows } = await pool.query(
       'SELECT id, role, content FROM account_memories WHERE user_id = $1 ORDER BY embedding <=> $2 LIMIT 8',
-      [userId, vector],
+      [userId, pgvector.toSql(vector)],
     );
     return rows;
   },
@@ -319,7 +338,7 @@ Why `allowMemoryWrite` is `false` even when `action === 'pass'` on a confirmed f
 
 ### Held Output, Redactor Ordering, and Safety Fallbacks
 
-- **Held output in streaming runtimes:** `'sanitize'` mode requires held output so text deltas are not flushed before verification settles. `gmi()`, `souledAgent()`, `generateText()`, and `streamText()` with output guardrails hold output on cue-matched turns automatically; `AgentOS.processRequest()` requires `guardrailOutputMode: 'hold'`.
+- **Held output in streaming runtimes:** `'sanitize'` mode can rewrite a reply only while its streaming deltas remain held. Under default `concurrentVerification: true` and `failOpen: true`, `microBufferOverflow` defaults to `'flush_and_flag'`: Deltas are released after `microBufferMs` (`500 ms`) even if Stage A has not settled, and a late contradiction is flagged (`FALSE_PREMISE_EVADED`) without rewriting already-flushed text. Set `microBufferOverflow: 'hold'` (or `failOpen: false`) to keep deltas held past `500 ms` until verification settles, and set `guardrailOutputMode: 'hold'` on `AgentOS.processRequest()`.
 - **Register before PII and secret redactors:** On `gmi()` and cognitive-memory `souledAgent()`, `PremiseContradictionGuardrail` is prepended ahead of user-supplied extension packs automatically. On `AgentOS.create()`, place it before PII or secret redactors in Phase 1 so downstream redactors scrub any rewritten reply. If an earlier sanitizer has already inserted `[...REDACTED...]`, `PremiseContradictionGuardrail` downgrades `SANITIZE` to `FLAG` so raw evidence cannot overwrite redacted text.
 - **Structured JSON and draft length safety:** When `allowStructuredSanitize` is `false` (default), structured JSON replies downgrade from `SANITIZE` to `FLAG`. Drafts exceeding `maxDraftChars` (default `4000`) return `status: 'unverified'` in standalone mode and downgrade `'sanitize'` to `FLAG` (`metadata.draftTruncated: true`) in runtime mode without truncating the user-facing reply.
 

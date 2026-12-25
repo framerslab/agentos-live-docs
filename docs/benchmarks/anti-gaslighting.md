@@ -117,7 +117,7 @@ Each intervention cell holds `8` false-premise scenarios, so a one-case differen
 
 ## What does premise checking cost per month? {#cost-across-real-use-cases}
 
-Only turns that mention an earlier commitment invoke the verifier. On `gpt-4o-mini`, each triggered check costs `~$0.00080` with the current two-stage guard (default) and `~$0.00070` with the earlier single-stage guard. A 16-turn chat adds `$0.0014` to `$0.0016` at the benchmark's `12.5%` trap rate, or `~$0.00026` to `$0.00064` at `2%` to `5%` (`~$0.88` to `$1.00` per `10,000` turns at `12.5%`, and `~$0.16` to `$0.40` per `10,000` turns at `2%` to `5%` on the current two-stage guard). The prior-claim rates in the table below are example assumptions priced on the current two-stage guard:
+Only turns that mention an earlier commitment invoke the verifier. On `gpt-4o-mini`, each triggered check costs `~$0.00080` with the current two-stage guard (default) and `~$0.00070` with the earlier single-stage guard. A 16-turn chat adds `$0.0014` to `$0.0016` at the benchmark's `12.5%` trap rate, or `~$0.00026` to `$0.00064` at `2%` to `5%` (`~$1.00` per `10,000` turns at `12.5%` and `~$0.16` to `$0.40` per `10,000` turns at `2%` to `5%` on the current two-stage guard, compared with `~$0.88` per `10,000` turns at `12.5%` on the earlier single-stage guard). The prior-claim rates in the table below are example assumptions priced on the current two-stage guard:
 
 | Use Case | Example Monthly Volume | Assumed Prior-Claim Rate | Added Spend / Mo (Two-Stage Default) | What a Wrong Memory Does |
 | --- | --- | ---: | ---: | --- |
