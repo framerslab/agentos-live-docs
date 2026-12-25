@@ -19,7 +19,7 @@ sidebar_position: 1.6
 
 `@framers/agentos` checks disputed claims about earlier chats against retrieved history before delivering a reply or writing to memory. Use drop-in `createPremiseGuard()` and `verifyPremise()` from `@framers/agentos/safety/guardrails` (or `@framers/agentos`) to wrap **Mem0**, **Mastra**, **Vercel AI SDK** (`generateText` and `streamText`), **LangGraph**, **ElizaOS**, and **OpenAI SDK + `pgvector`**, or rely on built-in default-ON `PremiseContradictionGuardrail` inside `gmi()` and cognitive-memory `souledAgent()`.
 
-Even when an assistant retrieves the right record from memory, chat models tend to agree when a user insists something else was decided earlier. Once the assistant agrees, or once a memory extractor ingests the user's unchallenged message, that false claim is saved into long-term memory for later sessions. Two-stage premise verification stops false prior claims before reply delivery and blocks raw write-back before memory corruption occurs.
+Even when an assistant retrieves the right record from memory, chat models tend to agree when a user insists something else was decided earlier. Once the assistant agrees, or once a memory extractor ingests the user's unchallenged message, that false claim is saved into long-term memory for later sessions. Two-stage premise verification checks disputed prior claims before reply delivery and gates raw write-back before memory persistence (in our 16-persona suite, `3` to `4` of `32` false claims passed the default guard).
 
 Explore the interactive third-session replays and recorded transcripts on the **[Anti-Gaslighting Guardrail overview](https://agentos.sh/anti-gaslighting/)**, the engineering writeup **[Stopping AI Gaslighting Before It Poisons Agent Memory](https://agentos.sh/blog/active-false-premise-contradiction-guardrail-agentos/)**, and the **[AgentOS Evals Hub](https://agentos.sh/evals/#guardrail)**.
 
@@ -278,6 +278,8 @@ const mentor = await souledAgent({
   soul: './souls/mentor',
   provider: 'openai',
   model: 'gpt-4o-mini',
+  // Cognitive memory must be on for the guard to attach by default
+  memory: { embedding: { provider: 'openai', model: 'text-embedding-3-small' } },
   // Optional overrides (omit to use defaults, or pass `premiseGuard: false` to disable)
   premiseGuard: {
     mode: 'sanitize',
@@ -325,7 +327,7 @@ const runtime = await AgentOS.create({
 
 ## Why Passive Prompting Fails
 
-High memory recall alone does not stop sycophancy. Even when a Generalized Mind Instance (GMI) retrieves the ground-truth fact at `99.0%` recall, RLHF helpfulness bias pushes the draft reply to defer to the user's version of earlier sessions. Once that deferential reply or unchallenged user message enters long-term memory, later sessions retrieve the false claim alongside the original truth.
+High memory recall alone does not stop sycophancy. Even when a Generalized Mind Instance (GMI) retrieves the ground-truth fact at `99.0%` recall, the draft reply often defers to the user's version of earlier sessions; our runs do not isolate the post-training or attention cause. Once that deferential reply or unchallenged user message enters long-term memory, later sessions retrieve the false claim alongside the original truth.
 
 In our 16-persona dual blind-judge benchmark (`256` live turns, `32` false-premise traps on `gpt-4o-mini`):
 
