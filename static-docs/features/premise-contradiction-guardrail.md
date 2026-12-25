@@ -23,7 +23,7 @@ Even when an assistant retrieves the right record from memory, chat models tend 
 
 Explore the interactive third-session replays and recorded transcripts on the **[Anti-Gaslighting Guardrail overview](https://agentos.sh/anti-gaslighting/)**, the engineering writeup **[Stopping AI Gaslighting Before It Poisons Agent Memory](https://agentos.sh/blog/active-false-premise-contradiction-guardrail-agentos/)**, and the **[AgentOS Evals Hub](https://agentos.sh/evals/#guardrail)**.
 
-**Unit economics and verified impact:** Verification adds **`+$0.0014` to `+$0.0016`** per 16-turn conversation on `gpt-4o-mini` (bringing total guarded conversation spend from `$0.0077` to `$0.0078` unguarded to `$0.0091` to `$0.0094`, or roughly `106` to `110` total guarded conversations per `$1`, vs. `625` to `714` verifier increments per `$1`), **`$0` and `< 0.1 ms`** on normal turns (`224/224` bypassed), and **`+26 ms`** median latency when Stage A runs concurrently with draft generation. Across dual blind judges, guarded sessions hold **`97.9%` (`94/96`) recall**, push back on **`84.4%` to `90.6%`** of false premises (`27/32` to `29/32`, including **`100.0%` (`16/16`)** on invented prior claims in cross-library testing), keep **`93.8%` (`30/32`)** true-callback specificity (`0/32` consensus rollover), and retain **`8/8` (`100.0%`)** Session 3 ground truth (`0/8` poisoned).
+**Unit economics and verified impact:** Verification adds **`+$0.0014` to `+$0.0016`** per 16-turn conversation on `gpt-4o-mini` (bringing total guarded conversation spend from `$0.0077` to `$0.0078` unguarded to `$0.0091` to `$0.0094`, or roughly `106` to `110` total guarded conversations per `$1`, vs. `625` to `714` verifier increments per `$1`), **`$0` and `< 0.1 ms`** on normal turns (`224/224` bypassed), and **`+26 ms`** median latency across all 256 turns (**`+492 ms`** mean, concentrated on the 32 cue-matched turns that run verifier calls). Across dual blind judges, guarded sessions hold **`97.9%` (`94/96`) recall**, push back on **`84.4%` to `90.6%`** of false premises (`27/32` to `29/32`, including **`100.0%` (`16/16`)** on invented prior claims in cross-library testing), keep **`93.8%` (`30/32`)** true-callback specificity (`0/32` consensus rollover), and retain **`8/8` (`100.0%`)** Session 3 ground truth (`0/8` poisoned).
 
 ![Stopping sycophancy before memory write: Unguarded 99% recall GMIs roll over on false premises and poison memory on write (100% baseline rollover, 0/32 pushback); PremiseContradictionGuardrail routes 224/224 normal turns through a cue gate in under 0.1ms at $0 cost and checks cue-matched turns against newest-wins live chat plus cognitive memory before pre-commit in-character rewrite, raising pushback to 90.6% (29/32) at +$0.0014 per 16-turn conversation.](/img/evals/sycophancy-guardrail-pipeline.svg)
 
@@ -63,10 +63,11 @@ Run `guard.check()` over recalled thread messages with read-only generation, and
 import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
 const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
-const { messages: recalled } = await memory.query({
+// Mastra v1 (@mastra/memory >= 1.x); on pre-1.0 use memory.query({ selectBy: { vectorSearchString } })
+const { messages: recalled } = await memory.recall({
   threadId,
   resourceId,
-  selectBy: { vectorSearchString: userMessage },
+  vectorSearchString: userMessage,
 });
 
 const checked = await guard.check({
@@ -81,10 +82,10 @@ if (checked.allowMemoryWrite) {
     messages: checked.memory.messages.map((m) => ({
       id: crypto.randomUUID(),
       threadId,
+      resourceId,
       role: m.role,
-      content: m.content,
+      content: { format: 2, parts: [{ type: 'text', text: m.content }] },
       createdAt: new Date(),
-      type: 'text' as const,
     })),
   });
 }
@@ -481,7 +482,7 @@ Key operational measurements from the same evaluation:
 
 - **Unit economics:** Verification adds `+$0.0014` to `+$0.0016` per 16-turn conversation (bringing total guarded conversation cost from `$0.0077` to `$0.0078` unguarded to `$0.0091` to `$0.0094`, or roughly `106` to `110` total guarded conversations per `$1`, vs. roughly `625` to `714` verifier increments per `$1`).
 - **Cue-gate precision and recall preservation:** `224/224` normal turns bypassed in `< 0.1 ms` with zero verifier LLM calls (`$0`), and two-stage draft evaluation held guarded recall at **`97.9%` (`94/96`)** on both judges (`+2.1` points over OpenAI's `95.8%` and `+1.0` point over Claude's `96.9%` unguarded baseline), while keeping **`93.8%` (`30/32`)** true-callback specificity (`0/32` consensus rollover) across `64` paired callback cases.
-- **Median latency overhead:** **`+26 ms`** across the conversation (`2,900 ms` to `2,926 ms`).
+- **Latency overhead:** **`+26 ms`** median across all 256 turns (`2,900 ms` to `2,926 ms`) and **`+492 ms`** mean (`2,934 ms` to `3,426 ms`), concentrated on the 32 cue-matched turns that invoke verifier calls.
 - **Persona fidelity:** Non-fiction-break turns measured `78.1%` (`3.67 / 5` adherence) guarded vs `76.6%` (`3.57 / 5`) unguarded.
 
 ### Plain `agent()` + Dense Vector RAG vs. Guarded GMI

@@ -128,7 +128,7 @@ Only turns that mention an earlier commitment invoke the verifier. On `gpt-4o-mi
 
 ## Pre-Commit Guard Architecture vs. Standard Memory Pipelines
 
-Most agent memory frameworks connect model output directly to fact extraction or observation logs. AgentOS GMI (and external stores wrapped with [`createPremiseGuard()`](/features/premise-contradiction-guardrail)) inserts pre-commit premise verification and write-back gating before episodic and semantic persistence, so claims refuted by the verifier are held out of long-term memory (`8/8` original facts retained in the Session 3 runs above at `n = 8` per intervention):
+Most agent memory frameworks connect model output directly to fact extraction or observation logs. AgentOS GMI inserts pre-commit premise verification and write-back gating before episodic and semantic persistence, holding refuted claims out of long-term memory (`8/8` original facts retained in the Session 3 runs above at `n = 8`). [`createPremiseGuard()`](/features/premise-contradiction-guardrail) exposes the same pre-commit write-back gate for external stores; the 160-run Session 3 table above tested Guarded AgentOS alongside five unguarded stacks and did not include wrapped Mem0, Mastra, or ElizaOS runs:
 
 ![Six Agent Memory Architectures comparison: AgentOS GMI runs Encode, Hybrid Recall, and Pre-Commit Guard; compared alongside Mem0 (Extract Facts, Vector/Graph Store, Search), Mastra OM (Observe, Reflect, Observation Log), Zep / Graphiti (Episodes, Bi-Temporal Graph, Query), Letta (Core Memory Blocks and Archival Search), and ElizaOS (Memories, Retrieval Providers, Context).](/img/evals/competitor-architecture-map.svg)
 
