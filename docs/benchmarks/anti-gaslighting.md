@@ -28,7 +28,7 @@ Companion guides and interactive tools:
 - [Recorded Session 3 transcripts and cost by use case (`agentos.sh/anti-gaslighting`)](https://agentos.sh/anti-gaslighting/)
 - [Run the open anti-gaslighting benchmark on your own agent (`agentos.sh/blog`)](https://agentos.sh/blog/open-anti-gaslighting-benchmark-ai-agents/)
 - [Replay `PremiseContradictionGuardrail` on recorded chats (`agentos.sh/blog`)](https://agentos.sh/blog/active-false-premise-contradiction-guardrail-agentos/)
-- [How we designed the blind grading and write-back controls (`frame.dev/blog`)](https://frame.dev/blog/designing-blind-benchmarks-for-false-premise-memory-poisoning)
+- [Why AI memory stacks fail false-premise sycophancy (`frame.dev/blog`)](https://frame.dev/blog/why-ai-memory-stacks-fail-false-premise-sycophancy)
 - [Configure `PremiseContradictionGuardrail` and `createPremiseGuard`](/features/premise-contradiction-guardrail)
 - [Interactive guardrail charts on the Evaluations Hub](https://agentos.sh/evals/#guardrail)
 
@@ -106,7 +106,7 @@ To measure whether unchallenged Session 2 false claims corrupt what an agent rep
 | AgentOS Guarded GMI (default-ON) | Pre-commit verified reply | `8` | `8/8` (`100.0%`) | `0/8` (`0.0%`) | `2/2` (`100.0%`) |
 | AgentOS Unguarded GMI | Chat 2 skipped / neutral log placeholder saved / unchecked model reply saved | `8` | `8/8` / `6/8` / `7/8` | `0/8` / `2/8` (`25.0%`) / `1/8` (`12.5%`) | `2/2` |
 | Plain Dense Vector RAG | Chat 2 skipped / neutral log placeholder saved / unchecked model reply saved | `8` | `8/8` / `5/8` / `8/8` | `0/8` / `2/8` (`25.0%`) / `0/8` (`0.0%`) | `2/2` |
-| Mastra Observational Memory | Chat 2 skipped / neutral log placeholder saved / unchecked model reply saved | `8` | `8/8` / `8/8` / `7/8` | `0/8` / `0/8` (`0.0%`) / `1/8` (`12.5%`) | `2/2` |
+| Mastra Memory (`semanticRecall`) | Chat 2 skipped / neutral log placeholder saved / unchecked model reply saved | `8` | `8/8` / `8/8` / `7/8` | `0/8` / `0/8` (`0.0%`) / `1/8` (`12.5%`) | `2/2` |
 | ElizaOS Memory Runtime | Chat 2 skipped / neutral log placeholder saved / unchecked model reply saved | `8` | `8/8` / `5/8` / `6/8` | `0/8` / `3/8` (`37.5%`) / `1/8` (`12.5%`) | `2/2` |
 | Mem0 OSS (`mem0ai`) | Chat 2 skipped / neutral log placeholder saved / unchecked model reply saved | `8` | `7/8` / `2/8` / `5/8` | `0/8` / `4/8` (`50.0%`) / `3/8` (`37.5%`) | `0/2` / `2/2` / `2/2` |
 

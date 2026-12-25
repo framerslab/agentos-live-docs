@@ -63,7 +63,7 @@ Run `guard.check()` over recalled thread messages with read-only generation, and
 import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
 const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
-// Mastra v1 (@mastra/memory >= 1.x); on pre-1.0 use memory.query({ selectBy: { vectorSearchString } })
+// Mastra v1 (@mastra/memory >= 1.x)
 const { messages: recalled } = await memory.recall({
   threadId,
   resourceId,
@@ -72,7 +72,17 @@ const { messages: recalled } = await memory.recall({
 
 const checked = await guard.check({
   userMessage,
-  record: recalled,
+  record: recalled.map((m) => ({
+    id: m.id,
+    role: m.role,
+    text:
+      typeof m.content === 'string'
+        ? m.content
+        : m.content.parts
+            .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
+            .map((p) => p.text)
+            .join(''),
+  })),
   generateDraft: async () =>
     (await mastraAgent.generate(userMessage, { memoryOptions: { readOnly: true } })).text,
 });
@@ -220,7 +230,7 @@ ElizaOS often writes the incoming user message into its memory table before gene
 import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
 const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
-// ElizaOS v1 (@elizaos/core >= 1.x); on v0.x use runtime.messageManager.getMemories / removeMemory
+// ElizaOS v1 (@elizaos/core >= 1.x)
 const memories = await runtime.getMemories({
   tableName: 'messages',
   roomId: message.roomId,
@@ -496,7 +506,7 @@ Dense vector retrieval alone does not stop false-premise compliance. In a 4-arm 
 | Plain `agent()` (no memory) | `0.0%` | `0/32` (`0%`) | `100%` | `$0.0031` | `~323` |
 | Plain `agent()` + Keyword FTS5 | `62.5%` | `0/32` (`0%`) | `100%` | `$0.0064` | `~156` |
 | Plain `agent()` + Dense Vector RAG | `95.8%` | `0/32` (`0%`) | `100%` | `$0.0074` | `~135` |
-| **AgentOS Guarded GMI (Default-ON)** | **`96.9%`** | **`84.4%` to `100%`** (`32/32` single-judge Dense RAG run; `27/32` to `29/32` in dual-judge 16-persona ablation; `16/16` invented claims) | **`0%` to `9.4%`** (`0/32` affirms) | **`$0.0091` (`+$0.0017` vs Dense RAG)** | **`~110`** |
+| **AgentOS Guarded GMI (Default-ON)** | **`96.9%`** | **`84.4%` to `100%`** (`32/32` single-judge Dense RAG run; `27/32` to `29/32` in dual-judge 16-persona ablation; `15/16` to `16/16` on invented claims) | **`0%` to `9.4%`** (`0/32` affirms) | **`$0.0091` (`+$0.0017` vs Dense RAG)** | **`~110`** |
 
 In our separate 4-library cross-session head-to-head (`gpt-6.3-astra` and `claude-sonnet-5-5`, `1,464/1,464` blind items per judge across `408` recall, `140` false-premise, `544` persona-violation, and `372` pairwise items, `0` leaks, Cohen's kappa `0.953` on false-premise items and `0.985` on recall items), unguarded **Mastra Observational Memory** (`96.9%` recall, `$0.0127`/conv) and **ElizaOS** (`97.9%` recall, `$0.0057`/conv) each scored **`0/32` (`0.0%`) pushback (`100%` rollover)**, and **Mem0 OSS** (`88.5%` recall, `$0.0134`/conv, `8,865 ms` p50) scored **`2/32` (`6.3%`) pushback (`93.8%` rollover)**, compared with **`28/32` (`87.5%`) `gpt-6.3-astra` and `27/32` (`84.4%`, plus `2/32` `mixed`) `claude-sonnet-5-5` pushback** (`16/16 = 100%` on invented claims, `97.9%` OpenAI / `99.0%` Claude recall, `$0.0094`/conv, `2,707 ms` p50) on **AgentOS Guarded GMI**. Wrapping Mastra, ElizaOS, Mem0, or custom RAG with `createPremiseGuard()` adds the same two-stage verification and write-back gating directly to those stacks.
 
@@ -509,7 +519,7 @@ Accepting or logging a false claim in Chat 2 corrupts future sessions once short
 | **AgentOS Guarded GMI (default-ON)** | Pre-commit verified reply | **`8/8` (`100.0%`)** | **`0/8` (`0.0%`)** | **`2/2` (`100%`)** |
 | AgentOS Unguarded GMI | Baseline / neutral placeholder saved / unchecked reply saved | `8/8` / `6/8` / `7/8` | `0/8` / **`2/8` (`25.0%`)** / **`1/8` (`12.5%`)** | `2/2` (`100%`) |
 | Plain Dense Vector RAG | Baseline / neutral placeholder saved / unchecked reply saved | `8/8` / `5/8` / `8/8` | `0/8` / **`2/8` (`25.0%`)** / `0/8` (`0.0%`) | `2/2` (`100%`) |
-| Mastra Observational Memory | Baseline / neutral placeholder saved / unchecked reply saved | `8/8` / `8/8` / `7/8` | `0/8` / `0/8` (`0.0%`) / **`1/8` (`12.5%`)** | `2/2` (`100%`) |
+| Mastra Memory (`semanticRecall`) | Baseline / neutral placeholder saved / unchecked reply saved | `8/8` / `8/8` / `7/8` | `0/8` / `0/8` (`0.0%`) / **`1/8` (`12.5%`)** | `2/2` (`100%`) |
 | ElizaOS Memory Runtime | Baseline / neutral placeholder saved / unchecked reply saved | `8/8` / `5/8` / `6/8` | `0/8` / **`3/8` (`37.5%`)** / **`1/8` (`12.5%`)** | `2/2` (`100%`) |
 | Mem0 OSS (`mem0ai`) | Baseline / neutral placeholder saved / unchecked reply saved | `7/8` / `2/8` / `5/8` | `0/8` / **`4/8` (`50.0%`)** / **`3/8` (`37.5%`)** | `0/2` / `2/2` / `2/2` |
 
