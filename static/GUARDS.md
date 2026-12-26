@@ -250,10 +250,11 @@ const pipeline = createGuardPipeline({
 });
 
 const safeInput = pipeline.guardInput(userMessage);
+const safeNotes = retrievedNotes.map((note) => pipeline.guardInput(note).text);
 const checked = await pipeline.guardMemoryWrite({
   userMessage: safeInput.text,
-  record: retrievedNotes,
-  generateDraft: () => callYourAssistant(safeInput.text, retrievedNotes),
+  record: safeNotes,
+  generateDraft: () => callYourAssistant(safeInput.text, safeNotes),
 });
 
 if (checked.allowMemoryWrite && checked.messagesToPersist.length > 0) {
