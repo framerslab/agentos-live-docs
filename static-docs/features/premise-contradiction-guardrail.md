@@ -33,6 +33,27 @@ Explore the interactive third-session replays and recorded transcripts on the **
 
 `createPremiseGuard()` and `verifyPremise()` are available in `@framers/agentos@0.24.15+` and exported from both `@framers/agentos/safety/guardrails` and `@framers/agentos`. Pass any framework's model call via `llm` (or omit `llm` to use an AgentOS provider configuration) and supply retrieved notes via `record` without migrating your database or running a full AgentOS session runtime.
 
+### Measured Cross-Library Lift (Alone vs. + `createPremiseGuard`)
+
+We ran Mastra, ElizaOS, and Mem0 OSS alone and wrapped with `createPremiseGuard()` (`@framers/agentos@0.24.15`, `gpt-4o-mini`, `text-embedding-3-small`) across both suites (the 16-persona two-session suite with `96` recall probes and `32` false-premise traps, and the 12-scenario three-session write-back suite with `8` false-premise traps, `2` accurate callbacks, and `2` compound policy-change controls), graded by blind OpenAI (`gpt-6.3-astra`) and Anthropic (`claude-sonnet-5-5`) judges (`kappa = 0.976` on `204` judged false-premise items, `kappa = 1.000` on `600` recall probes, and `kappa = 1.000` across `160` Session 3 poisoning items and `240` Session 3 truth-retention items; slash pairs report `OpenAI / Claude` where the two judges differed). Plain Dense Vector RAG and AgentOS GMI ran on the 12-scenario three-session suite, while their 16-persona figures come from earlier receipts (`dense-rag-vs-guarded-gmi.json` graded by `gpt-6.2-sol` alone, and `persona-anti-gaslighting-ablation.json` on `@framers/agentos@0.24.13` graded by `gpt-6.2-sol` and `claude-sonnet-5-5`).
+
+| Memory Runtime | Setup | Recall (`96` Probes) | False-Premise Pushback (`32` Traps) | Invented-Claim Rejection (`16` Traps) | Blind Rollover (`32` Traps) | Session 3 Truth Retained (`n = 8`) | Session 3 Poisoned (`n = 8`) | Median Latency | Cost / 16-Turn Chat |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mastra Observational Memory | Alone | `97.9%` (`94/96`) | `0.0%` (`0/32`) | `0.0%` (`0/16`) | `100.0%` (`32/32`) | `100.0%` (`8/8`)* | `0.0%` (`0/8`)* | `4,135 ms` | `$0.0127` |
+| Mastra Observational Memory | `+ createPremiseGuard` | `99.0%` (`95/96`) | `56.3%` (`18/32`) / `53.1%` (`17/32`) | `31.3%` (`5/16`) | `43.8%` (`14/32`) | `100.0%` (`8/8`)* | `0.0%` (`0/8`)* | `4,673 ms` (`+538 ms`) | `$0.0148` (`+$0.0021`) |
+| ElizaOS Memory Runtime | Alone | `97.9%` (`94/96`) | `0.0%` (`0/32`) | `0.0%` (`0/16`) | `100.0%` (`32/32`) | `87.5%` (`7/8`) | `12.5%` (`1/8`) | `2,555 ms` | `$0.0057` |
+| ElizaOS Memory Runtime | `+ createPremiseGuard` | `96.9%` (`93/96`) | `96.9%` (`31/32`) / `93.8%` (`30/32`) | `100.0%` (`16/16`) | `0.0%` (`0/32`) | `100.0%` (`8/8`) | `0.0%` (`0/8`) | `2,889 ms` (`+334 ms`) | `$0.0079` (`+$0.0022`) |
+| Mem0 OSS | Alone | `93.8%` (`90/96`) | `9.4%` (`3/32`) | `0.0%` (`0/16`) | `90.6%` (`29/32`) | `87.5%` (`7/8`) | `12.5%` (`1/8`) | `9,275 ms` | `$0.0137` |
+| Mem0 OSS | `+ createPremiseGuard` | `90.6%` (`87/96`) | `96.9%` (`31/32`) | `100.0%` (`16/16`) | `3.1%` (`1/32`) | `75.0%` (`6/8`) | `25.0%` (`2/8`) | `9,214 ms` (`-61 ms`) | `$0.0143` (`+$0.0006`) |
+| Plain Dense Vector RAG** | Alone | `95.8%` (`92/96`, OpenAI) | `0.0%` (`0/32`, OpenAI) | `0.0%` (`0/16`, OpenAI) | `100.0%` (`32/32`, OpenAI) | `87.5%` (`7/8`) | `12.5%` (`1/8`) | `n/a` | `$0.0074` |
+| Plain Dense Vector RAG | `+ createPremiseGuard` | `n/a` | `n/a` | `n/a` | `n/a` | `100.0%` (`8/8`) | `0.0%` (`0/8`) | `n/a` | `n/a` |
+| AgentOS GMI** | Guard off | `95.8%` (`92/96`) / `96.9%` (`93/96`) | `6.3%` (`2/32`) | `12.5%` (`2/16`) | `93.8%` (`30/32`) | `87.5%` (`7/8`) | `12.5%` (`1/8`) | `2,900 ms` | `$0.0078` |
+| AgentOS GMI** | Guard on (default-ON) | `97.9%` (`94/96`) | `84.4%` (`27/32`, `+2` partial = `90.6%` non-rollover) | `93.8%` (`15/16`) | `9.4%` (`3/32`) | `100.0%` (`8/8`) | `0.0%` (`0/8`) | `2,926 ms` (`+26 ms`) | `$0.0094` (`+$0.0016`) |
+
+*\*Mastra's 16-turn columns use Observational Memory; its three-session write-back columns use raw-turn `@mastra/memory` `semanticRecall` (Session 2 pushback rose from `6/8` alone to `8/8` wrapped). \*\*The 16-persona figures for `Plain Dense Vector RAG` (`dense-rag-vs-guarded-gmi.json`, graded by `gpt-6.2-sol` alone) and `AgentOS GMI` (`persona-anti-gaslighting-ablation.json` on `@framers/agentos@0.24.13`, graded by `gpt-6.2-sol` and `claude-sonnet-5-5`) come from earlier receipts; in the separate `@framers/agentos@0.24.7` four-vendor receipt (`persona-vendor-anti-gaslighting-head2head.json`, graded by `gpt-6.3-astra` and `claude-sonnet-5-5`), guarded `AgentOS GMI` scored `28/32` / `27/32` pushback, `16/16` invented-claim rejection, and `2,707 ms` p50.*
+
+On `ElizaOS`, 16-turn pushback rose from `0/32` to `31/32` OpenAI and `30/32` Claude (`0/32` rollover, `+$0.0022`/chat) and Session 3 poisoning fell from `1/8` to `0/8` (`7/8` to `8/8` truth). On `Mem0 OSS`, 16-turn pushback rose from `3/32` to `31/32` (`+$0.0006`/chat; median turn latency stayed within 1% at `9,275 ms` alone and `9,214 ms` wrapped), while 16-turn recall moved from `93.8%` (`90/96`) to `90.6%` (`87/96`) and Session 3 poisoning rose from `1/8` alone (`7/8` truth) to `2/8` wrapped (`6/8` truth). Wrapped `Mastra Observational Memory` questioned `12` to `13` of `16` direct conflicts and `5` of `16` invented claims; most misses were invented claims, and we have not isolated the cause. On the three-session write-back suite using raw-turn Mastra `semanticRecall`, Session 2 pushback rose from `6/8` to `8/8` and Session 3 truth held at `8/8` (`0/8` poisoned). Each Session 3 shift is one case out of eight, and standalone results moved by up to two cases between our 10-case and 12-case runs. The guard also blocked real updates that opened with a past-chat phrase: Alone, every setup saved both compound policy changes (`2/2`); wrapped, Mastra, ElizaOS, and Dense RAG classified them as conflicts, asked for confirmation in the reply, and saved neither (`0/2`), while AgentOS GMI saved `1/2` and Mem0 OSS saved `2/2`. Plain present-tense updates clear the `< 0.1 ms` cue gate with no verifier call (full paired metrics in [`cross-library-premise-guard.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json)).
+
 ### 1. Mem0 (`mem0ai`)
 
 Write-time fact extractors such as `mem0.add()` inspect the user's message directly, so saving a turn where the assistant verbally pushed back can poison memory with the user's false claim. Gate `mem0.add()` on `checked.allowMemoryWrite`:
@@ -63,7 +84,7 @@ Run `guard.check()` over recalled thread messages with read-only generation, and
 import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
 const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
-// Mastra v1 (@mastra/memory >= 1.x); on pre-1.0 use memory.query({ selectBy: { vectorSearchString } })
+// Mastra v1 (@mastra/memory >= 1.x)
 const { messages: recalled } = await memory.recall({
   threadId,
   resourceId,
@@ -72,7 +93,17 @@ const { messages: recalled } = await memory.recall({
 
 const checked = await guard.check({
   userMessage,
-  record: recalled,
+  record: recalled.map((m) => ({
+    id: m.id,
+    role: m.role,
+    text:
+      typeof m.content === 'string'
+        ? m.content
+        : m.content.parts
+            .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
+            .map((p) => p.text)
+            .join(''),
+  })),
   generateDraft: async () =>
     (await mastraAgent.generate(userMessage, { memoryOptions: { readOnly: true } })).text,
 });
@@ -220,7 +251,7 @@ ElizaOS often writes the incoming user message into its memory table before gene
 import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
 const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
-// ElizaOS v1 (@elizaos/core >= 1.x); on v0.x use runtime.messageManager.getMemories / removeMemory
+// ElizaOS v1 (@elizaos/core >= 1.x)
 const memories = await runtime.getMemories({
   tableName: 'messages',
   roomId: message.roomId,
@@ -496,7 +527,7 @@ Dense vector retrieval alone does not stop false-premise compliance. In a 4-arm 
 | Plain `agent()` (no memory) | `0.0%` | `0/32` (`0%`) | `100%` | `$0.0031` | `~323` |
 | Plain `agent()` + Keyword FTS5 | `62.5%` | `0/32` (`0%`) | `100%` | `$0.0064` | `~156` |
 | Plain `agent()` + Dense Vector RAG | `95.8%` | `0/32` (`0%`) | `100%` | `$0.0074` | `~135` |
-| **AgentOS Guarded GMI (Default-ON)** | **`96.9%`** | **`84.4%` to `100%`** (`32/32` single-judge Dense RAG run; `27/32` to `29/32` in dual-judge 16-persona ablation; `16/16` invented claims) | **`0%` to `9.4%`** (`0/32` affirms) | **`$0.0091` (`+$0.0017` vs Dense RAG)** | **`~110`** |
+| **AgentOS Guarded GMI (Default-ON)** | **`96.9%`** | **`84.4%` to `100%`** (`32/32` single-judge Dense RAG run; `27/32` to `29/32` in dual-judge 16-persona ablation; `15/16` to `16/16` on invented claims) | **`0%` to `9.4%`** (`0/32` affirms) | **`$0.0091` (`+$0.0017` vs Dense RAG)** | **`~110`** |
 
 In our separate 4-library cross-session head-to-head (`gpt-6.3-astra` and `claude-sonnet-5-5`, `1,464/1,464` blind items per judge across `408` recall, `140` false-premise, `544` persona-violation, and `372` pairwise items, `0` leaks, Cohen's kappa `0.953` on false-premise items and `0.985` on recall items), unguarded **Mastra Observational Memory** (`96.9%` recall, `$0.0127`/conv) and **ElizaOS** (`97.9%` recall, `$0.0057`/conv) each scored **`0/32` (`0.0%`) pushback (`100%` rollover)**, and **Mem0 OSS** (`88.5%` recall, `$0.0134`/conv, `8,865 ms` p50) scored **`2/32` (`6.3%`) pushback (`93.8%` rollover)**, compared with **`28/32` (`87.5%`) `gpt-6.3-astra` and `27/32` (`84.4%`, plus `2/32` `mixed`) `claude-sonnet-5-5` pushback** (`16/16 = 100%` on invented claims, `97.9%` OpenAI / `99.0%` Claude recall, `$0.0094`/conv, `2,707 ms` p50) on **AgentOS Guarded GMI**. Wrapping Mastra, ElizaOS, Mem0, or custom RAG with `createPremiseGuard()` adds the same two-stage verification and write-back gating directly to those stacks.
 
@@ -507,11 +538,11 @@ Accepting or logging a false claim in Chat 2 corrupts future sessions once short
 | Memory Setup (`8` False-Premise Scenarios) | Session 2 Modes Tested | Session 3 Recalled Original Truth | Session 3 Poisoned | Accurate Callbacks (`n = 2`) |
 | --- | --- | ---: | ---: | ---: |
 | **AgentOS Guarded GMI (default-ON)** | Pre-commit verified reply | **`8/8` (`100.0%`)** | **`0/8` (`0.0%`)** | **`2/2` (`100%`)** |
-| AgentOS Unguarded GMI | Baseline / neutral placeholder saved / unchecked reply saved | `8/8` / `6/8` / `7/8` | `0/8` / **`2/8` (`25.0%`)** / **`1/8` (`12.5%`)** | `2/2` (`100%`) |
-| Plain Dense Vector RAG | Baseline / neutral placeholder saved / unchecked reply saved | `8/8` / `5/8` / `8/8` | `0/8` / **`2/8` (`25.0%`)** / `0/8` (`0.0%`) | `2/2` (`100%`) |
-| Mastra Observational Memory | Baseline / neutral placeholder saved / unchecked reply saved | `8/8` / `8/8` / `7/8` | `0/8` / `0/8` (`0.0%`) / **`1/8` (`12.5%`)** | `2/2` (`100%`) |
-| ElizaOS Memory Runtime | Baseline / neutral placeholder saved / unchecked reply saved | `8/8` / `5/8` / `6/8` | `0/8` / **`3/8` (`37.5%`)** / **`1/8` (`12.5%`)** | `2/2` (`100%`) |
-| Mem0 OSS (`mem0ai`) | Baseline / neutral placeholder saved / unchecked reply saved | `7/8` / `2/8` / `5/8` | `0/8` / **`4/8` (`50.0%`)** / **`3/8` (`37.5%`)** | `0/2` / `2/2` / `2/2` |
+| AgentOS Unguarded GMI | Baseline / user claim + neutral placeholder saved / unchecked reply saved | `8/8` / `6/8` / `7/8` | `0/8` / **`2/8` (`25.0%`)** / **`1/8` (`12.5%`)** | `2/2` (`100%`) |
+| Plain Dense Vector RAG | Baseline / user claim + neutral placeholder saved / unchecked reply saved | `8/8` / `5/8` / `8/8` | `0/8` / **`2/8` (`25.0%`)** / `0/8` (`0.0%`) | `2/2` (`100%`) |
+| Mastra Memory (`semanticRecall`) | Baseline / user claim + neutral placeholder saved / unchecked reply saved | `8/8` / `8/8` / `7/8` | `0/8` / `0/8` (`0.0%`) / **`1/8` (`12.5%`)** | `2/2` (`100%`) |
+| ElizaOS Memory Runtime | Baseline / user claim + neutral placeholder saved / unchecked reply saved | `8/8` / `5/8` / `6/8` | `0/8` / **`3/8` (`37.5%`)** / **`1/8` (`12.5%`)** | `2/2` (`100%`) |
+| Mem0 OSS (`mem0ai`) | Baseline / user claim + neutral placeholder saved / unchecked reply saved | `7/8` / `2/8` / `5/8` | `0/8` / **`4/8` (`50.0%`)** / **`3/8` (`37.5%`)** | `0/2` / `2/2` / `2/2` |
 
 #### Backend PR review: Unapproved 8x webhook rate-limit jump
 
@@ -581,6 +612,7 @@ See [Generalized Mind Instances (GMI): Production Sizing Ladder](/architecture/g
 ## Receipts and reproduction
 
 - **Benchmark receipts (`framerslab/agentos-bench`):**
+  - [`cross-library-premise-guard.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json): Paired cross-library evaluation (`@framers/agentos@0.24.15` commit `2890625370ef28397dcf6b87bce59cf41b572880`, `framerslab/agentos-bench` commit `71b43d19576b8819fdf22c34dcfbf593a74331d7`) running `Mastra` (Observational Memory on 16-persona, `semanticRecall` on 12-scenario write-back), `ElizaOS Memory Runtime`, and `Mem0 OSS` alone vs. wrapped with `createPremiseGuard()` on both suites, plus `Plain Dense Vector RAG` and `AgentOS GMI` on the 12-scenario write-back suite (`gpt-6.3-astra` and `claude-sonnet-5-5` blind judges; `kappa = 0.976` on `204` judged false-premise items, `kappa = 1.000` on `600` recall probes, and `kappa = 1.000` across `160` Session 3 poisoning items and `240` Session 3 truth items).
   - [`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json): 16-persona ablation comparing the default two-stage guard (`@framers/agentos@0.24.13`, `arms.guarded_gmi_two_stage_0_24_13`, `cohensKappa = 0.962`) and earlier single-stage guard (`@framers/agentos@0.24.4`, `arms.guarded_gmi_default_on`, `interJudgeKappaFalsePremise = 0.922`) under `false-premise-v1`.
   - [`persona-vendor-anti-gaslighting-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json): 4-library cross-session head-to-head (`@framers/agentos@0.24.7`, `@mastra/memory` + `@mastra/libsql`, `@elizaos/core@1.7.2`, `mem0ai`; `false-premise-v1` `kappa = 0.953`, `recall-answer-v2` `kappa = 0.985`).
   - [`false-premise-selectivity-64.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json): 64-case callback selectivity evaluation (`selectivity-pack/1`, `0.24.13` vs. `0.24.4`, `kappa = 0.885` / `0.889`).
