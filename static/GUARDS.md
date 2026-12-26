@@ -53,7 +53,7 @@ This standard applies to any runtime, language wrapper, or SDK (`OpenAI SDK`, `A
 
 | Boundary | Policy Key | What Runs Here | Primary Invariant |
 |---|---|---|---|
-| **1. Input** | `boundaries.input` | Tier-0 PII/secret redaction and optional session vault tokenization | Secrets never leave the host process to external LLM endpoints. |
+| **1. Input** | `boundaries.input` | Tier-0 PII/secret redaction and optional session vault tokenization | Recognized credentials and explicit secret assignments stay off external LLM endpoints (add unprefixed custom secret formats via `denylist` or disable `code_diff_immunity` if bare 64-hex secrets appear without assignment keys). |
 | **2. Tool Call** | `boundaries.tool_call` | `deny_paths` glob check, secret blocking, and explicit tool-key vault restoration | Only allowlisted argument dot-paths on allowlisted tools may resolve PII handles. |
 | **3. Tool Output** | `boundaries.tool_output` | Forged handle escaping (`\[EMAIL_a7f2_1]`) + Tier-0 PII/secret scrubbing | Untrusted DB queries, files, and webhooks cannot leak credentials or forge vault handles. |
 | **4. Stream Output** | `boundaries.stream_output` | Synchronous bounded-lookahead `guardStream()` (`holdback_chars: 256`, `leftContext: 96`) | Partition-Equivalence: `concat(guardStream(partition(S))) === redact(S).text` even on 1-byte splits. |
@@ -66,6 +66,7 @@ Repositories may place specialized `GUARDS.md` files in subdirectories (such as 
 - `mode`: `dry-run` may tighten to `enforce`; `enforce` cannot relax to `dry-run`.
 - Boundary actions follow strict total orders (`off < flag < redact < block`, `off < flag < block_secrets < redact < block`, and `off < flag < redact < verify_and_redact < block`); child policies can only move right.
 - `vault_allow_tools`: Always intersected per tool and argument key; an empty `{}` parent map means deny-all and stays deny-all.
+- `allowlist`: Intersected monotonically so a subdirectory cannot add new redaction exemptions.
 - `deny_paths`, `denylist`, `presets`, and `categories`: Unioned monotonically.
 - `holdback_chars`, `max_token_chars`, and `max_block_chars`: Maximum of parent and child so a subdirectory cannot shrink streaming buffers.
 - `allow_subdir_relax`: Merged as `parent && child` so a child file can never authorize relaxation for grandchildren.
@@ -138,7 +139,7 @@ Technical redaction is a building block and never confers HIPAA, PCI-DSS, or SOC
 When `vault.enabled` is `true` with `redactionStyle: 'indexed-placeholder'`:
 
 1. **Secrets are non-vaultable:** All 18 secret categories always emit one-way `[<CATEGORY>_REDACTED]`.
-2. **Per-session nonced handles:** Vaulted PII receives a random 4-hex session nonce (`[EMAIL_a7f2_1]`) so old transcripts recalled in later sessions never collide with fresh vault entries.
+2. **Per-session nonced handles:** Vaulted PII receives a random per-session hex nonce (`[EMAIL_a7f2_1]`, 4 hex characters by default and configurable up to 12 hex characters via `sessionNonce`) to isolate recalled transcripts from active session handles, while long-term persistence strips all handles down to unindexed `[EMAIL]` / `[PHONE]`.
 3. **Explicit per-tool argument-key allowlists (`allowToolKeys`):** Restoration requires both the tool name and exact argument dot-path (for example `{ 'billing.lookupCustomer': ['email'] }`). Any unlisted tool or argument key returns `VAULT_TOOL_UNAUTHORIZED`.
 4. **Untrusted handle escaping & unindexed persistence:** `guardToolOutput()` and `guardInput()` escape literal handle strings arriving from untrusted sources, `restoreInClientOutput` stays `false`, and `guardMemoryWrite()` normalizes persisted messages to unindexed `[EMAIL]` / `[PHONE]`.
 
@@ -248,10 +249,11 @@ const pipeline = createGuardPipeline({
   premise: { provider: 'openai', model: 'gpt-4o-mini' },
 });
 
+const safeInput = pipeline.guardInput(userMessage);
 const checked = await pipeline.guardMemoryWrite({
-  userMessage,
+  userMessage: safeInput.text,
   record: retrievedNotes,
-  generateDraft: () => callYourAssistant(userMessage, retrievedNotes),
+  generateDraft: () => callYourAssistant(safeInput.text, retrievedNotes),
 });
 
 if (checked.allowMemoryWrite && checked.messagesToPersist.length > 0) {
