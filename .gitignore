@@ -9,6 +9,7 @@ node_modules/
 # folder under docs/ is ignored, not each folder by name. The files written in this repository
 # are excepted below; the guard step in deploy.yml fails a build when one of them is not.
 docs/*/**
+docs/guards.md
 
 # The Paracosm reference. The build does not check Paracosm out and serves this committed copy.
 !docs/paracosm/**

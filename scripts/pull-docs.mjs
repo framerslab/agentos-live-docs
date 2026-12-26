@@ -35,6 +35,7 @@ const linkRewrites = {
   // build does not stop on an unresolved link. They sit before the manifest's map: once a guide is published,
   // its own entry replaces the fallback.
   'TAG_SUGGESTIONS.md': 'https://github.com/framerslab/agentos/blob/master/docs/features/TAG_SUGGESTIONS.md',
+  'GUARDS.md': '/guards',
   ...buildFilenameRewriteMap(),
   'NESTJS_ARCHITECTURE.md': '/architecture/backend-api',
   'MULTI_GMI_IMPLEMENTATION_PLAN.md': '/architecture/multi-gmi-implementation-plan',
@@ -66,6 +67,7 @@ const exactLinkRewrites = {
   './api/index.html': '/api/',
   './docs/api/index.html': '/api/',
   './security-pipeline.md': '/features/human-in-the-loop',
+  '../../GUARDS.md': '/guards',
   // The extensions README and auto-loading guide link this registry file from the repository root. The site does
   // not serve it, so the link goes to its GitHub page.
   './registry/published-elsewhere.json': `${EXTENSIONS_GITHUB_REPO}/blob/master/registry/published-elsewhere.json`,
