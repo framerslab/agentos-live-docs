@@ -58,8 +58,9 @@ const paracosmSrcAvailable = existsSync(paracosmSrcPath);
 
 // Use internal Docusaurus routing once pull-docs has synced the Digital Twin guide from
 // packages/agentos, and fall back to the public canonical URL if built before that sync lands.
-const digitalTwinGuidePulled =
-  guidesOnly || existsSync(resolve(__dirname, 'docs/features/paracosm-digital-twin.md'));
+const digitalTwinGuidePulled = existsSync(
+  resolve(__dirname, 'docs/features/paracosm-digital-twin.md'),
+);
 const digitalTwinGuideNavItem = (label: string) =>
   digitalTwinGuidePulled
     ? { label, to: '/features/paracosm-digital-twin' }
