@@ -1009,7 +1009,27 @@ th { font-weight: 600; }
 [data-theme='dark'] .docusaurus-mermaid-container .cluster-label foreignObject p,
 [data-theme='dark'] .docusaurus-mermaid-container .cluster text,
 [data-theme='dark'] .docusaurus-mermaid-container .cluster span,
-[data-theme='dark'] .docusaurus-mermaid-container .flowchartTitleText {
+[data-theme='dark'] .docusaurus-mermaid-container .flowchartTitleText,
+[data-theme='dark'] #mermaid-zoom-modal svg .messageText,
+[data-theme='dark'] #mermaid-zoom-modal svg .labelText,
+[data-theme='dark'] #mermaid-zoom-modal svg .loopText,
+[data-theme='dark'] #mermaid-zoom-modal svg .loopText > tspan,
+[data-theme='dark'] #mermaid-zoom-modal svg .noteText,
+[data-theme='dark'] #mermaid-zoom-modal svg .noteText > tspan,
+[data-theme='dark'] #mermaid-zoom-modal svg .actor-box text,
+[data-theme='dark'] #mermaid-zoom-modal svg text.actor,
+[data-theme='dark'] #mermaid-zoom-modal svg .actorLine,
+[data-theme='dark'] #mermaid-zoom-modal svg .edgeLabel,
+[data-theme='dark'] #mermaid-zoom-modal svg .edgeLabel rect,
+[data-theme='dark'] #mermaid-zoom-modal svg .label text,
+[data-theme='dark'] #mermaid-zoom-modal svg .nodeLabel,
+[data-theme='dark'] #mermaid-zoom-modal svg .nodeLabel p,
+[data-theme='dark'] #mermaid-zoom-modal svg .cluster-label text,
+[data-theme='dark'] #mermaid-zoom-modal svg .cluster-label span,
+[data-theme='dark'] #mermaid-zoom-modal svg .cluster-label foreignObject p,
+[data-theme='dark'] #mermaid-zoom-modal svg .cluster text,
+[data-theme='dark'] #mermaid-zoom-modal svg .cluster span,
+[data-theme='dark'] #mermaid-zoom-modal svg .flowchartTitleText {
   fill: #e2e8f0 !important;
   color: #e2e8f0 !important;
 }
@@ -1018,7 +1038,12 @@ th { font-weight: 600; }
 [data-theme='dark'] .docusaurus-mermaid-container .messageLine1,
 [data-theme='dark'] .docusaurus-mermaid-container line.messageLine0,
 [data-theme='dark'] .docusaurus-mermaid-container line.messageLine1,
-[data-theme='dark'] .docusaurus-mermaid-container .actor-line {
+[data-theme='dark'] .docusaurus-mermaid-container .actor-line,
+[data-theme='dark'] #mermaid-zoom-modal svg .messageLine0,
+[data-theme='dark'] #mermaid-zoom-modal svg .messageLine1,
+[data-theme='dark'] #mermaid-zoom-modal svg line.messageLine0,
+[data-theme='dark'] #mermaid-zoom-modal svg line.messageLine1,
+[data-theme='dark'] #mermaid-zoom-modal svg .actor-line {
   stroke: rgba(165, 180, 252, 0.55) !important;
 }
 
@@ -1027,7 +1052,13 @@ th { font-weight: 600; }
 [data-theme='dark'] .docusaurus-mermaid-container marker path,
 [data-theme='dark'] .docusaurus-mermaid-container #arrowhead path,
 [data-theme='dark'] .docusaurus-mermaid-container .arrowheadPath,
-[data-theme='dark'] .docusaurus-mermaid-container .arrowMarkerPath {
+[data-theme='dark'] .docusaurus-mermaid-container .arrowMarkerPath,
+[data-theme='dark'] #mermaid-zoom-modal svg .messageLine0 ~ defs marker path,
+[data-theme='dark'] #mermaid-zoom-modal svg defs marker path,
+[data-theme='dark'] #mermaid-zoom-modal svg marker path,
+[data-theme='dark'] #mermaid-zoom-modal svg #arrowhead path,
+[data-theme='dark'] #mermaid-zoom-modal svg .arrowheadPath,
+[data-theme='dark'] #mermaid-zoom-modal svg .arrowMarkerPath {
   fill: rgba(165, 180, 252, 0.7) !important;
   stroke: rgba(165, 180, 252, 0.7) !important;
 }
@@ -1037,12 +1068,17 @@ th { font-weight: 600; }
 [data-theme='dark'] .docusaurus-mermaid-container .edgeLabel rect,
 [data-theme='dark'] .docusaurus-mermaid-container .edgeLabel .label-container,
 [data-theme='dark'] .docusaurus-mermaid-container .labelBkg,
-[data-theme='dark'] .docusaurus-mermaid-container rect.labelBkg {
+[data-theme='dark'] .docusaurus-mermaid-container rect.labelBkg,
+[data-theme='dark'] #mermaid-zoom-modal svg .edgeLabel rect,
+[data-theme='dark'] #mermaid-zoom-modal svg .edgeLabel .label-container,
+[data-theme='dark'] #mermaid-zoom-modal svg .labelBkg,
+[data-theme='dark'] #mermaid-zoom-modal svg rect.labelBkg {
   fill: rgba(15, 23, 42, 0.75) !important;
   background: transparent !important;
 }
 
-[data-theme='dark'] .docusaurus-mermaid-container .edgeLabel foreignObject div {
+[data-theme='dark'] .docusaurus-mermaid-container .edgeLabel foreignObject div,
+[data-theme='dark'] #mermaid-zoom-modal svg .edgeLabel foreignObject div {
   background-color: rgba(15, 23, 42, 0.75) !important;
   color: #e2e8f0 !important;
 }
@@ -1061,7 +1097,17 @@ th { font-weight: 600; }
 [data-theme='dark'] .docusaurus-mermaid-container .node ellipse[fill="#FFFFFF" i],
 [data-theme='dark'] .docusaurus-mermaid-container .node ellipse[fill="white" i],
 [data-theme='dark'] .docusaurus-mermaid-container .node path[fill="#FFFFFF" i],
-[data-theme='dark'] .docusaurus-mermaid-container .node path[fill="white" i] {
+[data-theme='dark'] .docusaurus-mermaid-container .node path[fill="white" i],
+[data-theme='dark'] #mermaid-zoom-modal svg .node rect[fill="#FFFFFF" i],
+[data-theme='dark'] #mermaid-zoom-modal svg .node rect[fill="white" i],
+[data-theme='dark'] #mermaid-zoom-modal svg .node circle[fill="#FFFFFF" i],
+[data-theme='dark'] #mermaid-zoom-modal svg .node circle[fill="white" i],
+[data-theme='dark'] #mermaid-zoom-modal svg .node polygon[fill="#FFFFFF" i],
+[data-theme='dark'] #mermaid-zoom-modal svg .node polygon[fill="white" i],
+[data-theme='dark'] #mermaid-zoom-modal svg .node ellipse[fill="#FFFFFF" i],
+[data-theme='dark'] #mermaid-zoom-modal svg .node ellipse[fill="white" i],
+[data-theme='dark'] #mermaid-zoom-modal svg .node path[fill="#FFFFFF" i],
+[data-theme='dark'] #mermaid-zoom-modal svg .node path[fill="white" i] {
   fill: rgba(30, 41, 59, 0.85) !important;
   stroke: rgba(165, 180, 252, 0.5) !important;
 }
@@ -1071,7 +1117,11 @@ th { font-weight: 600; }
 [data-theme='dark'] .docusaurus-mermaid-container .node foreignObject,
 [data-theme='dark'] .docusaurus-mermaid-container .node foreignObject div,
 [data-theme='dark'] .docusaurus-mermaid-container .node foreignObject span,
-[data-theme='dark'] .docusaurus-mermaid-container .node foreignObject p {
+[data-theme='dark'] .docusaurus-mermaid-container .node foreignObject p,
+[data-theme='dark'] #mermaid-zoom-modal svg .node foreignObject,
+[data-theme='dark'] #mermaid-zoom-modal svg .node foreignObject div,
+[data-theme='dark'] #mermaid-zoom-modal svg .node foreignObject span,
+[data-theme='dark'] #mermaid-zoom-modal svg .node foreignObject p {
   color: #e2e8f0 !important;
   background: transparent !important;
 }
@@ -1093,7 +1143,14 @@ th { font-weight: 600; }
 [data-theme='dark'] .docusaurus-mermaid-container .node ellipse:not([fill]),
 [data-theme='dark'] .docusaurus-mermaid-container .node path:not([fill]),
 [data-theme='dark'] .docusaurus-mermaid-container .node .basic.label-container,
-[data-theme='dark'] .docusaurus-mermaid-container .node rect.basic.label-container {
+[data-theme='dark'] .docusaurus-mermaid-container .node rect.basic.label-container,
+[data-theme='dark'] #mermaid-zoom-modal svg .node rect:not([fill]),
+[data-theme='dark'] #mermaid-zoom-modal svg .node polygon:not([fill]),
+[data-theme='dark'] #mermaid-zoom-modal svg .node circle:not([fill]),
+[data-theme='dark'] #mermaid-zoom-modal svg .node ellipse:not([fill]),
+[data-theme='dark'] #mermaid-zoom-modal svg .node path:not([fill]),
+[data-theme='dark'] #mermaid-zoom-modal svg .node .basic.label-container,
+[data-theme='dark'] #mermaid-zoom-modal svg .node rect.basic.label-container {
   fill: rgba(30, 41, 59, 0.85) !important;
   stroke: rgba(165, 180, 252, 0.5) !important;
 }
@@ -1102,14 +1159,19 @@ th { font-weight: 600; }
    that swallow nested content in dark mode. */
 [data-theme='dark'] .docusaurus-mermaid-container .cluster rect[fill="#FFFFFF" i],
 [data-theme='dark'] .docusaurus-mermaid-container .cluster rect[fill="white" i],
-[data-theme='dark'] .docusaurus-mermaid-container .cluster rect:not([fill]) {
+[data-theme='dark'] .docusaurus-mermaid-container .cluster rect:not([fill]),
+[data-theme='dark'] #mermaid-zoom-modal svg .cluster rect[fill="#FFFFFF" i],
+[data-theme='dark'] #mermaid-zoom-modal svg .cluster rect[fill="white" i],
+[data-theme='dark'] #mermaid-zoom-modal svg .cluster rect:not([fill]) {
   fill: rgba(15, 23, 42, 0.45) !important;
   stroke: rgba(99, 102, 241, 0.35) !important;
 }
 
 /* Note backgrounds in sequence diagrams */
 [data-theme='dark'] .docusaurus-mermaid-container .note,
-[data-theme='dark'] .docusaurus-mermaid-container rect.note {
+[data-theme='dark'] .docusaurus-mermaid-container rect.note,
+[data-theme='dark'] #mermaid-zoom-modal svg .note,
+[data-theme='dark'] #mermaid-zoom-modal svg rect.note {
   fill: rgba(99, 102, 241, 0.15) !important;
   stroke: rgba(165, 180, 252, 0.4) !important;
 }

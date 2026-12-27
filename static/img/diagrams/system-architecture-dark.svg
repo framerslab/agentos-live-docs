@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1440" width="1680" height="1440" role="img" aria-labelledby="sa-title sa-desc" font-family="Inter, system-ui, -apple-system, sans-serif">
+<svg data-diagram-id="diagrams/system-architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1440" width="1680" height="1440" role="img" aria-labelledby="sa-title sa-desc" font-family="Inter, system-ui, -apple-system, sans-serif">
   <title id="sa-title">AgentOS System Architecture</title>
   <desc id="sa-desc">Seven-layer architecture: API surface; cognitive substrate (GMI); memory and RAG (working memory, five trace types, Ebbinghaus decay, 8 cognitive mechanisms, observer and reflector, HyDE, GraphRAG, hybrid retrieval, 7 vector stores); tools, skills and extensions; guardrails and HITL; orchestration; and I/O and providers.</desc>
 

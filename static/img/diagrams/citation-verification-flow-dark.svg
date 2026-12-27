@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="cite-verify-title cite-verify-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<svg data-diagram-id="diagrams/citation-verification-flow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="cite-verify-title cite-verify-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
   <title id="cite-verify-title">AgentOS citation verification flow</title>
   <desc id="cite-verify-desc">A claim-verification pipeline. A generated answer on the left has three highlighted spans (claim 1, claim 2, claim 3). Each claim flows through a citation-mapping step that links it to retrieved chunks, then through an NLI judge that classifies the relationship as ENTAILED, NEUTRAL, or CONTRADICTED. The verified answer on the right shows each claim annotated with the verdict and citation marker. Claim 1 entails the source. Claim 2 is neutral (no support found). Claim 3 contradicts the source and is flagged for revision. A legend strip at the bottom explains the three verdict states and the configurable confidence threshold.</desc>
 
@@ -9,7 +9,7 @@
       .title { fill: #f1f5f9; font-size: 17px; font-weight: 700; }
       .heading { fill: #f1f5f9; font-size: 13px; font-weight: 700; }
       .small { fill: #94a3b8; font-size: 11px; }
-      .micro { fill: #64748b; font-size: 10px; }
+      .micro { fill: #cbd5e1; font-size: 10px; }
       .lane-label { fill: #94a3b8; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
       .stage { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
       .answer-bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }

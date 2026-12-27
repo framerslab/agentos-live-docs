@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" role="img" aria-labelledby="hexaco-weights-title hexaco-weights-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<svg data-diagram-id="diagrams/hexaco-encoding-weights" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" role="img" aria-labelledby="hexaco-weights-title hexaco-weights-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
   <title id="hexaco-weights-title">HEXACO trait to encoding-weight ramps</title>
   <desc id="hexaco-weights-desc">A line chart showing two encoding-weight formulas across the trait range. The Openness/Conscientiousness ramp starts at 0.30 and climbs to 1.00; the Honesty/Emotionality/Extraversion/Agreeableness ramp starts at 0.20 and climbs to 1.00. The lower-baseline ramp has a steeper slope.</desc>
 
@@ -12,7 +12,7 @@
       .heading { fill: #f1f5f9; font-size: 15px; font-weight: 700; }
       .ramp-oc { stroke: #7c3aed; stroke-width: 3; fill: none; }
       .ramp-hexa { stroke: #f59e0b; stroke-width: 3; fill: none; }
-      .ramp-oc-label { fill: #7c3aed; font-size: 13px; font-weight: 600; }
+      .ramp-oc-label { fill: #c4b5fd; font-size: 13px; font-weight: 600; }
       .ramp-hexa-label { fill: #f59e0b; font-size: 13px; font-weight: 600; }
       .formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; fill: #94a3b8; }
       .note { fill: #cbd5e1; font-size: 12px; }

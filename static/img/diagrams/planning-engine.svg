@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" role="img" aria-labelledby="pe-title pe-desc" font-family="Inter, system-ui, -apple-system, sans-serif">
+<svg data-diagram-id="diagrams/planning-engine" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" role="img" aria-labelledby="pe-title pe-desc" font-family="Inter, system-ui, -apple-system, sans-serif">
   <title id="pe-title">PlanningEngine architecture</title>
   <desc id="pe-desc">PlanningEngine has two layers. The top layer holds three planning collaborators: Plan Generator (ReAct, Tree-of-Thoughts), Task Decomposer (Least-to-Most), and Self-Reflector (Reflexion). They all feed the bottom-layer Execution Engine, which runs Step Executor, Checkpoint Manager, Rollback Handler, and Autonomous Loop. The Execution Engine reaches out to three external systems below: the LLM Provider Manager, Tools, and the RAG System.</desc>
 
@@ -9,12 +9,12 @@
       .subtitle     { fill: #475569; font-size: 12px; }
       .layer-title  { fill: #0f172a; font-size: 14px; font-weight: 700; }
       .layer-text   { fill: #475569; font-size: 11px; }
-      .lane-label   { fill: #64748b; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; }
+      .lane-label   { fill: #334155; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; }
       .container    { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
       .layer        { fill: #ffffff; stroke-width: 1.75; }
       .mini         { fill: #ffffff; stroke-width: 1.25; }
       .mini-text    { fill: #0f172a; font-size: 11px; font-weight: 600; }
-      .mini-tag     { fill: #64748b; font-size: 10px; font-style: italic; }
+      .mini-tag     { fill: #334155; font-size: 10px; font-style: italic; }
       .substrate    { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 4 4; }
       .arrow-line   { stroke: #94a3b8; stroke-width: 1.75; fill: none; }
       .arrow-head   { fill: #94a3b8; }

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-labelledby="mm-rag-title mm-rag-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<svg data-diagram-id="diagrams/multimodal-rag-fanout" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-labelledby="mm-rag-title mm-rag-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
   <title id="mm-rag-title">AgentOS multimodal RAG fan-out</title>
   <desc id="mm-rag-desc">A multimodal retrieval pipeline diagram. Three input lanes — text query, image query, and audio query — fan into a derivation stage where non-text inputs become text representations: images via captioning or OCR, audio via transcription, documents via text extraction. The derived text is indexed and retrieved through the standard text-first RAG pipeline. A parallel optional sidecar shows modality-native embeddings: image-to-image via CLIP-style encoders and audio-to-audio via audio encoders, both feeding native vector collections. The retrievalMode toggle at the bottom selects auto, text, native, or hybrid fusion. Results are grouped by asset id with optional binary payload return.</desc>
 
@@ -9,8 +9,8 @@
       .title { fill: #0f172a; font-size: 17px; font-weight: 700; }
       .heading { fill: #0f172a; font-size: 13px; font-weight: 700; }
       .small { fill: #475569; font-size: 11px; }
-      .micro { fill: #64748b; font-size: 10px; }
-      .lane-label { fill: #64748b; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+      .micro { fill: #334155; font-size: 10px; }
+      .lane-label { fill: #334155; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
       .lane-track { fill: none; stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 4 4; }
       .input-text { fill: #ffffff; stroke: #f59e0b; stroke-width: 2; }
       .input-img { fill: #ffffff; stroke: #ec4899; stroke-width: 2; }

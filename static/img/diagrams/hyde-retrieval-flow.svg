@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="hyde-title hyde-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<svg data-diagram-id="diagrams/hyde-retrieval-flow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="hyde-title hyde-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
   <title id="hyde-title">HyDE retrieval flow</title>
   <desc id="hyde-desc">A side-by-side comparison of standard vector retrieval versus HyDE retrieval. The top lane shows standard retrieval: a query is embedded directly, then matched against documents. A small inset shows the embedding-space distance between a question and its answer-style document is large because questions and answers live in different regions of the space. The bottom lane shows HyDE retrieval: the query is first sent to an LLM to generate a hypothetical answer, then the hypothesis is embedded, and the embedding matches better against actual answer-style documents. The right side shows benchmark results: on LongMemEval-S, on the headline configuration, HyDE lowers accuracy from 85.2% to 79.6%, 5.6 points, on a Phase A sample of 54 cases, 9 per question type; on LongMemEval-M (multi-session, 1.5 million token haystack) HyDE helps by 1 point. The footer captures the rule of thumb: HyDE is opt-in, useful when the haystack is too large for direct retrieval.</desc>
 
@@ -9,8 +9,8 @@
       .title { fill: #0f172a; font-size: 17px; font-weight: 700; }
       .heading { fill: #0f172a; font-size: 13px; font-weight: 700; }
       .small { fill: #475569; font-size: 11px; }
-      .micro { fill: #64748b; font-size: 10px; }
-      .lane-label { fill: #64748b; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+      .micro { fill: #334155; font-size: 10px; }
+      .lane-label { fill: #334155; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
       .lane-track { fill: none; stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 4 4; }
       .stage { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
       .stage-llm { fill: #ffffff; stroke: #8b5cf6; stroke-width: 2; }
@@ -121,7 +121,7 @@
   <circle cx="870" cy="290" r="8" class="dot-doc"/>
   <text x="870" y="310" class="micro" text-anchor="middle">document</text>
   <line x1="818" y1="290" x2="862" y2="290" class="gap-line-near"/>
-  <text x="840" y="285" class="micro" text-anchor="middle" style="fill:#10b981;font-weight:700">close</text>
+  <text x="840" y="285" class="micro" text-anchor="middle" style="fill:#065f46;font-weight:700">close</text>
 
   <!-- ============ BOTTOM: BENCHMARK DELTA ============ -->
   <text x="40" y="370" class="lane-label">BENCHMARK DELTA · agentos-bench LongMemEval N=500</text>

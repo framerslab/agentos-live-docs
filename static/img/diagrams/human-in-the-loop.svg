@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 772" width="1100" height="772">
+<svg data-diagram-id="diagrams/human-in-the-loop" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 772" width="1100" height="772">
   <defs>
     <linearGradient id="hitl-brand" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#6366f1" />
