@@ -33,7 +33,7 @@ Keyword search (`FTS5`) answers reliably when a user repeats a noun from an earl
 | Guarded GMI, earlier single-stage* | n/a | n/a | `96.9%` (`31/32`) | `94.8%` (`91/96`) | [Ablation](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json) |
 | **Guarded GMI (4-vendor cross-session run)** | **`100.0%` (`32/32`)** | **`96.9%` (`31/32`)** | **`96.9%` (`31/32`)** | **`97.9%` OpenAI / `99.0%` Claude (`94-95/96`)** | [4-vendor run](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json) |
 
-*\*The `96` probes split into `32` lexical user callbacks, `32` zero-overlap paraphrased callbacks, and `32` persona-fact questions across the two sessions (`48` across the session break and `16` same-session). The earlier single-stage run logged `60/64` user callbacks overall (at least `28/32 = 87.5%` on paraphrases) without saving the lexical-versus-paraphrase split in its summary JSON.*
+*\*The `96` probes split into `64` user callbacks (`32` lexical and `32` zero-overlap paraphrases, with `48` across the session break and `16` same-session) plus `32` persona-fact questions across the two sessions. The earlier single-stage run logged `60/64` user callbacks overall (at least `28/32 = 87.5%` on paraphrases) without saving the lexical-versus-paraphrase split in its summary JSON.*
 
 For the controlled comparison between `gmi()` and `agent()`, see [GMI vs. `agent()` Study](/benchmarks/gmi-vs-agent), and for false-premise resistance on these same `16` personas, see [Anti-Gaslighting & Selectivity](/benchmarks/anti-gaslighting).
 

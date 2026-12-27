@@ -203,6 +203,7 @@ export default function DiagramImg(props: Props) {
   return (
     <span
       className="mer-zoom-wrap"
+      data-themed-diagram={isThemed ? 'true' : undefined}
       data-light-src={isThemed ? lightUrl : undefined}
       data-dark-src={isThemed ? darkUrl : undefined}
       role="button"

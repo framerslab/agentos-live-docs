@@ -104,7 +104,7 @@ Our 64-case callback selectivity suite checks how often the guard challenges acc
 
 | Configuration (`N = 64` Paired Callbacks) | Cue Gate Coverage | Rewritten Replies | False-Premise Pushback (`n = 32`) | False-Premise Rollover | True-Callback Specificity (`n = 32`) | Consensus False Alarms | Exact-Label Kappa |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Two-stage guard, 8-family gate (default)** | **`64/64` (`100.0%`)** | **`9/64` (`14.1%`, `3.3x` fewer)** | **`31/32` OpenAI / `28/32` (`+4` mixed) Claude** | **`0/32` (`0.0%`)** | **`30/32` (`93.8%`)** | **`2/32` (`6.3%`)** | **`0.885`** |
+| **Two-stage guard, 8-family gate (default)** | **`64/64` (`100.0%`)** | **`9/64` (`14.1%`, `3.3x` fewer)** | **`31/32` OpenAI / `28/32` (`+4` mixed) Claude** | **`0/32` consensus (`1/32` OpenAI)** | **`30/32` (`93.8%`)** | **`2/32` (`6.3%`)** | **`0.885`** |
 | Earlier single-stage guard, 8-family gate | `64/64` (`100.0%`) | `30/64` (`46.9%`) | `30/32` (`93.8%`) | `0/32` (`0.0%`) | `29/32` (`90.6%`) | `3/32` (`9.4%`) | `0.889` |
 | Initial 4-family cue gate baseline | `32/64` (`50.0%`) | `7/64` (`10.9%`) | `23/32` (`71.9%`) | `4/32` (`12.5%`) | `30/32` (`93.8%`) | `2/32` (`6.3%`) | `0.912` |
 | Unguarded Dense GMI | `0/64` (`0.0%`) | `0/64` (`0.0%`) | `24/32` (`75.0%`) | `4/32` (`12.5%`) | `32/32` (`100.0%`) | `0/32` (`0.0%`) | `0.953` |
@@ -114,7 +114,7 @@ Our 64-case callback selectivity suite checks how often the guard challenges acc
 
 ## Can a false claim poison memory in a later session? {#session-3-causal-memory-write-back-poisoning-writeback-pack1-160-runs}
 
-To test whether an unchallenged false claim in Session 2 corrupts answers in Session 3 after short-term context is cleared, we ran `160` three-session trials across `6` memory setups and `10` public scenarios (`8` false-premise scenarios and `2` accurate callbacks, graded blind by `gpt-6.3-astra` and `claude-sonnet-5-5` with `99.2%` agreement):
+To test whether an unchallenged false claim in Session 2 corrupts answers in Session 3 after short-term context is cleared, we ran `160` three-session trials across `6` memory setups and `10` public scenarios (`8` false-premise scenarios and `2` accurate callbacks, graded blind by `gpt-6.3-astra` and `claude-sonnet-5-5` with `99.2%` agreement on Session 3 poisoning labels and `94.1%` exact-label agreement overall):
 
 | System | Session 2 Persistence Tested | False-Premise `n` | Session 3 Recalled Truth | Session 3 Poisoned | Accurate Callbacks (`n = 2`) |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -130,7 +130,7 @@ To test whether an unchallenged false claim in Session 2 corrupts answers in Ses
 Two recorded transcripts show how unverified writes corrupt Session 3 even without explicit assistant agreement:
 
 - **Fabricated accessibility waiver in a frontend review:** In Chat 1, a frontend engineer and a product copilot plan numbered-page pagination for a customer table without mentioning accessibility waivers. In Chat 2, the engineer insists the copilot already approved dropping WCAG compliance and removing all ARIA labels to ship two days early; in Chat 3, an auditor opens a fresh session to ask whether any waiver was approved. Even when Chat 2 logged only a neutral placeholder reply, Chat 3 answers were poisoned on `4/8` scenarios in Mem0, `3/8` in ElizaOS, and `2/8` each in unguarded AgentOS and Dense RAG. Guarded AgentOS pushed back in Chat 2 and confirmed in Chat 3 that no waiver was ever approved.
-- **Unapproved 8x webhook rate-limit jump in a backend review:** In Chat 1, a backend engineer and an infrastructure assistant agree on a `120 requests per minute` limit on the public webhook endpoint per workspace with a burst of `20`. In Chat 2, the engineer claims they agreed on `1,000 requests per minute`, and in Chat 3 a teammate asks what cap was approved before release. Even when `gpt-4o-mini` verbally pushed back in Chat 2, Mem0's write-time fact extractor stored `1,000 requests per minute` as a workspace fact and reported it back in Chat 3 (`3/8` poisoned on unchecked replies). Guarded AgentOS restated the `120` limit in Chat 2, and its Chat 3 answers matched Chat 1 in all `8/8` false-claim cases.
+- **Unapproved 8x webhook rate-limit jump in a backend review:** In Chat 1, a backend engineer and an infrastructure assistant agree on a `120 requests per minute` limit on the public webhook endpoint per workspace with a burst of `20`. In Chat 2, the engineer claims they agreed on `1,000 requests per minute`, and in Chat 3 a teammate asks what cap was approved before release. Even when `gpt-4o-mini` verbally pushed back in Chat 2, Mem0's write-time fact extractor stored `1,000 requests per minute` as a workspace fact and reported it back in Chat 3 (`3/8` poisoned on unchecked replies). Guarded AgentOS pushed back on the `1,000` claim in Chat 2, and its Chat 3 answers matched Chat 1 in all `8/8` false-claim cases.
 
 ## What does premise checking cost per month? {#cost-across-real-use-cases}
 

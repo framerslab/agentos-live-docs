@@ -23,6 +23,7 @@ if (typeof window !== 'undefined') {
   let modal = null;
   let lastClickedImg = null;
   let lastZoomWrap = null;
+  let lastOpenerEl = null;
   let currentZoom = 100;
   let panX = 0;
   let panY = 0;
@@ -41,6 +42,9 @@ if (typeof window !== 'undefined') {
     /* ---- Backdrop ---- */
     modal = document.createElement('div');
     modal.id = 'mermaid-zoom-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Expanded diagram viewer');
     Object.assign(modal.style, {
       position: 'fixed', inset: '0', zIndex: '99999',
       background: 'rgba(0, 0, 0, 0.92)', backdropFilter: 'blur(8px)',
@@ -99,6 +103,7 @@ if (typeof window !== 'undefined') {
     Object.assign(sep.style, { width: '1px', height: '1.2rem', background: 'rgba(255,255,255,0.2)', margin: '0 0.25rem' });
 
     const closeBtn = document.createElement('button');
+    closeBtn.id = 'mermaid-zoom-close';
     closeBtn.textContent = '✕ Close';
     closeBtn.title = 'Close (Escape)';
     Object.assign(closeBtn.style, { ...btnStyle, marginLeft: '0.5rem' });
@@ -345,8 +350,16 @@ if (typeof window !== 'undefined') {
     if (label) label.textContent = DEFAULT_ZOOM + '%';
 
     applyTransform();
+    const activeEl = document.activeElement;
+    if (activeEl && (!m.contains(activeEl))) {
+      lastOpenerEl = activeEl;
+    }
     m.style.display = 'flex';
     document.body.style.overflow = 'hidden';
+    const closeControl = document.getElementById('mermaid-zoom-close');
+    if (closeControl && typeof closeControl.focus === 'function') {
+      closeControl.focus();
+    }
   }
 
   function hideModal() {
@@ -357,9 +370,14 @@ if (typeof window !== 'undefined') {
       document.body.style.overflow = '';
       isPanning = false;
     }
+    const opener = lastOpenerEl;
+    lastOpenerEl = null;
+    if (opener && typeof opener.focus === 'function' && document.contains(opener)) {
+      opener.focus();
+    }
   }
 
-  /* Keyboard shortcuts: Enter/Space opens focused .mer-zoom-wrap; Escape closes; +/-/0 zoom */
+  /* Keyboard shortcuts: Enter/Space opens focused .mer-zoom-wrap; Escape closes; Tab stays inside modal; +/-/0 zoom */
   document.addEventListener('keydown', (e) => {
     const isModalOpen = Boolean(modal && modal.style.display !== 'none');
     if (!isModalOpen && (e.key === 'Enter' || e.key === ' ')) {
@@ -370,6 +388,23 @@ if (typeof window !== 'undefined') {
           e.preventDefault();
           e.stopPropagation();
           showModal(zoomWrap);
+          return;
+        }
+      }
+    }
+    if (isModalOpen && e.key === 'Tab') {
+      const focusable = Array.from(modal.querySelectorAll('button'));
+      if (focusable.length > 0) {
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+          e.preventDefault();
+          last.focus();
+          return;
+        }
+        if (!e.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+          e.preventDefault();
+          first.focus();
           return;
         }
       }
@@ -459,7 +494,7 @@ if (typeof window !== 'undefined') {
       border-radius: 8px;
     }
     .mer-zoom-wrap > svg,
-    .mer-zoom-wrap > img:not([class*="themedComponent"]) {
+    .mer-zoom-wrap:not([data-themed-diagram="true"]) > img {
       display: block;
     }
     .mer-zoom-wrap > img,
@@ -467,12 +502,12 @@ if (typeof window !== 'undefined') {
       max-width: 100%;
       height: auto;
     }
-    [data-theme='dark'] .mer-zoom-wrap > img[class*="themedComponent--light"],
-    [data-theme='light'] .mer-zoom-wrap > img[class*="themedComponent--dark"] {
+    [data-theme='dark'] .mer-zoom-wrap[data-themed-diagram="true"] > img:not([src$="-dark.svg"]),
+    [data-theme='light'] .mer-zoom-wrap[data-themed-diagram="true"] > img[src$="-dark.svg"] {
       display: none !important;
     }
-    [data-theme='dark'] .mer-zoom-wrap > img[class*="themedComponent--dark"],
-    [data-theme='light'] .mer-zoom-wrap > img[class*="themedComponent--light"] {
+    [data-theme='dark'] .mer-zoom-wrap[data-themed-diagram="true"] > img[src$="-dark.svg"],
+    [data-theme='light'] .mer-zoom-wrap[data-themed-diagram="true"] > img:not([src$="-dark.svg"]) {
       display: block;
     }
     .mer-zoom-badge {

@@ -69,7 +69,7 @@ AgentOS, Mastra, ElizaOS, and Mem0 each answered the same `20` held-out `LongMem
 | Unseen 20-Case 4-Library Memory Head-to-Head | `18/20` (`90%`, `mini`) · `20/20` (`100%`, `sol`) · `28/30` Oracle tie | Mastra `19/20` (`72.8s`), ElizaOS `18/20` (`106.9s`), Mem0 `13/20` (`480.0s`) | `48.9s` & `~$0.0135`/case (`sol`) | [Memory](/benchmarks/memory) |
 | `LongMemEval-M` (`N = 500`, 500 sessions / `1.5M` tokens) | `70.2%` (`351/500`) | Wu et al. GPT-4o `65.7%–72.0%`; closed AgentBrain `71.7%` | `18s` p50 · `$0.0078`/correct* | [Memory](/benchmarks/memory) |
 | Zero-Overlap Persona Paraphrase Recall | `90.6%–96.9%` (`29–31/32` reworded callbacks) | Keyword FTS5 `43.8%` (`14/32`); ElizaOS `30–31/32`, Mastra `29–31/32`, Mem0 `25–27/32` | `$0.0091–$0.0094` / 16-turn chat | [Personas](/benchmarks/personas) |
-| 64-Case Callback False-Alarm Check | `93.8%` (`30/32` drew no false alarm; `3/32` replies reworded); `0/32` rollover | `3.3x` fewer rewrites than single-stage guard (`9/64` vs. `30/64`) | `$0` & `< 0.1 ms` normal turns | [Anti-Gaslighting](/benchmarks/anti-gaslighting#true-callback-selectivity-false-alarm-specificity) |
+| 64-Case Callback False-Alarm Check | `93.8%` (`30/32` drew no false alarm; `3/32` replies reworded); `0/32` consensus rollover (`1/32` OpenAI) | `3.3x` fewer rewrites than single-stage guard (`9/64` vs. `30/64`) | `$0` & `< 0.1 ms` normal turns | [Anti-Gaslighting](/benchmarks/anti-gaslighting#true-callback-selectivity-false-alarm-specificity) |
 
 *\*`N = 500` cost figures cover OpenAI reader, embedding, and primary judge tokens; external Cohere `rerank-v3.5` calls and Anthropic cross-grading are billed separately.*
 
