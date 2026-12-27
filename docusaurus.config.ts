@@ -56,6 +56,15 @@ const strictDocs = process.env.AGENTOS_DOCS_STRICT !== '0';
 const paracosmSrcPath = resolve(__dirname, '../paracosm/src');
 const paracosmSrcAvailable = existsSync(paracosmSrcPath);
 
+// Use internal Docusaurus routing once pull-docs has synced the Digital Twin guide from
+// packages/agentos, and fall back to the public canonical URL if built before that sync lands.
+const digitalTwinGuidePulled =
+  guidesOnly || existsSync(resolve(__dirname, 'docs/features/paracosm-digital-twin.md'));
+const digitalTwinGuideNavItem = (label: string) =>
+  digitalTwinGuidePulled
+    ? { label, to: '/features/paracosm-digital-twin' }
+    : { label, href: 'https://docs.agentos.sh/features/paracosm-digital-twin' };
+
 // The star badge on the home page. plugins/github-stars.js reads the count from GitHub's API at
 // build time, with the GH_PAT token when CI passes one, so a visitor's browser never calls GitHub
 // and shields.io's unauthenticated rate limit never renders an "invalid" badge. When the read
@@ -578,6 +587,7 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
             { label: 'Extensions', to: '/extensions' },
             { label: 'Skills', to: '/skills' },
             { label: 'Paracosm', to: '/features/paracosm' },
+            digitalTwinGuideNavItem('Digital Twin API Guide'),
             {
               label: '─── Architecture ───',
               to: '/architecture/system-architecture',
@@ -613,17 +623,31 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
             { label: 'GMI vs agent: the study', to: '/benchmarks/gmi-vs-agent' },
           ],
         },
+        {
+          type: 'dropdown',
+          label: 'Paracosm',
+          position: 'left',
+          to: '/features/paracosm',
+          className: 'navbar-collapse-lg',
+          items: [
+            { label: 'Paracosm Overview', to: '/features/paracosm' },
+            digitalTwinGuideNavItem('Digital Twin API Guide'),
+            ...(!guidesOnly
+              ? [
+                  { label: 'TypeScript SDK API Reference', to: '/paracosm/paracosm' },
+                  { label: 'Digital Twin SDK Symbols', to: '/paracosm/paracosm/digital-twin' },
+                ]
+              : []),
+            { label: 'HTTP & Platform API Docs', href: 'https://paracosm.agentos.sh/docs' },
+            { label: 'Paracosm Landing & Live Simulator', href: 'https://paracosm.agentos.sh/' },
+          ],
+        },
         ...(!guidesOnly
           ? [
               {
                 to: '/api/',
                 position: 'left' as const,
                 label: 'API Reference',
-              },
-              {
-                href: 'https://paracosm.agentos.sh/docs',
-                position: 'left' as const,
-                label: 'Paracosm',
               },
             ]
           : []),
@@ -673,6 +697,8 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
             { label: 'Examples', to: '/getting-started/examples' },
             { label: 'Architecture', to: '/architecture/system-architecture' },
             { label: 'Feature Guides', to: '/getting-started/documentation-index' },
+            { label: 'Paracosm Guide', to: '/features/paracosm' },
+            digitalTwinGuideNavItem('Digital Twin API Guide'),
             ...(!guidesOnly
               ? [
                   { label: 'API Reference', to: '/api/' },
