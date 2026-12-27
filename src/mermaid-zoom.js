@@ -3,7 +3,7 @@
  *
  * Catches:
  * - Inline Mermaid SVGs rendered by @docusaurus/theme-mermaid
- * - <img> tags pointing at /img/diagrams/*.svg (hand-crafted hero SVGs)
+ * - <img> tags pointing at /img/diagrams/*.svg or /img/evals/*.svg (hand-crafted SVGs)
  *
  * Features:
  * - Click any diagram to open full-screen modal
@@ -21,6 +21,8 @@
 
 if (typeof window !== 'undefined') {
   let modal = null;
+  let lastClickedImg = null;
+  let lastZoomWrap = null;
   let currentZoom = 100;
   let panX = 0;
   let panY = 0;
@@ -119,6 +121,7 @@ if (typeof window !== 'undefined') {
       overflow: 'hidden', borderRadius: '12px',
       maxWidth: '95vw', maxHeight: 'calc(90vh - 4rem)',
       width: '100%', cursor: 'grab', position: 'relative',
+      touchAction: 'none',
     });
 
     const svgWrap = document.createElement('div');
@@ -129,7 +132,7 @@ if (typeof window !== 'undefined') {
     });
     container.appendChild(svgWrap);
 
-    /* Pan handlers */
+    /* Pan handlers (mouse + single-finger touch) */
     container.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
       isPanning = true;
@@ -149,6 +152,25 @@ if (typeof window !== 'undefined') {
         isPanning = false;
         container.style.cursor = 'grab';
       }
+    });
+    container.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      isPanning = true;
+      panStartX = e.touches[0].clientX - panX;
+      panStartY = e.touches[0].clientY - panY;
+    }, { passive: true });
+    container.addEventListener('touchmove', (e) => {
+      if (!isPanning || e.touches.length !== 1) return;
+      panX = e.touches[0].clientX - panStartX;
+      panY = e.touches[0].clientY - panStartY;
+      applyTransform();
+      e.preventDefault();
+    }, { passive: false });
+    container.addEventListener('touchend', () => {
+      isPanning = false;
+    });
+    container.addEventListener('touchcancel', () => {
+      isPanning = false;
     });
 
     /* Mouse wheel zoom */
@@ -184,12 +206,45 @@ if (typeof window !== 'undefined') {
     applyTransform();
   }
 
+  function resolveActiveImgForTheme(imgNode, zoomWrap, isDark) {
+    const wrap = zoomWrap || (imgNode && typeof imgNode.closest === 'function' ? imgNode.closest('.mer-zoom-wrap') : null);
+    if (!wrap) return imgNode;
+    const imgs = Array.from(wrap.querySelectorAll('img'));
+    if (imgs.length === 0) return imgNode;
+    if (imgs.length === 1) return imgs[0];
+    const visible = imgs.find((el) => window.getComputedStyle(el).display !== 'none');
+    if (visible) return visible;
+    const byTheme = imgs.find((el) => {
+      const cls = el.className || '';
+      const srcAttr = el.getAttribute('src') || '';
+      return isDark
+        ? /dark/i.test(cls) || /-dark\.svg/i.test(srcAttr)
+        : (/light/i.test(cls) || !/-dark\.svg/i.test(srcAttr)) && !/dark/i.test(cls);
+    });
+    return byTheme || imgs[0];
+  }
+
+  function deriveThemedFallbackSrc(rawSrc, isDark) {
+    if (!rawSrc || typeof rawSrc !== 'string') return rawSrc;
+    const m = rawSrc.match(/^(.*\/img\/(?:diagrams|evals)\/[^/?#]+?)(-dark)?(\.svg(?:[?#].*)?)$/i);
+    if (!m) return rawSrc;
+    return `${m[1]}${isDark ? '-dark' : ''}${m[3]}`;
+  }
+
+  function resolveDiagramSrcForTheme(imgNode, zoomWrap, isDark) {
+    if (zoomWrap && zoomWrap.dataset) {
+      const datasetSrc = isDark ? zoomWrap.dataset.darkSrc : zoomWrap.dataset.lightSrc;
+      if (datasetSrc) return datasetSrc;
+    }
+    const nextNode = resolveActiveImgForTheme(imgNode, zoomWrap, isDark);
+    const candidateSrc =
+      (nextNode && (nextNode.getAttribute('src') || nextNode.currentSrc || nextNode.src)) || '';
+    return deriveThemedFallbackSrc(candidateSrc, isDark);
+  }
+
   /* Apply Docusaurus theme to the modal container + svgWrap so the modal
-   * background matches the page UI and any inlined SVG resolves its own
-   * @media (prefers-color-scheme) queries against the modal's color-scheme,
-   * not against the OS preference. This is what fixes the
-   * "light modal · dark-rendered SVG" mismatch when the user toggles
-   * Docusaurus' dark theme while the OS is set to light (or vice-versa). */
+   * background matches the page UI and any zoomed <ThemedImage> swaps to the
+   * active theme sibling if data-theme changes while the modal is open. */
   function applyThemeToModal() {
     const container = document.getElementById('mermaid-zoom-container');
     const svgWrap = document.getElementById('mermaid-zoom-svg-wrap');
@@ -198,10 +253,22 @@ if (typeof window !== 'undefined') {
     const isDark = dsTheme === 'dark';
     container.style.background = isDark ? '#0f172a' : '#ffffff';
     container.style.colorScheme = isDark ? 'dark' : 'light';
-    if (svgWrap) svgWrap.style.colorScheme = isDark ? 'dark' : 'light';
+    if (svgWrap) {
+      svgWrap.style.colorScheme = isDark ? 'dark' : 'light';
+      const zoomImg = svgWrap.querySelector('img');
+      if (zoomImg && (lastZoomWrap || lastClickedImg)) {
+        const nextSrc = resolveDiagramSrcForTheme(lastClickedImg, lastZoomWrap, isDark);
+        if (nextSrc && zoomImg.getAttribute('src') !== nextSrc) {
+          zoomImg.setAttribute('src', nextSrc);
+        }
+        const nextNode = resolveActiveImgForTheme(lastClickedImg, lastZoomWrap, isDark);
+        if (nextNode) lastClickedImg = nextNode;
+      }
+    }
   }
 
   function showModal(node) {
+    if (!node) return;
     const m = getModal();
     const wrap = document.getElementById('mermaid-zoom-svg-wrap');
 
@@ -213,85 +280,52 @@ if (typeof window !== 'undefined') {
     /* Clear any prior content (svg or img) */
     while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
 
-    /* Match modal background + color-scheme to Docusaurus theme. */
-    applyThemeToModal();
+    const isWrapNode = node.classList && node.classList.contains('mer-zoom-wrap');
+    const zoomWrap = isWrapNode
+      ? node
+      : typeof node.closest === 'function'
+        ? node.closest('.mer-zoom-wrap')
+        : null;
+    const targetNode = isWrapNode ? (node.querySelector('img') || node.querySelector('svg')) : node;
+    if (!targetNode) return;
 
-    /* For <img> sources we fetch and inline the SVG so its @media queries
-     * resolve against the modal's color-scheme (which we just set above)
-     * instead of the OS preference. Browsers loading SVG via <img> use the
-     * OS color-scheme regardless of document context, so a user with OS=dark
-     * and Docusaurus=light would otherwise see dark-mode SVG colors on a
-     * light modal — the unreadable result the user reported. Inlining means
-     * the SVG's internal @media (prefers-color-scheme) now follows the
-     * modal's color-scheme CSS property and produces matching contrast. */
-    if (node.tagName === 'IMG' && node.src) {
-      /* Show a placeholder clone immediately so the modal isn't empty
-       * during the fetch round-trip. The inline replacement happens once
-       * the SVG body arrives. */
-      const placeholder = node.cloneNode(true);
-      placeholder.style.width = '100%';
-      placeholder.style.height = 'auto';
-      placeholder.style.display = 'block';
-      placeholder.removeAttribute('width');
-      placeholder.removeAttribute('height');
-      placeholder.style.borderRadius = '0';
-      placeholder.style.margin = '0';
-      placeholder.style.pointerEvents = 'none';
-      placeholder.style.opacity = '0.4';
-      wrap.appendChild(placeholder);
-
-      fetch(node.src)
-        .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
-        .then((svgText) => {
-          /* Same-origin SVG only — security guard on parsed content. */
-          const parser = new DOMParser();
-          const doc = parser.parseFromString(svgText, 'image/svg+xml');
-          const svgEl = doc.querySelector('svg');
-          if (!svgEl) return;
-          svgEl.style.width = '100%';
-          svgEl.style.height = 'auto';
-          svgEl.style.display = 'block';
-          svgEl.removeAttribute('width');
-          svgEl.removeAttribute('height');
-          svgEl.style.pointerEvents = 'none';
-
-          /* Force the inlined SVG into the same theme as the Docusaurus
-           * page, regardless of the user's OS prefers-color-scheme.
-           *
-           * 1. Set data-theme on the SVG root so its CSS rules of the form
-           *    [data-theme='dark'] .h1 { ... } activate. The SVG's
-           *    stylesheet already has these rules — they sit at higher
-           *    specificity than the base + @media rules so they win when
-           *    both match.
-           *
-           * 2. Strip the @media (prefers-color-scheme: ...) blocks from
-           *    every <style> tag inside the SVG so the OS preference can't
-           *    override our explicit theme choice. Without this step, an
-           *    OS=dark user on a Docusaurus=light page would still see
-           *    dark-mode SVG colors (light text on light modal bg). */
-          const dsTheme = document.documentElement.getAttribute('data-theme') || 'light';
-          svgEl.setAttribute('data-theme', dsTheme);
-          svgEl.querySelectorAll('style').forEach((styleEl) => {
-            const css = styleEl.textContent || '';
-            const stripped = css.replace(
-              /@media\s*\(\s*prefers-color-scheme:[^)]*\)\s*\{[^@]*?\}\s*\}/g,
-              ''
-            );
-            if (stripped !== css) styleEl.textContent = stripped;
-          });
-
-          /* Swap placeholder for inlined SVG. */
-          while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
-          wrap.appendChild(svgEl);
-        })
-        .catch(() => {
-          /* Fetch failed (likely CORS) — keep the placeholder, restore
-           * full opacity so the user still sees something. */
-          placeholder.style.opacity = '1';
-        });
+    /* For <img> sources, render a clean <img> element pointing at the active
+     * theme variant (<name>.svg in light mode, <name>-dark.svg in dark mode)
+     * rather than fetching and inlining raw <svg> into document.body (where
+     * global Docusaurus/Infima classes like .badge, .panel, .section, .table
+     * collide with SVG stylesheet classes). */
+    if (targetNode.tagName === 'IMG') {
+      const dsTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      const isDark = dsTheme === 'dark';
+      const activeNode = resolveActiveImgForTheme(targetNode, zoomWrap, isDark) || targetNode;
+      lastZoomWrap = zoomWrap;
+      lastClickedImg = activeNode;
+      const activeSrc =
+        resolveDiagramSrcForTheme(activeNode, zoomWrap, isDark) ||
+        activeNode.currentSrc ||
+        activeNode.getAttribute('src') ||
+        activeNode.src;
+      const imgEl = document.createElement('img');
+      imgEl.setAttribute('src', activeSrc);
+      imgEl.alt = activeNode.alt || targetNode.alt || '';
+      Object.assign(imgEl.style, {
+        maxWidth: '100%',
+        maxHeight: 'calc(90vh - 8rem)',
+        width: 'auto',
+        height: 'auto',
+        objectFit: 'contain',
+        display: 'block',
+        borderRadius: '8px',
+        margin: '0 auto',
+        pointerEvents: 'none',
+      });
+      imgEl.draggable = false;
+      wrap.appendChild(imgEl);
     } else {
       /* Mermaid SVG already lives in the document — clone it as before. */
-      const clone = node.cloneNode(true);
+      lastZoomWrap = null;
+      lastClickedImg = null;
+      const clone = targetNode.cloneNode(true);
       clone.style.width = '100%';
       clone.style.height = 'auto';
       clone.style.display = 'block';
@@ -303,6 +337,9 @@ if (typeof window !== 'undefined') {
       wrap.appendChild(clone);
     }
 
+    /* Match modal background + color-scheme to Docusaurus theme. */
+    applyThemeToModal();
+
     /* Update label */
     const label = document.getElementById('mermaid-zoom-label');
     if (label) label.textContent = DEFAULT_ZOOM + '%';
@@ -313,6 +350,8 @@ if (typeof window !== 'undefined') {
   }
 
   function hideModal() {
+    lastClickedImg = null;
+    lastZoomWrap = null;
     if (modal) {
       modal.style.display = 'none';
       document.body.style.overflow = '';
@@ -320,38 +359,59 @@ if (typeof window !== 'undefined') {
     }
   }
 
-  /* Escape closes */
+  /* Keyboard shortcuts: Enter/Space opens focused .mer-zoom-wrap; Escape closes; +/-/0 zoom */
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') hideModal();
-    if (!modal || modal.style.display === 'none') return;
+    const isModalOpen = Boolean(modal && modal.style.display !== 'none');
+    if (!isModalOpen && (e.key === 'Enter' || e.key === ' ')) {
+      const target = e.target;
+      if (target && typeof target.closest === 'function' && !target.closest('a, button')) {
+        const zoomWrap = target.closest('.mer-zoom-wrap');
+        if (zoomWrap) {
+          e.preventDefault();
+          e.stopPropagation();
+          showModal(zoomWrap);
+          return;
+        }
+      }
+    }
+    if (e.key === 'Escape' && isModalOpen) {
+      hideModal();
+      return;
+    }
+    if (!isModalOpen) return;
     if (e.key === '+' || e.key === '=') setZoom(currentZoom + ZOOM_STEP);
     if (e.key === '-' || e.key === '_') setZoom(currentZoom - ZOOM_STEP);
     if (e.key === '0') { setZoom(DEFAULT_ZOOM); panX = 0; panY = 0; applyTransform(); }
   });
 
-  /* Delegated click on any mermaid SVG or hero diagram <img> */
+  /* Delegated click on any mermaid SVG, .mer-zoom-wrap, or hero diagram <img> */
   document.addEventListener('click', (e) => {
     if (e.target.closest('a')) return;
 
     const svg = e.target.closest('.docusaurus-mermaid-container svg, [class*="mermaid"] svg');
-    if (svg) {
+    if (svg && !svg.closest('#mermaid-zoom-modal')) {
       e.preventDefault();
       e.stopPropagation();
       showModal(svg);
       return;
     }
 
-    /* Hand-crafted hero diagrams. Docusaurus' markdown img loader either
-     * inlines small SVGs as data:image/svg+xml URIs OR copies the file
-     * to /assets/images/<name>-<hash>.svg via webpack, so the original
-     * /img/diagrams/ path is gone by the time the img reaches the DOM.
-     * Match all three forms. */
+    const zoomWrap = e.target.closest('.mer-zoom-wrap');
+    if (zoomWrap) {
+      e.preventDefault();
+      e.stopPropagation();
+      showModal(zoomWrap);
+      return;
+    }
+
+    /* Hand-crafted hero diagrams outside DiagramImg (e.g. direct JSX <img>). */
     const img = e.target.closest(
       'img[src*="/img/diagrams/"], ' +
+      'img[src*="/img/evals/"], ' +
       'img[src^="data:image/svg+xml"], ' +
       'img[src*="/assets/images/"][src$=".svg"]'
     );
-    if (img) {
+    if (img && !img.closest('#mermaid-zoom-modal')) {
       e.preventDefault();
       e.stopPropagation();
       showModal(img);
@@ -365,6 +425,7 @@ if (typeof window !== 'undefined') {
     .docusaurus-mermaid-container svg,
     [class*="mermaid"] svg,
     img[src*="/img/diagrams/"],
+    img[src*="/img/evals/"],
     img[src^="data:image/svg+xml"],
     img[src*="/assets/images/"][src$=".svg"] {
       cursor: zoom-in;
@@ -374,6 +435,7 @@ if (typeof window !== 'undefined') {
     .docusaurus-mermaid-container svg:hover,
     [class*="mermaid"] svg:hover,
     img[src*="/img/diagrams/"]:hover,
+    img[src*="/img/evals/"]:hover,
     img[src^="data:image/svg+xml"]:hover,
     img[src*="/assets/images/"][src$=".svg"]:hover {
       opacity: 0.92;
@@ -389,16 +451,33 @@ if (typeof window !== 'undefined') {
       display: inline-block;
       max-width: 100%;
       line-height: 0;
+      cursor: zoom-in;
+    }
+    .mer-zoom-wrap:focus-visible {
+      outline: 2px solid var(--ifm-color-primary-light, #6366f1);
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+    .mer-zoom-wrap > svg,
+    .mer-zoom-wrap > img:not([class*="themedComponent"]) {
+      display: block;
     }
     .mer-zoom-wrap > img,
     .mer-zoom-wrap > svg {
-      display: block;
       max-width: 100%;
       height: auto;
     }
+    [data-theme='dark'] .mer-zoom-wrap > img[class*="themedComponent--light"],
+    [data-theme='light'] .mer-zoom-wrap > img[class*="themedComponent--dark"] {
+      display: none !important;
+    }
+    [data-theme='dark'] .mer-zoom-wrap > img[class*="themedComponent--dark"],
+    [data-theme='light'] .mer-zoom-wrap > img[class*="themedComponent--light"] {
+      display: block;
+    }
     .mer-zoom-badge {
       position: absolute;
-      top: 10px;
+      bottom: 10px;
       right: 10px;
       display: inline-flex;
       align-items: center;
@@ -415,10 +494,11 @@ if (typeof window !== 'undefined') {
       pointer-events: none;
       user-select: none;
       letter-spacing: 0.02em;
-      opacity: 0.85;
+      opacity: 0;
       transition: opacity 0.15s ease, transform 0.15s ease;
     }
-    .mer-zoom-wrap:hover .mer-zoom-badge {
+    .mer-zoom-wrap:hover .mer-zoom-badge,
+    .mer-zoom-wrap:focus-visible .mer-zoom-badge {
       opacity: 1;
       transform: scale(1.04);
     }
@@ -434,7 +514,7 @@ if (typeof window !== 'undefined') {
     .docusaurus-mermaid-container[data-mer-zoom-hint]::after {
       content: '⊕ Click to expand';
       position: absolute;
-      top: 10px;
+      bottom: 10px;
       right: 10px;
       padding: 0.3rem 0.55rem;
       font-size: 11px;
@@ -448,7 +528,7 @@ if (typeof window !== 'undefined') {
       pointer-events: none;
       user-select: none;
       letter-spacing: 0.02em;
-      opacity: 0.85;
+      opacity: 0;
       transition: opacity 0.15s ease, transform 0.15s ease;
     }
     .docusaurus-mermaid-container[data-mer-zoom-hint]:hover::after {
@@ -457,6 +537,12 @@ if (typeof window !== 'undefined') {
     }
     [data-theme='light'] .docusaurus-mermaid-container[data-mer-zoom-hint]::after {
       background: rgba(99, 102, 241, 0.92);
+    }
+    @media (max-width: 768px) {
+      .mer-zoom-badge,
+      .docusaurus-mermaid-container[data-mer-zoom-hint]::after {
+        display: none !important;
+      }
     }
 
     /* Modal canvas background: fallback only. The actual background is set
@@ -493,6 +579,16 @@ if (typeof window !== 'undefined') {
   } else {
     document.addEventListener('DOMContentLoaded', tagMermaidContainers);
   }
+  const themeObserver = new MutationObserver(() => {
+    if (modal) applyThemeToModal();
+  });
+  if (typeof document !== 'undefined' && document.documentElement) {
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  }
+
   /* Mermaid SVGs render client-side after page mount, so re-scan when
    * the DOM changes. Attribute-only mutation — never reparents nodes. */
   const wrapObserver = new MutationObserver(() => tagMermaidContainers());

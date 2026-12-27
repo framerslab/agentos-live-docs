@@ -50,8 +50,6 @@ if (typeof window !== 'undefined') {
     // Hardcoded accent colors emitted by `classDef` directives in older
     // diagrams. Map to existing brand vars so dark mode flips them.
     '#0041ff': '--mer-primary-border', // accent class — bright blue
-    '#1c1c28': '--mer-text',            // dark-card fill used by some diagrams
-    '#f2f2fa': '--mer-bg',              // light text on dark cards
     '#c9a227': '--mer-data-border',     // gold accent
     '#00f5ff': '--mer-input-border',    // cyan accent
     // Mermaid 11 base-theme defaults that aren't covered by themeVariables.
@@ -63,6 +61,15 @@ if (typeof window !== 'undefined') {
     '#0b0b0b': '--mer-line',            // arrowheadPath fill
   };
 
+  const SHAPE_TAGS = new Set(['rect', 'polygon', 'circle', 'ellipse', 'path']);
+
+  function isNonMarkerShape(el) {
+    if (!el || !el.tagName) return false;
+    const tag = el.tagName.toLowerCase();
+    if (!SHAPE_TAGS.has(tag)) return false;
+    return !(typeof el.closest === 'function' && el.closest('marker'));
+  }
+
   const HEX_RE = new RegExp(
     Object.keys(FILL_MAP)
       .map((h) => h.replace('#', '\\#'))
@@ -70,19 +77,63 @@ if (typeof window !== 'undefined') {
     'gi',
   );
 
-  function rewriteHex(str) {
+  function rewriteHex(str, skipDarkSlateFill = false) {
     return str.replace(HEX_RE, (m) => {
       const key = m.toLowerCase();
+      if (skipDarkSlateFill && key === '#1e293b') return m;
       const varName = FILL_MAP[key];
       return varName ? `var(${varName})` : m;
     });
   }
 
+  function rewriteInlineStyle(style, isShape) {
+    if (!isShape) return rewriteHex(style, false);
+    return style
+      .split(';')
+      .map((decl) => {
+        const colonIdx = decl.indexOf(':');
+        if (colonIdx === -1) return decl;
+        const prop = decl.slice(0, colonIdx).trim().toLowerCase();
+        const val = decl.slice(colonIdx + 1);
+        return `${decl.slice(0, colonIdx)}:${rewriteHex(val, prop === 'fill')}`;
+      })
+      .join(';');
+  }
+
+  function isShapeCssSelector(selector) {
+    const s = selector.toLowerCase();
+    if (/\b(?:marker|arrowhead|arrowmarkerpath)\b/.test(s)) return false;
+    return (
+      />\s*\*/.test(s) ||
+      /\b(?:rect|polygon|circle|ellipse|path|label-container)\b/.test(s)
+    );
+  }
+
+  function rewriteStyleSheet(css) {
+    return css.replace(/([^{}]+)\{([^{}]*)\}/g, (full, selector, body) => {
+      if (!isShapeCssSelector(selector)) {
+        return `${selector}{${rewriteHex(body, false)}}`;
+      }
+      const nextBody = body
+        .split(';')
+        .map((decl) => {
+          const colonIdx = decl.indexOf(':');
+          if (colonIdx === -1) return rewriteHex(decl, false);
+          const prop = decl.slice(0, colonIdx).trim().toLowerCase();
+          const val = decl.slice(colonIdx + 1);
+          return `${decl.slice(0, colonIdx)}:${rewriteHex(val, prop === 'fill')}`;
+        })
+        .join(';');
+      return `${selector}{${nextBody}}`;
+    });
+  }
+
   function patchSvgs() {
     const svgs = document.querySelectorAll(
-      '.docusaurus-mermaid-container svg, [id^="mermaid-"]',
+      '.docusaurus-mermaid-container svg, svg[id^="mermaid-"]:not(#mermaid-zoom-modal svg)',
     );
     svgs.forEach((svg) => {
+      if (svg.closest('#mermaid-zoom-modal')) return;
       // Gate attribute-level rewrites per-SVG. These walk the element tree
       // once and only need to run once per SVG (attrs don't change after
       // Mermaid finishes mounting).
@@ -94,14 +145,16 @@ if (typeof window !== 'undefined') {
         svg.querySelectorAll('[style]').forEach((el) => {
           const style = el.getAttribute('style');
           if (!style) return;
-          const next = rewriteHex(style);
+          const next = rewriteInlineStyle(style, isNonMarkerShape(el));
           if (next !== style) el.setAttribute('style', next);
         });
         svg.querySelectorAll('[fill], [stroke]').forEach((el) => {
+          const shape = isNonMarkerShape(el);
           ['fill', 'stroke'].forEach((attr) => {
             const v = el.getAttribute(attr);
             if (!v) return;
             const key = v.toLowerCase();
+            if (shape && attr === 'fill' && key === '#1e293b') return;
             const varName = FILL_MAP[key];
             if (varName) el.setAttribute(attr, `var(${varName})`);
           });
@@ -119,7 +172,7 @@ if (typeof window !== 'undefined') {
         styleEl.setAttribute('data-mer-style-patched', '1');
         const css = styleEl.textContent;
         if (!css) return;
-        const next = rewriteHex(css);
+        const next = rewriteStyleSheet(css);
         if (next !== css) styleEl.textContent = next;
       });
     });

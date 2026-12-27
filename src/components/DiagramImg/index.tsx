@@ -3,59 +3,30 @@ import ThemedImage from '@theme/ThemedImage'
 import useBaseUrl from '@docusaurus/useBaseUrl'
 
 /**
- * Auto-themed image renderer for diagram SVGs.
+ * Auto-themed image renderer for diagram and benchmark SVGs.
  *
- * The Docusaurus MDX `img` component is swizzled to use this when the source
- * matches `/img/diagrams/<name>.svg` AND the diagram appears in the registry
- * below. Registered diagrams get routed through Docusaurus's `<ThemedImage>`
- * so they swap between `<name>.svg` (light) and `<name>-dark.svg` (dark)
- * based on the site theme toggle.
+ * Docusaurus's MDX static-asset transform rewrites markdown image paths
+ * (`![alt](/img/diagrams/foo.svg)` or `![alt](/img/evals/bar.svg)`) at build
+ * time into either:
+ *   1. `/assets/images/<name>-<hash>.svg` (files above webpack's inline threshold),
+ *   2. `data:image/svg+xml;base64,...` or `data:image/svg+xml;utf8,...` (files
+ *      below webpack's inline threshold, carrying `data-diagram-id="<folder>/<name>"`
+ *      on the root `<svg>` tag), or
+ *   3. `/img/<folder>/<name>.svg` (explicit JSX `<img>` tags).
  *
- * Diagrams not in the registry fall through to a plain `<img>` so older
- * single-variant SVGs (which rely on their own internal
- * `@media (prefers-color-scheme: dark)` rules) are unaffected by the
- * swizzle.
- *
- * **Rules of Hooks:** `useBaseUrl` is called unconditionally at the top of
- * the component so the hook count is stable across every src this component
- * may render (themed diagram, non-themed image, no src). Conditional hook
- * calls previously caused a hydration mismatch (React errors #418, #423)
- * because the swizzled `img` runs through this component for every image
- * on the site.
- *
- * **Accessibility:** MDX authors should always provide descriptive alt
- * text for diagram images. An empty alt makes the image decorative, which
- * is rarely what we want for an architectural diagram. In development a
- * warning is logged when `alt` is missing or empty.
+ * `resolveThemedSvg()` recognizes all three forms deterministically on both
+ * Node SSR and client hydration, then routes registered diagrams and benchmark
+ * charts through Docusaurus `<ThemedImage>` targeting `/img/<folder>/<name>.svg`
+ * (light) and `/img/<folder>/<name>-dark.svg` (dark) copied verbatim from `static/`.
  */
 
-const DIAGRAM_PATTERN = /^\/img\/diagrams\/([^./]+)\.svg$/
+const DIRECT_SVG_PATTERN = /^\/img\/(diagrams|evals)\/([^./]+)\.svg$/
+const HASHED_ASSET_PATTERN = /\/assets\/images\/([a-z0-9-]+)-[0-9a-f]{8,64}\.svg$/i
 const WEBPACK_ASSET_SVG = /\/assets\/images\/[^/]+\.svg$/
 const INLINE_SVG_PREFIX = 'data:image/svg+xml'
+const DATA_ID_RE = /data-diagram-id=["'](diagrams|evals)\/([a-z0-9-]+)["']/i
 
-/**
- * Whether this img should be treated as a clickable diagram (wrapped with
- * the zoom badge). Docusaurus's webpack img loader can serve the same
- * source file as a public-static path (`/img/diagrams/foo.svg`), a
- * webpack-copied hashed asset (`/assets/images/foo-abcd.svg`), or an
- * inlined data URI when the SVG is small enough — wrap all three so the
- * badge is consistent regardless of which form the build emitted.
- */
-function isDiagramSrc(src: string | undefined): boolean {
-  if (typeof src !== 'string') return false
-  if (DIAGRAM_PATTERN.test(src)) return true
-  if (WEBPACK_ASSET_SVG.test(src)) return true
-  if (src.startsWith(INLINE_SVG_PREFIX)) return true
-  return false
-}
-
-/**
- * Diagrams that ship both `<name>.svg` and `<name>-dark.svg` variants.
- * Add to this list when you generate a paired dark file under
- * `static/img/diagrams/`.
- */
 const THEMED_DIAGRAMS = new Set<string>([
-  // Hero diagrams shipped with paired light/dark variants from the start.
   'rag-memory-pipeline',
   'agent-graph-topology',
   'soul-files-anatomy',
@@ -63,9 +34,6 @@ const THEMED_DIAGRAMS = new Set<string>([
   'hyde-retrieval-flow',
   'multimodal-rag-fanout',
   'document-ingestion-pipeline',
-  // Pre-existing diagrams retrofitted from a single @media-based SVG into
-  // paired light/dark files. Update this list when you add a new diagram
-  // under `static/img/diagrams/` with a matching `-dark.svg` sibling.
   'adaptive-intelligence',
   'agent-communication-bus',
   'cognitive-memory-architecture',
@@ -85,18 +53,106 @@ const THEMED_DIAGRAMS = new Set<string>([
   'system-architecture-layers',
 ])
 
+const THEMED_EVALS = new Set<string>([
+  'agentos-flagship-comparison',
+  'competitor-architecture-map',
+  'gmi-vs-agent-cost-value',
+  'longmemeval-pareto-scatter',
+  'memory-recall-journey',
+  'persona-paraphrase-gap',
+  'sycophancy-guardrail-pipeline',
+])
+
+function normalizeDiagramName(raw: string): string {
+  return raw.replace(/-dark$/i, '')
+}
+
+function decodeDataSvgHeader(src: string): string {
+  const commaIdx = src.indexOf(',')
+  if (commaIdx === -1) return ''
+  const meta = src.slice(0, commaIdx).toLowerCase()
+  const payload = src.slice(commaIdx + 1)
+  if (meta.includes(';base64')) {
+    // Decode a multiple-of-4 prefix (~1200 chars = 900 UTF-8 bytes) where `<svg data-diagram-id="...">` lives.
+    const cap = Math.min(payload.length, 1200)
+    const prefix = payload.slice(0, cap - (cap % 4))
+    try {
+      if (typeof Buffer !== 'undefined') {
+        return Buffer.from(prefix, 'base64').toString('utf8')
+      }
+      if (typeof atob === 'function') {
+        return atob(prefix)
+      }
+    } catch {
+      return ''
+    }
+    return ''
+  }
+  // Find the closing `>` (raw or `%3E`/`%3e`) of the opening `<svg ...>` tag,
+  // and trim any trailing incomplete `%` or `%X` escape so decodeURIComponent never throws.
+  const closeTagMatch = payload.match(/^[\s\S]*?(?:%3[Ee]|>)/)
+  const rawPrefix = (
+    closeTagMatch && closeTagMatch[0].length <= 4096
+      ? closeTagMatch[0]
+      : payload.slice(0, 1600)
+  ).replace(/%[0-9a-fA-F]?$/, '')
+  try {
+    return decodeURIComponent(rawPrefix)
+  } catch {
+    try {
+      return decodeURIComponent(rawPrefix.replace(/%(?![0-9a-fA-F]{2})/g, '%25'))
+    } catch {
+      return rawPrefix
+    }
+  }
+}
+
+function resolveThemedSvg(
+  src: string | undefined,
+): { folder: 'diagrams' | 'evals'; name: string } | null {
+  if (typeof src !== 'string') return null
+
+  const direct = src.match(DIRECT_SVG_PATTERN)
+  if (direct) {
+    const folder = direct[1] as 'diagrams' | 'evals'
+    const name = normalizeDiagramName(direct[2])
+    const set = folder === 'diagrams' ? THEMED_DIAGRAMS : THEMED_EVALS
+    return set.has(name) ? { folder, name } : null
+  }
+
+  const hashed = src.match(HASHED_ASSET_PATTERN)
+  if (hashed) {
+    const candidate = normalizeDiagramName(hashed[1])
+    if (THEMED_DIAGRAMS.has(candidate)) return { folder: 'diagrams', name: candidate }
+    if (THEMED_EVALS.has(candidate)) return { folder: 'evals', name: candidate }
+    return null
+  }
+
+  if (src.startsWith(INLINE_SVG_PREFIX)) {
+    const header = decodeDataSvgHeader(src)
+    const idMatch = header.match(DATA_ID_RE)
+    if (idMatch) {
+      const folder = idMatch[1].toLowerCase() as 'diagrams' | 'evals'
+      const name = normalizeDiagramName(idMatch[2])
+      const set = folder === 'diagrams' ? THEMED_DIAGRAMS : THEMED_EVALS
+      return set.has(name) ? { folder, name } : null
+    }
+  }
+
+  return null
+}
+
+function isDiagramSrc(src: string | undefined, isThemed: boolean): boolean {
+  if (isThemed) return true
+  if (typeof src !== 'string') return false
+  if (/^\/img\/(diagrams|evals)\/[^/]+\.svg$/.test(src)) return true
+  if (WEBPACK_ASSET_SVG.test(src)) return true
+  if (src.startsWith(INLINE_SVG_PREFIX)) return true
+  return false
+}
+
 type Props = React.ImgHTMLAttributes<HTMLImageElement>
 
-/**
- * Strip CSS properties from an inline `style` object that would interfere
- * with `<ThemedImage>`'s light/dark swap (which keys off `display: none`).
- *
- * `<ThemedImage>` spreads inline `style` onto both the light and dark
- * `<img>` elements, and inline styles beat Docusaurus's
- * `[data-theme] .themed-image--light/dark { display: none }` rules on
- * specificity. A caller that passes `style={{ display: 'block' }}` ends
- * up forcing both variants visible at once, stacking them vertically.
- */
 function safeImgStyle(style: React.CSSProperties | undefined): React.CSSProperties | undefined {
   if (!style) return style
   if (!('display' in style)) return style
@@ -108,18 +164,14 @@ function safeImgStyle(style: React.CSSProperties | undefined): React.CSSProperti
 export default function DiagramImg(props: Props) {
   const { src, alt, title, className, style, ...rest } = props
 
-  // Resolve diagram metadata before any hook call so the hook count stays
-  // stable across all renders (themed, non-themed, missing src).
-  const match = typeof src === 'string' ? src.match(DIAGRAM_PATTERN) : null
-  const name = match ? match[1] : null
-  const isThemed = name != null && THEMED_DIAGRAMS.has(name)
+  const resolved = resolveThemedSvg(typeof src === 'string' ? src : undefined)
+  const folder = resolved ? resolved.folder : null
+  const name = resolved ? resolved.name : null
+  const isThemed = resolved != null
 
-  // Always call useBaseUrl, even for non-themed images, so the hook order
-  // doesn't change. The results are only consumed in the themed branch.
-  // Use a stable placeholder path when there's no diagram name to keep
-  // the hook input deterministic across renders.
-  const lightUrl = useBaseUrl(`/img/diagrams/${name ?? '__noop'}.svg`)
-  const darkUrl = useBaseUrl(`/img/diagrams/${name ?? '__noop'}-dark.svg`)
+  // Always call useBaseUrl unconditionally so hook order stays identical across renders.
+  const lightUrl = useBaseUrl(`/img/${folder ?? 'diagrams'}/${name ?? '__noop'}.svg`)
+  const darkUrl = useBaseUrl(`/img/${folder ?? 'diagrams'}/${name ?? '__noop'}-dark.svg`)
 
   if (process.env.NODE_ENV !== 'production' && (alt == null || alt === '')) {
     // eslint-disable-next-line no-console
@@ -130,20 +182,6 @@ export default function DiagramImg(props: Props) {
 
   const mergedClassName = ['docDiagram', className].filter(Boolean).join(' ')
 
-  // Render the "Click to expand" badge as part of the React tree rather than
-  // reparenting the img into a client-injected wrapper element. The earlier
-  // approach in `src/mermaid-zoom.js` (`wrapDiagrams()`) inserted a
-  // `<span class="mer-zoom-wrap">` around every diagram img imperatively,
-  // which moved a React-owned `<img>` out from under its markdown `<p>`.
-  // On the next reconciliation (route change, theme toggle, hydration)
-  // React tried to remove the img from the `<p>` and threw
-  // `Failed to execute 'removeChild' on 'Node'`, surfacing as React errors
-  // #418 / #423 in the prod console.
-  //
-  // Keeping the wrap inside the component means React owns every node and
-  // reconciliation stays consistent. Click-to-zoom in `mermaid-zoom.js`
-  // still works because the delegated click handler targets the img by
-  // src selector regardless of where it sits in the tree.
   const inner = isThemed ? (
     <ThemedImage
       {...rest}
@@ -158,12 +196,19 @@ export default function DiagramImg(props: Props) {
     <img {...rest} style={style} src={src} alt={alt} title={title} className={className} />
   )
 
-  if (!isDiagramSrc(typeof src === 'string' ? src : undefined)) {
+  if (!isDiagramSrc(typeof src === 'string' ? src : undefined, isThemed)) {
     return inner
   }
 
   return (
-    <span className="mer-zoom-wrap">
+    <span
+      className="mer-zoom-wrap"
+      data-light-src={isThemed ? lightUrl : undefined}
+      data-dark-src={isThemed ? darkUrl : undefined}
+      role="button"
+      tabIndex={0}
+      aria-label={alt ? `Expand diagram: ${alt}` : 'Expand diagram'}
+    >
       {inner}
       <span className="mer-zoom-badge" aria-hidden="true">
         ⊕ Click to expand

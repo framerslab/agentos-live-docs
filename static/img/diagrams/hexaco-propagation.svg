@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 460" role="img" aria-labelledby="hexaco-prop-title hexaco-prop-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<svg data-diagram-id="diagrams/hexaco-propagation" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 460" role="img" aria-labelledby="hexaco-prop-title hexaco-prop-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
   <title id="hexaco-prop-title">How HEXACO traits propagate through AgentOS</title>
   <desc id="hexaco-prop-desc">A flow diagram showing the personality vector input on the left fanning out through five system surfaces on the right: system prompt, encoding strength, working-memory capacity, prompt formatting, and observer/reflector bias.</desc>
 
@@ -19,9 +19,9 @@
       .surface-card-4 { stroke: #0891b2; }
       .surface-card-5 { stroke: #8b5cf6; }
       .surface-num { font-size: 11px; font-weight: 700; }
-      .surface-num-1 { fill: #ec4899; }
-      .surface-num-2 { fill: #f59e0b; }
-      .surface-num-3 { fill: #10b981; }
+      .surface-num-1 { fill: #9d174d; }
+      .surface-num-2 { fill: #92400e; }
+      .surface-num-3 { fill: #065f46; }
       .surface-num-4 { fill: #0891b2; }
       .surface-num-5 { fill: #8b5cf6; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #475569; }

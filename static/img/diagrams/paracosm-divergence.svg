@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" role="img" aria-labelledby="paracosm-div-title paracosm-div-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<svg data-diagram-id="diagrams/paracosm-divergence" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" role="img" aria-labelledby="paracosm-div-title paracosm-div-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
   <title id="paracosm-div-title">Same scenario, same seed, different futures</title>
   <desc id="paracosm-div-desc">A divergence diagram showing one starting scenario (Mars Genesis, seed 950) splitting into two trajectories driven by two leaders with different HEXACO profiles. The Visionary (high openness, low conscientiousness) takes a more exploratory path; the Engineer (low openness, high conscientiousness) takes a conservative path. Final-state metrics differ across population, casualties, forged tool count, and reuse ratio.</desc>
 
@@ -8,7 +8,7 @@
       .text { fill: #1e293b; font-size: 13px; }
       .title { fill: #0f172a; font-size: 18px; font-weight: 700; }
       .small { fill: #475569; font-size: 12px; }
-      .micro { fill: #64748b; font-size: 11px; }
+      .micro { fill: #334155; font-size: 11px; }
       .heading { fill: #0f172a; font-size: 14px; font-weight: 700; }
       .seed-card { fill: #f1f5f9; stroke: #475569; stroke-width: 2; }
       .visionary-card { fill: #f5f3ff; stroke: #7c3aed; stroke-width: 2; }
@@ -21,7 +21,7 @@
       .engineer-dot { fill: #0d9488; }
       .grid { stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.5; }
       .axis { stroke: #94a3b8; stroke-width: 1; }
-      .tick { fill: #64748b; font-size: 11px; }
+      .tick { fill: #334155; font-size: 11px; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #475569; }
           </style>
   </defs>

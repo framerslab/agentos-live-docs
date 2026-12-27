@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-labelledby="ingest-title ingest-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<svg data-diagram-id="diagrams/document-ingestion-pipeline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-labelledby="ingest-title ingest-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
   <title id="ingest-title">AgentOS document ingestion pipeline</title>
   <desc id="ingest-desc">A document-ingestion pipeline diagram. Sources at the top — file, directory with glob filters, URL — feed into a LoaderRegistry that auto-detects format and dispatches to one of nine specialized loaders: PDF (3-tier extraction with PyPDF2, OCR fallback, and Docling for high fidelity), DOCX, HTML, Markdown, plain text, CSV, JSON, YAML, and URL fetcher. Output flows into a ChunkingEngine that offers four chunking strategies: fixed-window, recursive character split, hierarchical heading-based, and semantic. Chunks are then written to the Brain (SQLite) and indexed into FTS5 plus the knowledge graph. A side branch shows the MultimodalAggregator for image captioning during PDF and DOCX ingestion. Each stage exposes plug-in slots for custom loaders, cleaners, chunkers, and metadata enrichers.</desc>
 
@@ -9,8 +9,8 @@
       .title { fill: #0f172a; font-size: 17px; font-weight: 700; }
       .heading { fill: #0f172a; font-size: 13px; font-weight: 700; }
       .small { fill: #475569; font-size: 11px; }
-      .micro { fill: #64748b; font-size: 10px; }
-      .lane-label { fill: #64748b; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+      .micro { fill: #334155; font-size: 10px; }
+      .lane-label { fill: #334155; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
       .lane-track { fill: none; stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 4 4; }
       .source { fill: #ffffff; stroke: #0891b2; stroke-width: 2; }
       .registry { fill: #ede9fe; stroke: #7c3aed; stroke-width: 2; }

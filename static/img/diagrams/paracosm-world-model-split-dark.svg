@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 480" role="img" aria-labelledby="paracosm-wm-title paracosm-wm-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<svg data-diagram-id="diagrams/paracosm-world-model-split" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 480" role="img" aria-labelledby="paracosm-wm-title paracosm-wm-desc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
   <title id="paracosm-wm-title">Two world-model paths: visual vs structured</title>
   <desc id="paracosm-wm-desc">A side-by-side diagram comparing native or visual world models (which output pixels) with structured or LLM-based world models (which output typed JSON state). Examples on the visual side: Sora, Genie 3, World Labs Marble. Examples on the structured side: Paracosm, Yang et al 2026.</desc>
 
@@ -9,7 +9,7 @@
       .title { fill: #f1f5f9; font-size: 18px; font-weight: 700; }
       .panel-title { fill: #f1f5f9; font-size: 15px; font-weight: 700; }
       .small { fill: #94a3b8; font-size: 12px; }
-      .tag { fill: #64748b; font-size: 11px; font-style: italic; }
+      .tag { fill: #cbd5e1; font-size: 11px; font-style: italic; }
       .examples { fill: #94a3b8; font-size: 11px; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #94a3b8; }
       .input-card { fill: #0f172a; stroke: #475569; stroke-width: 1.5; }

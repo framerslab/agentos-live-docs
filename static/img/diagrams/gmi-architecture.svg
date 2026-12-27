@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 720" role="img" aria-labelledby="gmi-title gmi-desc" font-family="Inter, system-ui, -apple-system, sans-serif">
+<svg data-diagram-id="diagrams/gmi-architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 720" role="img" aria-labelledby="gmi-title gmi-desc" font-family="Inter, system-ui, -apple-system, sans-serif">
   <title id="gmi-title">GMI architecture · seven concentric layers around the LLM core</title>
   <desc id="gmi-desc">A Generalized Mind Instance is rendered as seven concentric layers wrapping a central LLM core. From outermost to innermost: Channels (messaging adapters and external surfaces), Guardrails (PII, toxicity, grounding, circuit breakers), Tools (ToolOrchestrator, runtime forging, capability discovery), Orchestration (workflow, mission, AgentGraph, HITL, planning), Memory (cognitive memory with Ebbinghaus decay and 8 mechanisms, working memory, RAG, GraphRAG, citation verifier), Personality (HEXACO trait vector and PAD mood that biases encoding and retrieval), and the LLM core (model dispatch, fallback chains, streaming).</desc>
 
@@ -12,7 +12,7 @@
       .core-tag     { font-size: 9px; fill: #92400e; }
       .legend-title { fill: #0f172a; font-size: 13px; font-weight: 700; }
       .legend-text  { fill: #475569; font-size: 11px; }
-      .legend-tag   { fill: #64748b; font-size: 10px; font-style: italic; }
+      .legend-tag   { fill: #334155; font-size: 10px; font-style: italic; }
 
       /* Light defaults */
       .ring-channels      { fill: none; stroke: #60a5fa; stroke-width: 28; opacity: 0.32; }

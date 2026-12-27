@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="480" viewBox="0 0 760 480"
+<svg data-diagram-id="evals/competitor-architecture-map" xmlns="http://www.w3.org/2000/svg" width="760" height="480" viewBox="0 0 760 480"
      role="img" aria-labelledby="cam-title" aria-describedby="cam-desc" lang="en">
   <title id="cam-title">Six Agent Memory Architectures (Equal-Time Motion)</title>
   <desc id="cam-desc">Each packet takes eight seconds per loop. Starts are staggered by 300 milliseconds. Timing does not represent measured speed. AgentOS GMI: Encode → Hybrid Recall → Pre-Commit Guard. Mem0: Extract Facts → Vector/Graph Store → Search. Mastra OM: Observe → Reflect → Observation Log. Zep / Graphiti: Episodes → Bi-Temporal Graph → Query. Letta: Core Memory Blocks ↔ Archival Search. ElizaOS: Memories → Retrieval Providers → Context.</desc>
@@ -8,13 +8,13 @@
       font-variant-numeric: tabular-nums;
       font-size: 15px;
       font-weight: 600;
-      fill: #DEE7F3;
+      fill: #334155;
       text-anchor: middle;
     }
-    .cam .heading { font-size: 22px; font-weight: 700; fill: #F8FAFC; text-anchor: start; }
-    .cam .name { font-size: 16px; font-weight: 700; fill: #F8FAFC; text-anchor: start; }
-    .cam .violet { color: #A78BFA; }
-    .cam .cyan { color: #22D3EE; }
+    .cam .heading { font-size: 22px; font-weight: 700; fill: #0F172A; text-anchor: start; }
+    .cam .name { font-size: 16px; font-weight: 700; fill: #0F172A; text-anchor: start; }
+    .cam .violet { color: #5B21B6; }
+    .cam .cyan { color: #0E7490; }
     .cam .rail, .cam .back, .cam .arrow, .cam .symbol {
       stroke: currentColor;
       stroke-linejoin: round;
@@ -22,16 +22,16 @@
       stroke-width: 3.5;
       fill: none;
     }
-    .cam .symbol { fill: #0B0F19; }
+    .cam .symbol { fill: #FFFFFF; }
     .cam .back { stroke-width: 1.4; opacity: .25; }
     .cam .arrow { stroke-width: 1.8; }
-    .cam .packet { fill: white; }
+    .cam .packet { fill: #0F172A; }
     @media (prefers-reduced-motion: reduce) {
       .cam .packet { animation-play-state: paused; display: none; }
     }
   </style>
   <g class="cam">
-    <rect x=".75" y=".75" width="758.5" height="478.5" rx="16" fill="#0B0F19" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x=".75" y=".75" width="758.5" height="478.5" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
     <text class="heading" x="24" y="38">Six Agent Memory Architectures (Equal-Time Motion)</text>
 
     <!-- Each row uses the same 68-unit pitch, closed route and paced 8s clock.
