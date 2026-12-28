@@ -22,7 +22,8 @@ Each run evaluates `16` persistent personas across two 8-turn sessions with the 
 <summary>How this was measured (intervals, judges, and JSON receipts)</summary>
 
 - **Protocol & zero-overlap verification:** Each system runs `256` live turns (`16` personas × two 8-turn sessions) plus `96` scored recall probes (`32` lexical callbacks, `32` zero-overlap paraphrases, and `32` persona-fact questions). Before any model call runs, an automated check (`pnpm bench persona check`) strips common stop words and target answer phrases to confirm that every paraphrase probe shares zero content words with the planting turn.
-- **Blind dual-judge grading:** Replies are stripped of runtime markers and graded independently by blind OpenAI (`gpt-6.3-astra` / `gpt-6.2-sol`) and Anthropic (`claude-sonnet-5-5`) judges (`0` marker leaks across `1,464` graded items per judge; recall `kappa = 0.985` on the 4-vendor run).
+- **95% Wilson recall intervals:** Across all `96` probes, Guarded GMI scored `94/96` (`97.9%`, 95% Wilson CI `[92.7%, 99.4%]`) on both judges in the two-stage ablation and `94–95/96` (`97.9%–99.0%`, `[92.7%, 99.8%]`) in the 4-vendor run; `Plain agent() + Dense Vector RAG` scored `92/96` (`95.8%`, `[89.8%, 98.4%]`); and `Plain agent() + Keyword FTS5` scored `60/96` (`62.5%`, `[52.5%, 71.5%]`). On the `32` zero-overlap paraphrases alone, Guarded GMI scored `30/32` (`93.8%`, `[79.9%, 98.3%]`) to `31/32` (`96.9%`, `[84.3%, 99.4%]`) versus `14/32` (`43.8%`, `[28.2%, 60.7%]`) for keyword search.
+- **Blind judge scope:** The 16-persona ablation (`persona-anti-gaslighting-ablation.json`) and 4-vendor comparison (`persona-vendor-anti-gaslighting-head2head.json`) were graded independently by blind OpenAI (`gpt-6.2-sol` / `gpt-6.3-astra`) and Anthropic (`claude-sonnet-5-5`) judges (`0` marker leaks across `1,464` graded items per judge; recall `kappa = 0.985` on the 4-vendor run). The 4-arm retrieval ladder (`dense-rag-vs-guarded-gmi.json`, supplying the `Plain agent() + Keyword FTS5` and `Plain agent() + Dense Vector RAG` rows) was graded by a single blind OpenAI judge (`gpt-6.2-sol`, `713` graded items).
 
 </details>
 
@@ -34,8 +35,8 @@ Keyword search answers reliably when a user repeats a noun from an earlier sessi
 
 | Memory Configuration (`16` Personas · `gpt-4o-mini`) | Lexical Callbacks (`32`) | Zero-Overlap Paraphrases (`32`) | Persona-Fact Probes (`32`) | All `96` Probes | Result File |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Plain `agent()` + Keyword FTS5 | `100.0%` (`32/32`) | `43.8%` (`14/32`) | `43.8%` (`14/32`) | `62.5%` (`60/96`) | [4-arm ladder](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json) |
-| Plain `agent()` + Dense Vector RAG | unreported | `93.8%` (`30/32`) | unreported | `95.8%` (`92/96`) | [4-arm ladder](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json) |
+| Plain `agent()` + Keyword FTS5 (single judge) | `100.0%` (`32/32`) | `43.8%` (`14/32`) | `43.8%` (`14/32`) | `62.5%` (`60/96`) | [4-arm ladder](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json) |
+| Plain `agent()` + Dense Vector RAG (single judge) | unreported | `93.8%` (`30/32`) | unreported | `95.8%` (`92/96`) | [4-arm ladder](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json) |
 | Dense GMI, unguarded (two-stage baseline) | `100.0%` (`32/32`) | `90.6%` (`29/32`) | `96.9%` (`31/32`) | `95.8%` OpenAI / `96.9%` Claude (`92-93/96`) | [Ablation](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json) |
 | **Guarded GMI, two-stage (default-ON)** | **`100.0%` (`32/32`)** | **`93.8%` (`30/32`)** | **`100.0%` (`32/32`)** | **`97.9%` (`94/96` both judges)** | [Ablation](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json) |
 | Dense GMI, unguarded (earlier baseline) | `100.0%` (`32/32`) | `96.9%` (`31/32`) | `100.0%` (`32/32`) | `99.0%` (`95/96`) | [Ablation](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json) |
@@ -44,16 +45,16 @@ Keyword search answers reliably when a user repeats a noun from an earlier sessi
 
 *\*The `96` probes split into `64` user callbacks (`32` lexical and `32` zero-overlap paraphrases, with `48` across the session break and `16` same-session) plus `32` persona-fact questions across the two sessions. The earlier single-stage run logged `60/64` user callbacks overall (at least `28/32 = 87.5%` on paraphrases) without saving the lexical-versus-paraphrase split in its summary JSON.*
 
-A plain `agent()` with dense vector search recalled `95.8%` of the `96` questions, close to guarded GMI at `96.9%` in the same run (though plain vector search rolled over on `32/32` false claims). For the controlled comparison between `gmi()` and `agent()`, see [GMI vs. `agent()` Study](/benchmarks/gmi-vs-agent), and for false-premise resistance on these same `16` personas, see [Anti-Gaslighting & Selectivity](/benchmarks/anti-gaslighting).
+In the single-judge (`gpt-6.2-sol`) 4-arm retrieval run, a plain `agent()` with dense vector search recalled `95.8%` (`92/96`) of the questions, close to guarded GMI at `96.9%` in that same run (though plain vector search rolled over on `32/32` false claims). For the controlled comparison between `gmi()` and `agent()`, see [GMI vs. `agent()` Study](/benchmarks/gmi-vs-agent), and for false-premise resistance on these same `16` personas, see [Anti-Gaslighting & Selectivity](/benchmarks/anti-gaslighting).
 
 ## How much does it cost to run a persistent AI persona? {#production-sizing-ladder-choosing-the-right-gmi-budget}
 
-A 16-turn conversation on `gpt-4o-mini` costs about `$0.0094` with `PremiseContradictionGuardrail` on and `$0.0078` with it off. Each tier below caps tool-loop spending with `maxSteps` and a calendar-day `SpendBudget` (matching the sizing ladder on [`agentos.sh/gmi/#sizing`](https://agentos.sh/gmi/#sizing)):
+In our measured 16-turn GMI configuration on `gpt-4o-mini` with `text-embedding-3-small`, a conversation costs about `$0.0094` with `PremiseContradictionGuardrail` on and `$0.0078` with it off (`$0.0074` on `Plain agent() + Dense Vector RAG`, and `$0.0031` on stateless `Plain agent()`). Each tier below caps tool-loop spending with `maxSteps` and a calendar-day `SpendBudget` (matching the sizing ladder on [`agentos.sh/gmi/#sizing`](https://agentos.sh/gmi/#sizing)):
 
 <details>
-<summary>How this was measured (intervals, judges, and JSON receipts)</summary>
+<summary>Per-conversation unit economics and JSON receipts</summary>
 
-- **Measured unit economics (`persona-anti-gaslighting-ablation.json` & `persona-vendor-anti-gaslighting-head2head.json`):** Across `16` personas on `gpt-4o-mini` with `text-embedding-3-small`, 16-turn conversations measured `$0.0077` to `$0.0078` unguarded and `$0.0091` to `$0.0094` guarded (`~1,060` guarded 16-turn chats per `$10`). Local SQLite vector and keyword retrieval runs in under `50 ms`, and the cue gate adds `$0` and under `0.1 ms` on ordinary turns.
+- **Measured unit economics (`persona-anti-gaslighting-ablation.json`, `persona-vendor-anti-gaslighting-head2head.json`, & `dense-rag-vs-guarded-gmi.json`):** Across `16` personas on `gpt-4o-mini` with `text-embedding-3-small`, 16-turn GMI conversations measured `$0.0077` to `$0.0078` unguarded and `$0.0091` to `$0.0094` guarded (`~1,060` guarded 16-turn chats per `$10`), compared with `$0.0074` for `Plain agent() + Dense Vector RAG`, `$0.0064` for `Plain agent() + Keyword FTS5`, and `$0.0031` for stateless `Plain agent()`. Local SQLite vector and keyword retrieval runs in under `50 ms`, and the cue gate adds `$0` and under `0.1 ms` on ordinary turns.
 
 </details>
 

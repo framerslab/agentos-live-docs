@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from '@docusaurus/Link';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 
 const INSTALL_CMD = 'npm install @framers/agentos';
@@ -14,7 +15,7 @@ const HOME_DESCRIPTION =
 interface ScrollStripProps {
   children: React.ReactNode;
   ariaLabel: string;
-  role?: string;
+  role?: React.AriaRole;
   className?: string;
 }
 
@@ -51,7 +52,10 @@ function ScrollStrip({ children, ariaLabel, role, className }: ScrollStripProps)
   const step = (dir: -1 | 1) => {
     const el = stripRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * 160, behavior: 'smooth' });
+    const reduced =
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    el.scrollBy({ left: dir * 160, behavior: reduced ? 'auto' : 'smooth' });
   };
 
   return (
@@ -241,7 +245,7 @@ const SDK_TABS: SdkTab[] = [
         twin.<span className="ao-tok-fn">simulate</span>({'{ '}subject, actor, seed:{' '}
         <span className="ao-tok-num">11</span>, maxTurns: <span className="ao-tok-num">4</span>
         {' }'});{'\n'}
-        console.<span className="ao-tok-fn">log</span>({'{ '}seed: treated.seed, treated:
+        console.<span className="ao-tok-fn">log</span>({'{ '}seed: treated.metadata.seed, treated:
         treated.finalState.metrics, control: control.finalState.metrics{' }'});
       </code>
     ),
@@ -383,6 +387,10 @@ const TASK_GROUPS: TaskGroup[] = [
 /* ------------------------------------------------------------------ */
 
 export default function Home(): React.JSX.Element {
+  const { siteConfig } = useDocusaurusContext();
+  const rawVersion = siteConfig.customFields?.agentosVersion;
+  const agentosVersion =
+    typeof rawVersion === 'string' && rawVersion.trim().length > 0 ? rawVersion.trim() : null;
   const [copied, setCopied] = useState(false);
   const [activeTabIdx, setActiveTabIdx] = useState(0);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -479,7 +487,7 @@ export default function Home(): React.JSX.Element {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    0.24.18
+                    {agentosVersion ? `${agentosVersion} on npm` : 'npm package'}
                   </a>{' '}
                   &middot;{' '}
                   <a
@@ -523,18 +531,23 @@ export default function Home(): React.JSX.Element {
                   </ScrollStrip>
                 </div>
 
-                <div
-                  id={`ao-panel-${activeTab.id}`}
-                  role="tabpanel"
-                  aria-labelledby={`ao-tab-${activeTab.id}`}
-                >
-                  <pre className="ao-code-pane">{activeTab.renderCode()}</pre>
-                  <div className="ao-output-divider">
-                    <span>{activeTab.outputLabel}</span>
-                    <span>TypeScript 5.4+</span>
+                {SDK_TABS.map((tab) => (
+                  <div
+                    key={tab.id}
+                    id={`ao-panel-${tab.id}`}
+                    role="tabpanel"
+                    aria-labelledby={`ao-tab-${tab.id}`}
+                    tabIndex={0}
+                    hidden={tab.id !== activeTab.id}
+                  >
+                    <pre className="ao-code-pane">{tab.renderCode()}</pre>
+                    <div className="ao-output-divider">
+                      <span>{tab.outputLabel}</span>
+                      <span>TypeScript 5.4+</span>
+                    </div>
+                    <pre className="ao-output-pane">{tab.renderOutput()}</pre>
                   </div>
-                  <pre className="ao-output-pane">{activeTab.renderOutput()}</pre>
-                </div>
+                ))}
               </div>
             </div>
           </div>

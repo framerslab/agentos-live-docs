@@ -376,26 +376,30 @@ article h3 {
   color: var(--ao-accent);
 }
 
-/* Keep navbar strictly one row at intermediate desktop widths */
+/* Keep navbar strictly one row at intermediate desktop widths without hiding primary menus */
 @media (max-width: 1279px) and (min-width: 997px) {
   .navbar-collapse-md {
     display: none !important;
   }
 }
 
-@media (max-width: 1119px) and (min-width: 997px) {
-  .navbar-collapse-lg {
-    display: none !important;
-  }
-}
-
-@media (max-width: 1399px) and (min-width: 997px) {
+@media (max-width: 1399px) and (min-width: 1181px) {
   .navbar__items--left .navbar__link,
   .navbar__items--left .navbar__item,
   .navbar__items--right .navbar__link,
   .navbar__items--right .navbar__item {
     padding-left: 0.45rem !important;
     padding-right: 0.45rem !important;
+  }
+}
+
+@media (max-width: 1180px) and (min-width: 997px) {
+  .navbar__items--left .navbar__link,
+  .navbar__items--left .navbar__item,
+  .navbar__items--right .navbar__link,
+  .navbar__items--right .navbar__item {
+    padding: 0.25rem 0.45rem !important;
+    font-size: 14px !important;
   }
 }
 
@@ -517,11 +521,9 @@ article h3 {
     background: var(--ao-raised) !important;
   }
 
-  .navbar-sidebar .menu__list,
-  .navbar-sidebar [class*="dropdownNavbarItemMobile_"] .menu__list {
-    display: block !important;
-    max-height: none !important;
-    overflow: visible !important;
+  .navbar .dropdown__menu {
+    max-height: none;
+    overflow: visible;
   }
 }
 
@@ -844,6 +846,15 @@ article h3 {
 .ao-tab-btn:focus-visible {
   outline: 2px solid var(--ao-accent);
   outline-offset: 2px;
+}
+
+.ao-code-panel [role='tabpanel'][hidden] {
+  display: none !important;
+}
+
+.ao-code-panel [role='tabpanel']:focus-visible {
+  outline: 2px solid var(--ao-accent);
+  outline-offset: -2px;
 }
 
 .ao-code-pane {

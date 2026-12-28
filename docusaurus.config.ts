@@ -1,6 +1,6 @@
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
-import { existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
 import { landingCountsPlugin, remarkCookbookCounts } from './plugins/landing-counts.js';
 
@@ -80,6 +80,26 @@ const landingCounts = {
   examplesPage: resolve(__dirname, 'docs/getting-started/examples.md'),
 };
 
+function readAgentosVersion(): string | null {
+  for (const candidate of [
+    resolve(__dirname, '../../packages/agentos/package.json'),
+    resolve(__dirname, '../packages/agentos/package.json'),
+  ]) {
+    try {
+      if (!existsSync(candidate)) continue;
+      const pkg = JSON.parse(readFileSync(candidate, 'utf8')) as { version?: unknown };
+      if (typeof pkg.version === 'string' && pkg.version.trim().length > 0) {
+        return pkg.version.trim();
+      }
+    } catch {
+      // Fall through to next candidate or null
+    }
+  }
+  return null;
+}
+
+const agentosVersion = readAgentosVersion();
+
 const SITE_DESCRIPTION =
   'Docs for AgentOS, the open-source TypeScript runtime for AI agents. Install it, run a first agent, then add memory, guardrails, tools and teams.';
 
@@ -91,6 +111,9 @@ const config = (): Config => ({
   baseUrl: '/',
   organizationName: 'framerslab',
   projectName: 'agentos-live-docs',
+  customFields: {
+    agentosVersion,
+  },
   onBrokenLinks: guidesOnly ? 'ignore' : strictDocs ? 'throw' : 'warn',
   clientModules: [
     require.resolve('./src/mermaid-theme.js'),
