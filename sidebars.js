@@ -10,6 +10,13 @@ try {
   // First build — TypeDoc hasn't run yet, API sidebar will be empty
 }
 
+let paracosmTypedocSidebar = [];
+try {
+  paracosmTypedocSidebar = require('./docs/paracosm/typedoc-sidebar.cjs');
+} catch {
+  // Paracosm TypeDoc sidebar unavailable; leave category items empty
+}
+
 const { buildGuideSidebar } = require('../../packages/agentos/docs/publication-manifest.cjs');
 
 /** @type {import('@docusaurus/plugin-content-docs').SidebarsConfig} */
@@ -27,6 +34,15 @@ const sidebars = {
                 id: 'api/index',
               },
               items: typedocSidebar,
+            },
+            {
+              type: 'category',
+              label: 'Paracosm & Digital Twin API',
+              link: {
+                type: 'doc',
+                id: 'paracosm/index',
+              },
+              items: paracosmTypedocSidebar,
             },
           ]
         : [],
