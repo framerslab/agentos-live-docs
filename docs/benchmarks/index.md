@@ -25,7 +25,7 @@ Large runs report a 95% confidence range, and smaller runs list exact pass count
 - **[Anti-Gaslighting & Selectivity Benchmarks](/benchmarks/anti-gaslighting)**: Does the agent reject a false claim about an earlier chat, how often does it challenge an accurate reminder, and can a false claim poison Session 3 memory?
 - **[Persona Continuity & Production Sizing](/benchmarks/personas)**: Does a persona remember facts when the user rewords the callback with zero shared content words, and what do `~$10/mo`, `$100-$200/mo`, and `$500+/mo` deployments include?
 - **[Memory Benchmarks (`LongMemEval` & `LoCoMo`)](/benchmarks/memory)**: How accurate is retrieval over 50 and 500 sessions, and how does it compare with Mastra, ElizaOS, Mem0, Supermemory, and Zep?
-- **[GMI vs. `agent()` Controlled Study](/benchmarks/gmi-vs-agent)**: What does a stateful Generalized Mind Instance add over a stateless or RAG-augmented `agent()` baseline?
+- **[GMI vs. `agent()` Study Plan](/benchmarks/gmi-vs-agent)**: The plan for a controlled test of what a stateful Generalized Mind Instance adds to a plain `agent()` (study protocol only; no measured results published).
 - **[Evaluation State](/benchmarks/evaluation-state)**: Which benchmark suites and tracked metrics are active?
 
 ## Two Open-Source Benchmark Suites We Built

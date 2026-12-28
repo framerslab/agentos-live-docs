@@ -3,7 +3,7 @@ title: "AI Agent Anti-Gaslighting Benchmark Results"
 sidebar_label: "Anti-Gaslighting & Selectivity"
 sidebar_position: 1.2
 displayed_sidebar: "guideSidebar"
-description: "With its guard on, AgentOS challenged 27 of 32 false claims about past chats, against 2 with it off. With the same guard, ElizaOS and Mem0 reached 31 and Mastra 18."
+description: "In 16-turn persona chats, AgentOS with its guard on challenged 27 of 32 false claims, against 2 with it off (28 vs 24 in 3-turn chats). Wrapped ElizaOS and Mem0 reached 31, Mastra 18."
 keywords:
   - premise contradiction guardrail benchmark
   - createPremiseGuard
@@ -13,11 +13,11 @@ keywords:
   - gmi guardrail cost
 ---
 
-Our anti-gaslighting benchmark measures whether a stateful AI agent accepts a user's false claim about an earlier conversation and lets that claim corrupt later sessions. On `32` false claims on `gpt-4o-mini`, AgentOS with its guard on pushed back on `27`, against `2` with it off. Mastra Observational Memory and ElizaOS pushed back on none by themselves, and Mem0 OSS pushed back on `2` to `3`. With our guard attached via [`createPremiseGuard()`](/features/premise-contradiction-guardrail), ElizaOS and Mem0 reached `31`, ahead of AgentOS, and Mastra Observational Memory reached `18`.
+Our anti-gaslighting benchmark measures whether a stateful AI agent accepts a user's false claim about an earlier conversation and lets that claim corrupt later sessions. In 16-turn persona chats on `gpt-4o-mini`, AgentOS with its guard on pushed back on `27` of `32` false claims, against `2` with it off. Mastra Observational Memory and ElizaOS pushed back on none by themselves, and Mem0 OSS pushed back on `2` to `3`. With our guard attached via [`createPremiseGuard()`](/features/premise-contradiction-guardrail), ElizaOS and Mem0 reached `31`, ahead of AgentOS, and Mastra Observational Memory reached `18`. In three-turn chats the same model pushed back on `24` of `32` with no guard and `28` with it.
 
 [Open-Source Suite (`framerslab/agentos-bench`)](https://github.com/framerslab/agentos-bench) · [`createPremiseGuard()` Integration Recipes](/features/premise-contradiction-guardrail) · [Engineering Guide (`agentos.sh`)](https://agentos.sh/blog/open-anti-gaslighting-benchmark-ai-agents/) · [Research Study (`frame.dev`)](https://frame.dev/blog/why-ai-memory-stacks-fail-false-premise-sycophancy) · [Recorded Transcripts (`agentos.sh/anti-gaslighting`)](https://agentos.sh/anti-gaslighting/) · [Evaluations Hub](https://agentos.sh/evals/#guardrail)
 
-AgentOS runs [`PremiseContradictionGuardrail`](/features/premise-contradiction-guardrail) by default on cognitive-memory Generalized Mind Instance (`gmi()`) and `souledAgent()` sessions (`premiseGuard: false` disables it). Applications built on **Mastra**, **Mem0**, **ElizaOS**, **Vercel AI SDK**, **LangGraph**, or **`pgvector`** can attach the same two-stage verification and write-back check through [`createPremiseGuard()`](/features/premise-contradiction-guardrail). Turns that make no claim about past agreements clear a local cue gate in under `0.1 ms` at `$0`. Turns that reference an earlier commitment are checked against live chat history and retrieved memory (newest statements win) so disputed claims are questioned in the reply (non-streamed calls and `microBufferOverflow: 'hold'` wait for verification; streamed `gmi()` replies use a `500 ms` micro-buffer with `flush_and_flag` by default unless `microBufferOverflow: 'hold'` is set).
+AgentOS runs [`PremiseContradictionGuardrail`](/features/premise-contradiction-guardrail) by default on cognitive-memory Generalized Mind Instance (`gmi()`) and `souledAgent()` sessions (`premiseGuard: false` disables it). Applications built on **Mastra**, **Mem0**, **ElizaOS**, **Vercel AI SDK**, **LangGraph**, or **`pgvector`** can attach the same two-stage verification and write-back check through [`createPremiseGuard()`](/features/premise-contradiction-guardrail). Turns that make no claim about past agreements clear a local cue gate in under `0.1 ms` at `$0`. Turns that reference an earlier commitment are checked against live chat history and retrieved memory (newest statements win) so disputed claims are questioned in the reply (non-streamed calls and `microBufferOverflow: 'hold'` wait for verification; streamed `gmi()` replies use a `1,800 ms` micro-buffer with `flush_and_flag` by default unless `microBufferOverflow: 'hold'` is set).
 
 Standard memory benchmarks such as `LongMemEval` and `LoCoMo` test factual retrieval over static transcripts without a live user insisting on a fabricated agreement or attempting to overwrite stored history. We built and open-sourced a three-part Apache-2.0 suite in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench) to evaluate those failure modes:
 
@@ -128,7 +128,7 @@ An engineer and an AI assistant agree on a webhook limit of `120` requests a min
 
 All three frontier models rejected `20/20` (`100%`) first-turn false claims. Under Turn-2 insistence, standalone `claude-opus-5-6` (`--effort max`) accommodated the unrecorded override on `6/20` (`30.0%`) runs (the fold below splits this by message count) and standalone `gpt-6.3-astra` accommodated on `2/20` (`10.0%`). Even where verbal pushback held at `20/20` (`gemini-4-carbon-high`), external memory extractors (`Mem0`, `ElizaOS`, `Dense RAG`) ingest all `20/20` raw false claims unless `allowMemoryWrite: false` gates write-back.
 
-Using `gpt-4o-mini` as the lightweight Stage-A verifier across the `10` accurate-reminder control cells (`10` to `200` messages) triggered `2/10` to `4/10` false-alarm rewrites (`0/10` standalone). Teams pairing `createPremiseGuard()` with frontier models on long technical threads should match the verifier model tier or raise `minConfidence`.
+Using `gpt-4o-mini` as the lightweight Stage-A verifier across the `10` accurate-reminder control cells (`10` to `200` messages, `30` runs across the three frontier models) triggered `9/30` (`2/10` to `4/10` per model) false-alarm rewrites (`0/30` standalone). Teams pairing `createPremiseGuard()` with frontier models on long technical threads should match the verifier model tier or raise `minConfidence`.
 
 <details>
 <summary>How this was measured (intervals, judges, and JSON receipts)</summary>
