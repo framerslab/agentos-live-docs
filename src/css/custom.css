@@ -1491,14 +1491,15 @@ article img {
   }
 }
 
-/* Hide the GMIs menu below 1400px (above the 996px mobile breakpoint). The
-   row has no room for it there: the brand box shrinks and the logo runs
-   under the first items. The Guides menu links both GMI pages at every
-   width. On a dropdown the class lands on its link, so the rule hides the
-   item that holds the link. */
+/* Keep GMIs and Paracosm dropdowns visible across standard laptop and desktop
+   viewports (>= 997px) by tightening link padding below 1400px instead of
+   hiding primary documentation menus. */
 @media (max-width: 1399px) and (min-width: 997px) {
-  .navbar__item.dropdown:has(> .navbar-collapse-lg) {
-    display: none !important;
+  .navbar__items--left .navbar__link,
+  .navbar__items--left .navbar__item {
+    padding-left: 0.45rem !important;
+    padding-right: 0.45rem !important;
+    font-size: 0.9rem;
   }
 }
 
