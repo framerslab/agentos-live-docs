@@ -1,925 +1,605 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from '@docusaurus/Link';
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
-import CodeBlock from '@theme/CodeBlock';
-import DiagramImg from '@site/src/components/DiagramImg';
+
+const INSTALL_CMD = 'npm install @framers/agentos';
+
+const HOME_DESCRIPTION =
+  'Docs for AgentOS, the open-source TypeScript runtime for AI agents. Install it, run a first agent, then add memory, guardrails, tools and teams.';
 
 /* ------------------------------------------------------------------ */
-/*  Hero                                                               */
+/*  Horizontal Scroll Strip with Clickable Left / Right Arrow Buttons  */
 /* ------------------------------------------------------------------ */
 
-function Hero() {
-  const { siteConfig } = useDocusaurusContext();
-  const starBadge = siteConfig.customFields?.githubStarsBadge as { src: string; alt: string } | undefined;
+interface ScrollStripProps {
+  children: React.ReactNode;
+  ariaLabel: string;
+  role?: string;
+  className?: string;
+}
+
+function ScrollStrip({ children, ariaLabel, role, className }: ScrollStripProps) {
+  const stripRef = useRef<HTMLDivElement>(null);
+  const [canLeft, setCanLeft] = useState(false);
+  const [canRight, setCanRight] = useState(false);
+
+  const measure = useCallback(() => {
+    const el = stripRef.current;
+    if (!el) return;
+    setCanLeft(el.scrollLeft > 2);
+    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  }, []);
+
+  useEffect(() => {
+    measure();
+    const el = stripRef.current;
+    if (!el) return;
+    el.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure);
+    let ro: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(measure);
+      ro.observe(el);
+    }
+    return () => {
+      el.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', measure);
+      ro?.disconnect();
+    };
+  }, [measure]);
+
+  const step = (dir: -1 | 1) => {
+    const el = stripRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * 160, behavior: 'smooth' });
+  };
+
   return (
-    <header className="hero-agentos">
-      <div className="hero-agentos__logo">
-        <img src="/img/logo.svg" alt="AgentOS" width={72} height={72} />
-      </div>
-
-      <h1 className="hero-agentos__title">
-        Agent
-        <span
-          style={{
-            background: 'linear-gradient(135deg, #6366F1, #8B5CF6, #EC4899)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
-          }}
+    <div className={['ao-scroll-strip-wrap', className].filter(Boolean).join(' ')}>
+      {canLeft && (
+        <button
+          type="button"
+          className="ao-carousel-arrow"
+          onClick={() => step(-1)}
+          aria-label={`Scroll ${ariaLabel} left`}
         >
-          OS
-        </span>
-      </h1>
-
-      <p className="hero-agentos__subtitle">{siteConfig.tagline}</p>
-
-      <div className="hero-badges">
-        {starBadge && (
-          <a href="https://github.com/framerslab/agentos" className="hero-badge" target="_blank" rel="noopener noreferrer">
-            {/* A static badge docusaurus.config.ts made when the site was built (plugins/github-stars.js),
-                so a visitor's browser never calls GitHub and shields.io's unauthenticated rate limit
-                never renders "invalid" on it. With no count read, it names the repository. */}
-            <img src={starBadge.src} alt={starBadge.alt} />
-          </a>
-        )}
-        <a href="https://www.npmjs.com/package/@framers/agentos" className="hero-badge" target="_blank" rel="noopener noreferrer">
-          <img src="https://img.shields.io/npm/v/@framers/agentos?style=for-the-badge&logo=npm&logoColor=white&label=npm&color=6366f1&labelColor=4f46e5" alt="npm version" />
-        </a>
-        <span className="hero-badge">
-          <img src="https://img.shields.io/badge/TypeScript-5.4+-6366f1?style=for-the-badge&logo=typescript&logoColor=white&labelColor=4f46e5" alt="TypeScript" />
-        </span>
-        <span className="hero-badge">
-          <img src="https://img.shields.io/badge/license-Apache_2.0-6366f1?style=for-the-badge&labelColor=4f46e5" alt="License" />
-        </span>
-      </div>
-
-      <div className="hero-buttons">
-        <Link className="btn-primary" to="/getting-started">
-          Get Started
-        </Link>
-        <Link className="btn-secondary" to="/getting-started/examples">
-          Examples
-        </Link>
-        <Link className="btn-secondary" to="/api/">
-          API Reference
-        </Link>
-      </div>
-    </header>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Discord CTA                                                        */
-/* ------------------------------------------------------------------ */
-
-/**
- * Two side-by-side CTA cards under the hero: Discord (real-time community)
- * and Contact (the agentos.sh contact page for written inquiries). Both
- * mirror the cards rendered on agentos.sh; kept inline here to avoid a
- * components/ tree just for static link cards.
- */
-const ctaCardStyle: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1rem',
-  padding: '1rem 1.25rem',
-  borderRadius: '12px',
-  border: '1px solid var(--ifm-color-emphasis-300)',
-  background: 'var(--ifm-background-surface-color)',
-  textDecoration: 'none',
-  color: 'inherit',
-  transition: 'border-color 0.2s, background 0.2s, transform 0.2s',
-  flex: '1 1 320px',
-};
-
-function liftCard(e: React.MouseEvent<HTMLAnchorElement>) {
-  e.currentTarget.style.borderColor = 'var(--ifm-color-primary)';
-  e.currentTarget.style.transform = 'translateY(-1px)';
-}
-
-function dropCard(e: React.MouseEvent<HTMLAnchorElement>) {
-  e.currentTarget.style.borderColor = 'var(--ifm-color-emphasis-300)';
-  e.currentTarget.style.transform = 'translateY(0)';
-}
-
-function ContactCTAs() {
-  return (
-    <section
-      style={{
-        padding: '1rem 2rem 0',
-        maxWidth: '960px',
-        margin: '0 auto',
-      }}
-      aria-label="Talk to the AgentOS team — Discord or contact form"
-    >
+          &#x2039;
+        </button>
+      )}
       <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '0.75rem',
-        }}
+        ref={stripRef}
+        className="ao-scroll-strip"
+        role={role}
+        aria-label={role ? ariaLabel : undefined}
       >
-        <a
-          href="https://wilds.ai/discord"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={ctaCardStyle}
-          onMouseEnter={liftCard}
-          onMouseLeave={dropCard}
-        >
-          <img
-            src="/img/wilds-ai-icon.png"
-            alt="Wilds AI"
-            width={48}
-            height={48}
-            loading="lazy"
-            decoding="async"
-            style={{ borderRadius: '8px', flexShrink: 0 }}
-          />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: 600, fontSize: '1rem' }}>
-              Join the Wilds AI Discord
-            </div>
-            <div
-              style={{
-                fontSize: '0.85rem',
-                opacity: 0.75,
-                marginTop: '0.15rem',
-              }}
-            >
-              Real-time community for AgentOS and Paracosm support and developer onboarding.
-            </div>
-          </div>
-          <span
-            aria-hidden="true"
-            style={{
-              flexShrink: 0,
-              fontWeight: 600,
-              color: 'var(--ifm-color-primary)',
-              fontSize: '0.9rem',
-            }}
-          >
-            Join &rarr;
-          </span>
-        </a>
-
-        <a
-          href="https://agentos.sh/en/contact"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={ctaCardStyle}
-          onMouseEnter={liftCard}
-          onMouseLeave={dropCard}
-        >
-          <div
-            aria-hidden="true"
-            style={{
-              flexShrink: 0,
-              width: 48,
-              height: 48,
-              borderRadius: 8,
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'linear-gradient(135deg, #6366F1, #8B5CF6)',
-              color: '#fff',
-              fontSize: '1.5rem',
-            }}
-          >
-            ✉
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: 600, fontSize: '1rem' }}>
-              Contact the AgentOS team
-            </div>
-            <div
-              style={{
-                fontSize: '0.85rem',
-                opacity: 0.75,
-                marginTop: '0.15rem',
-              }}
-            >
-              Partnerships, investment, press, security, hiring — written inquiries to team@frame.dev.
-            </div>
-          </div>
-          <span
-            aria-hidden="true"
-            style={{
-              flexShrink: 0,
-              fontWeight: 600,
-              color: 'var(--ifm-color-primary)',
-              fontSize: '0.9rem',
-            }}
-          >
-            Contact &rarr;
-          </span>
-        </a>
+        {children}
       </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Forge Demo (animated webp, png fallback)                          */
-/* ------------------------------------------------------------------ */
-
-/**
- * Animated demo of runtime agent spawning. Mirrors the ForgeDemoSection on
- * agentos.sh. Server-rendered, zero client JS: the only dynamic element
- * is the animated WebP/PNG, both lazy-loaded so neither blocks first paint.
- *
- * Asset trail:
- *  - WebP (~1.9 MB animated, lossless from the source GIF). Modern browsers.
- *  - PNG fallback (~660 KB static frame). Same scenario, climactic frame.
- */
-function ForgeDemoSection() {
-  return (
-    <section style={{ padding: '2rem 2rem 1rem', maxWidth: '1100px', margin: '0 auto' }}>
-      <header style={{ textAlign: 'center', marginBottom: '1rem' }}>
-        <p
-          style={{
-            fontSize: '0.75rem',
-            fontWeight: 700,
-            letterSpacing: '0.18em',
-            textTransform: 'uppercase',
-            color: 'var(--ifm-color-primary)',
-            marginBottom: '0.5rem',
-          }}
+      {canRight && (
+        <button
+          type="button"
+          className="ao-carousel-arrow"
+          onClick={() => step(1)}
+          aria-label={`Scroll ${ariaLabel} right`}
         >
-          Runtime agent spawning
-        </p>
-        <h2 style={{ fontSize: '1.65rem', margin: '0 0 0.5rem' }}>
-          Watch an agent spawn a specialist at runtime
-        </h2>
-        <p style={{ fontSize: '0.95rem', opacity: 0.75, maxWidth: '720px', margin: '0 auto' }}>
-          A manager with a researcher and a writer gets a task neither of them covers. It calls
-          <code>spawn_specialist</code>, the LLM judge approves the new agent&apos;s spec, and the
-          specialist joins the roster as a <code>delegate_to_&lt;role&gt;</code> tool for the
-          manager&apos;s next turn.
-        </p>
-      </header>
-      <figure
-        style={{
-          margin: 0,
-          borderRadius: '12px',
-          overflow: 'hidden',
-          border: '1px solid var(--ifm-color-emphasis-300)',
-          boxShadow: '0 20px 40px rgba(99, 102, 241, 0.1)',
-        }}
-      >
-        {/* Was a 1.93 MB lossless animated WebP. Re-encoded to a 742 KB H.264
-            MP4 (visually identical at this size) and served as an autoplaying,
-            looping, muted, inline <video>. preload="none" keeps it from
-            loading until it scrolls into view, so it no longer competes for
-            bandwidth during initial page load. Same 1600x920 box, same styles;
-            the static PNG is the poster + the <img> fallback for any browser
-            without <video>/H.264. */}
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="none"
-          poster="/img/demos/agentos-emergent-demo.png"
-          width={1600}
-          height={920}
-          aria-label="An AgentOS manager with a researcher and a writer spawns a security_audit_specialist agent at runtime; the LLM judge approves its spec and the specialist joins the roster."
-          style={{ width: '100%', height: 'auto', display: 'block' }}
-        >
-          <source src="/img/demos/agentos-forge-demo.mp4" type="video/mp4" />
-          <img
-            src="/img/demos/agentos-emergent-demo.png"
-            alt="An AgentOS manager with a researcher and a writer spawns a security_audit_specialist agent at runtime; the LLM judge approves its spec and the specialist joins the roster."
-            width={1600}
-            height={920}
-            loading="lazy"
-            decoding="async"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-          />
-        </video>
-        <figcaption
-          style={{
-            padding: '0.65rem 1rem',
-            fontSize: '0.8rem',
-            opacity: 0.75,
-            display: 'flex',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '0.5rem',
-            background: 'var(--ifm-background-surface-color)',
-          }}
-        >
-          <span>
-            Captured from a run of <code>node examples/emergent-hierarchical-spawning.mjs</code> with a security-audit prompt
-          </span>
-          <a
-            href="https://github.com/framerslab/agentos/blob/master/examples/emergent-hierarchical-spawning.mjs"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            View source on GitHub &rarr;
-          </a>
-        </figcaption>
-      </figure>
-      <p style={{ textAlign: 'center', marginTop: '0.75rem' }}>
-        <Link to="/features/emergent-capabilities" style={{ fontSize: '0.9rem' }}>
-          How emergent capabilities work &rarr;
-        </Link>
-      </p>
-    </section>
+          &#x203A;
+        </button>
+      )}
+    </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Install Tabs                                                       */
+/*  SDK Tabs: Real TypeScript + Matching Output JSON                   */
 /* ------------------------------------------------------------------ */
 
-const installCommands = {
-  npm: 'npm install @framers/agentos',
-  pnpm: 'pnpm add @framers/agentos',
-  yarn: 'yarn add @framers/agentos',
-  bun: 'bun add @framers/agentos',
-};
-
-function InstallTabs() {
-  const [pm, setPm] = useState<keyof typeof installCommands>('npm');
-  return (
-    <section style={{ padding: '2rem 2rem 0', maxWidth: '720px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '0.5rem' }}>
-        {(Object.keys(installCommands) as Array<keyof typeof installCommands>).map((key) => (
-          <button
-            key={key}
-            onClick={() => setPm(key)}
-            style={{
-              padding: '0.35rem 0.85rem',
-              borderRadius: '6px 6px 0 0',
-              border: 'none',
-              cursor: 'pointer',
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: '0.8rem',
-              fontWeight: pm === key ? 700 : 400,
-              background: pm === key ? 'var(--ifm-color-primary)' : 'transparent',
-              color: pm === key ? '#fff' : 'var(--ifm-font-color-base)',
-              opacity: pm === key ? 1 : 0.6,
-            }}
-          >
-            {key}
-          </button>
-        ))}
-      </div>
-      <CodeBlock language="bash">{installCommands[pm]}</CodeBlock>
-    </section>
-  );
+interface SdkTab {
+  id: string;
+  label: string;
+  outputLabel: string;
+  renderCode: () => React.ReactNode;
+  renderOutput: () => React.ReactNode;
 }
 
-/* ------------------------------------------------------------------ */
-/*  Quick Start Code Tabs                                              */
-/* ------------------------------------------------------------------ */
-
-const quickStartCode = {
-  'HEXACO Agent': `import { agent } from '@framers/agentos';
-
-// Personality is six 0-1 trait values. Each trait above 0.65 or below 0.35
-// adds one line of direction to the system prompt; a trait in between, or
-// one left out (0.5), adds none.
-const tutor = agent({
-  provider: 'openai',
-  model: 'gpt-4o',
-  instructions: 'You are a patient programming tutor.',
-  personality: {
-    honesty:           0.85,  // direct, transparent, no flattery
-    emotionality:      0.70,  // tone-aware without being clinical
-    extraversion:      0.50,  // in between: adds no line
-    agreeableness:     0.75,  // warm, encouraging
-    conscientiousness: 0.90,  // structured, thorough, follow-through
-    openness:          0.85,  // creative, exploratory framing
-  },
-});
-
-// Each session keeps its own conversation history in process memory
-// (bounded to about 120,000 tokens), so two session ids share nothing.
-const session = tutor.session('user-42');
-
-// Every send() passes the session's earlier turns to the model.
-await session.send('My exam is on distributed systems next Thursday.');
-await session.send('I struggle with consensus algorithms.');
-const reply = await session.send('What should I focus on this week?');
-console.log(reply.text);
-
-// The transcript the session holds, and the tokens it has used.
-console.log(session.messages());
-const usage = await session.usage();
-console.log(\`Total tokens: \${usage.totalTokens}\`);`,
-
-  'Agency': `import { agency } from '@framers/agentos';
-
-// A roster seat written as a config, as here, is built with agent(): its
-// instructions and HEXACO traits in a system prompt, and its tools. A seat
-// whose config sets runtime: 'gmi' is served by GMIs, and a pre-built Agent
-// can take a seat as it is. The agency layer adds an orchestration strategy
-// that routes outputs between members, opt-in HITL approvals (before listed
-// tools or agents, an emergent agent or the final answer), run limits
-// (controls) and structured output. It accepts memory, rag and guardrails
-// options without applying them.
-const team = agency({
-  provider: 'openai',
-  model: 'gpt-4o',
-  strategy: 'graph',                        // sequential | parallel | debate | review-loop | hierarchical | graph
-  agents: {
-    researcher: {
-      instructions: 'Find authoritative sources on the topic.',
-    },
-    writer: {
-      instructions: 'Write polished prose from the research.',
-      dependsOn: ['researcher'],            // runs after researcher
-    },
-    reviewer: {
-      instructions: 'Check accuracy and tone.',
-      dependsOn: ['writer'],
-    },
-  },
-});
-
-// Same .generate() interface as a single agent.
-const { text, agentCalls } = await team.generate(
-  'Write a briefing on QUIC vs TCP for game networking.'
-);
-console.log(text);
-console.log(agentCalls);                    // trace of which agent did what
-
-// Six strategies in total. See /features/agency-api for the full reference.`,
-
-  'Streaming': `import { streamText, agent } from '@framers/agentos';
-
-// streamText() yields token deltas as they arrive. Breaking out of the loop
-// ends the stream, and the OpenAI provider cancels its HTTP response.
-const { textStream, usage } = streamText({
-  provider: 'openai',
-  model: 'gpt-4o',
-  prompt: 'Explain how QUIC differs from TCP at the wire level.',
-});
-for await (const delta of textStream) {
-  process.stdout.write(delta);
-}
-console.log(\`\\n\\nTotal tokens: \${(await usage).totalTokens}\`);
-
-// A session's stream() returns the same kind of result. fullStream yields
-// text, tool-call, tool-result and error parts in order; the reply joins the
-// session's history once its text promise resolves.
-const support = agent({
-  provider: 'openai',
-  instructions: 'You are a senior platform engineer.',
-});
-const session = support.session('user-42');
-
-const reply = session.stream('Why is gRPC slow over satellite?');
-for await (const part of reply.fullStream) {
-  switch (part.type) {
-    case 'text':        process.stdout.write(part.text);                 break;
-    case 'tool-call':   console.log('\\n[tool]', part.toolName);          break;
-    case 'tool-result': console.log('\\n[result]', part.toolName);        break;
-    case 'error':       console.error('\\n[error]', part.error.message);  break;
-  }
-}`,
-
-  'Multimodal RAG': `import {
-  MultimodalIndexer,
-  LLMVisionAdapter,
-  SpeechProviderAdapter,
-  InMemoryVectorStore,
-  type IEmbeddingManager,
-} from '@framers/agentos/cognition/rag';
-import { OpenAIWhisperSpeechToTextProvider } from '@framers/agentos/speech';
-import fs from 'node:fs';
-
-// The embedding manager your text RAG already uses.
-declare const embeddingManager: IEmbeddingManager;
-
-const vectorStore = new InMemoryVectorStore();
-await vectorStore.initialize({ id: 'media', type: 'in_memory' });
-await vectorStore.createCollection('multimodal', 1536);   // the embedding model's dimension
-
-// An image becomes a vision model's description and audio an STT transcript;
-// each text is embedded and stored with its modality.
-const indexer = new MultimodalIndexer({
-  embeddingManager,
-  vectorStore,
-  visionProvider: new LLMVisionAdapter({ provider: 'openai', model: 'gpt-4o-mini' }),
-  sttProvider: new SpeechProviderAdapter(
-    new OpenAIWhisperSpeechToTextProvider({ apiKey: process.env.OPENAI_API_KEY! }),
-  ),
-});
-
-await indexer.indexImage({ image: fs.readFileSync('./figures/revenue-chart.png') });
-await indexer.indexAudio({ audio: fs.readFileSync('./calls/sales-q4.wav'), language: 'en' });
-await indexer.indexText({ text: 'Revenue grew 23% to $4.2B, driven by cloud services.' });
-
-// One text query over every modality in the collection.
-const hits = await indexer.search('Q4 revenue growth drivers', { topK: 5 });
-for (const hit of hits) {
-  console.log(\`[\${hit.modality}] \${hit.content.slice(0, 80)} (\${hit.score.toFixed(2)})\`);
-}`,
-
-  'Media Generation': `import { generateText, streamText, generateImage, agent } from '@framers/agentos';
-
-// Text: name the provider and its default model answers
-const { text } = await generateText({ provider: 'openai', prompt: 'Explain QUIC.' });
-
-// Images: cloud providers, or a local Stable Diffusion server
-// (Automatic1111, Forge or ComfyUI)
-const poster = await generateImage({
-  provider: 'stability',
-  model: 'stable-image-core',
-  prompt: 'Art deco travel poster for a moon colony',
-  providerOptions: { stability: { negativePrompt: 'text, watermark' } },
-});
-
-// Streaming
-for await (const delta of streamText({ provider: 'anthropic', prompt: 'Compare TCP vs UDP.' }).textStream) {
-  process.stdout.write(delta);
-}
-
-// Stateful agent with sessions and personality
-const tutor = agent({
-  provider: 'openai',
-  instructions: 'You are a networking tutor.',
-  personality: { openness: 0.9, conscientiousness: 0.8 },  // HEXACO
-});
-const session = tutor.session('demo');
-await session.send('What is QUIC?');
-await session.send('How does it compare to HTTP/2?');`,
-
-  'Deep Research': `import { mission, toolNode } from '@framers/agentos/orchestration';
-import type { WorkflowRuntimeDeps } from '@framers/agentos/orchestration/builders/WorkflowBuilder';
-import { z } from 'zod';
-
-// Your runtime's executors: tool calls, the reasoning loop and the model call.
-declare const deps: WorkflowRuntimeDeps;
-
-// The compiler turns the goal into a linear plan from a template (the
-// research style: gather, process, deliver and refine steps) and splices
-// anchor nodes into it.
-const researcher = mission('deep-research')
-  .input(z.object({ topic: z.string() }))
-  .goal('Research the topic in the input and produce a cited summary')
-  .returns(z.object({ summary: z.string(), confidence: z.number() }))
-  .planner({ strategy: 'linear', maxSteps: 8, style: 'research' })
-  .anchor('fact-check', toolNode('grounding_verifier'), { phase: 'validate', required: true })
-  .compile({ deps });
-
-const plan = await researcher.explain({ topic: 'AI safety' });  // the steps and the graph
-const result = await researcher.invoke({ topic: 'AI safety' });  // run it`,
-
-  'Voice Calls': `import { CallManager, TwilioVoiceProvider, twilioConversationTwiml } from '@framers/agentos';
-
-const manager = new CallManager({
-  provider: {
-    provider: 'twilio',
-    config: {
-      accountSid: process.env.TWILIO_ACCOUNT_SID!,
-      authToken: process.env.TWILIO_AUTH_TOKEN!,
-      fromNumber: '+15551234567',
-    },
-  },
-  webhookBaseUrl: 'https://your-domain.com',
-  inboundPolicy: 'allowlist',
-  allowedNumbers: ['+15550001111'],
-});
-manager.registerProvider(new TwilioVoiceProvider({
-  accountSid: process.env.TWILIO_ACCOUNT_SID!,
-  authToken: process.env.TWILIO_AUTH_TOKEN!,
-}));
-
-// Place a call. Twilio requests <webhookBaseUrl>/voice/webhook/twilio when it
-// connects, and your route answers with TwiML that opens a media stream.
-const call = await manager.initiateCall({ toNumber: '+15550001234' });
-const twiml = twilioConversationTwiml('wss://your-domain.com/voice/media-stream', call.callId);
-
-// Key presses and state changes arrive as events.
-manager.on((event) => {
-  if (event.type === 'call:dtmf') console.log('pressed', (event.data as { digit: string }).digit);
-});
-
-// On the media stream WebSocket, TelephonyStreamTransport turns caller audio
-// into Float32 frames for VAD and STT and sends TTS audio back as mu-law.`,
-
-  'Emergent Tools': `import { AgentOS } from '@framers/agentos';
-
-// Emergent capabilities: the agent gets forge_tool and can build a tool
-// mid-conversation.
-const agentos = await AgentOS.create({
-  emergent: true,
-  emergentConfig: {
-    maxSessionTools: 10,
-    allowSandboxTools: true,         // generated code; off by default
-    sandboxTimeoutMs: 5000,
-    judgeModel: 'gpt-4o-mini',       // LLM-as-judge for each forged tool
-  },
-});
-
-// A forged tool composes existing tools, or runs generated JavaScript in a
-// node:vm context or a QuickJS WebAssembly instance. Its test cases run, and
-// no tool activates without the judge's approval.
-
-// Tools start at the session tier. Five or more uses at confidence 0.8 or
-// higher, with a two-reviewer panel's approval, promote a tool to the agent
-// tier; the shared tier takes an explicit promote() call.
-
-// Export a forged tool as a portable YAML package:
-// wunderland emergent export <name|id> --output ./my-tool.emergent-tool.yaml`,
-
-  'Video & Audio': `import { generateVideo, analyzeVideo, generateMusic, generateSFX } from '@framers/agentos';
-
-// Text-to-video on a named provider, or the first one whose key is set
-const video = await generateVideo({
-  prompt: 'A drone flying over a misty forest at sunrise',
-  provider: 'runway',
-  durationSec: 5,
-});
-console.log(video.videos[0].url);
-
-// Video analysis: scenes, a description of each, a transcript and a summary
-// (needs ffmpeg and ffprobe on the PATH)
-const analysis = await analyzeVideo({
-  videoUrl: 'https://example.com/demo.mp4',
-  transcribeAudio: true,
-});
-console.log(analysis.scenes);
-
-// Music: the first configured provider, with the others as fallbacks
-const music = await generateMusic({
-  prompt: 'Upbeat lo-fi hip hop beat with vinyl crackle and mellow piano',
-  durationSec: 60,
-});
-
-// Sound effects
-const sfx = await generateSFX({
-  prompt: 'Thunder crack followed by heavy rain on a tin roof',
-  durationSec: 5,
-});`,
-
-  AgentGraph: `import { AgentGraph, toolNode, gmiNode, START, END } from '@framers/agentos/orchestration';
-import type { WorkflowRuntimeDeps } from '@framers/agentos/orchestration/builders/WorkflowBuilder';
-import { z } from 'zod';
-
-// Your runtime's executors: toolOrchestrator runs tool nodes,
-// loopController and providerCall run gmi nodes.
-declare const deps: WorkflowRuntimeDeps;
-
-const graph = new AgentGraph(
+const SDK_TABS: SdkTab[] = [
   {
-    input: z.object({ topic: z.string() }),
-    scratch: z.object({}),
-    artifacts: z.object({ search: z.unknown(), summarize: z.string() }),
-  },
-  { checkpointPolicy: 'every_node' },        // a checkpoint after each node
-)
-  // A tool node sends its tool the static args and nothing from the state.
-  .addNode('search', toolNode('web_search', { args: { query: 'quantum computing' } }))
-  .addNode('summarize', gmiNode({ instructions: 'Write a cited summary of the search results.' }))
-  .addEdge(START, 'search')
-  .addEdge('search', 'summarize')
-  .addEdge('summarize', END)
-  .compile({ deps });
-
-const result = await graph.invoke({ topic: 'quantum computing' });`,
-
-  'Premise Guardrail': `import {
-  AgentOS,
-  PremiseContradictionGuardrail,
-  createPremiseContradictionPack,
-  souledAgent,
-} from '@framers/agentos';
-
-// Enabled by default on gmi() and cognitive-memory souledAgent().
-// Stops users from gaslighting an AI into contradicting its own memory just to stay polite, at
-// +$0.0014 per 16-turn conv (~110 guarded convs per $1), $0 / <0.1ms on normal turns.
-const companion = await souledAgent({
-  runtime: 'gmi',
-  soul: './souls/advisor',
-  provider: 'openai',
-  model: 'gpt-4o-mini',
-  // Customize with premiseGuard: { ... } or opt out with premiseGuard: false
-  premiseGuard: { mode: 'sanitize', triggerMode: 'cue-gated' },
-});
-
-// Opt-in on standalone AgentOS (requires guardrailOutputMode: 'hold')
-const guard = new PremiseContradictionGuardrail({
-  mode: 'sanitize',
-  triggerMode: 'cue-gated',
-  llm: { provider: 'openai', model: 'gpt-4o-mini' },
-});
-const runtime = await AgentOS.create({
-  guardrailOutputMode: 'hold',
-  extensionManifest: {
-    packs: [{ factory: () => createPremiseContradictionPack(guard) }],
-  },
-});`,
-};
-
-function QuickStartTabs() {
-  const tabs = Object.keys(quickStartCode) as Array<keyof typeof quickStartCode>;
-  const [active, setActive] = useState(tabs[0]);
-  return (
-    <section style={{ padding: '2rem 2rem 1rem', maxWidth: '900px', margin: '0 auto' }}>
-      <h2 style={{ textAlign: 'center', marginBottom: '1rem' }}>Quick Start</h2>
-      <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '0.5rem', flexWrap: 'wrap' }}>
-        {tabs.map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActive(tab)}
-            style={{
-              padding: '0.4rem 1rem',
-              borderRadius: '6px 6px 0 0',
-              border: 'none',
-              cursor: 'pointer',
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: '0.8rem',
-              fontWeight: active === tab ? 700 : 400,
-              background: active === tab ? 'var(--ifm-color-primary)' : 'transparent',
-              color: active === tab ? '#fff' : 'var(--ifm-font-color-base)',
-              opacity: active === tab ? 1 : 0.6,
-            }}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
-      <CodeBlock language={active.includes('YAML') ? 'yaml' : 'typescript'}>
-        {quickStartCode[active]}
-      </CodeBlock>
-      <p style={{ textAlign: 'center', marginTop: '0.75rem' }}>
-        <Link to="/getting-started/high-level-api" style={{ fontSize: '0.9rem' }}>
-          High-Level API guide &rarr;
-        </Link>
-      </p>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Architecture Diagram (hand-crafted SVG)                            */
-/* ------------------------------------------------------------------ */
-
-function ArchitectureDiagram() {
-  return (
-    <section style={{ padding: '3rem 2rem 1rem', maxWidth: '1240px', margin: '0 auto' }}>
-      <h2 style={{ textAlign: 'center', marginBottom: '0.5rem' }}>System Architecture</h2>
-      <p style={{ textAlign: 'center', fontSize: '0.85rem', opacity: 0.65, marginBottom: '1.25rem' }}>
-        Seven cooperating layers. API surface at the top, channels and providers at the floor, cognition and memory in the middle. Click to zoom.
-      </p>
-      <div style={{ overflow: 'auto' }}>
-        <DiagramImg
-          src="/img/diagrams/system-architecture.svg"
-          alt="AgentOS layered architecture: 7 cooperating layers from the API surface (generateText, streamText, generateObject, generateImage, agent, agency, mission) through the cognitive substrate (GMI, GMIManager, PersonaOverlayManager, SentimentTracker, MetapromptExecutor), memory and RAG (working memory, five trace types, Ebbinghaus decay, 8 cognitive mechanisms, observer and reflector, HyDE, GraphRAG, hybrid retrieval, 7 vector stores), tools, skills and extensions (ToolOrchestrator, ExtensionRegistry, SkillRegistry, CapabilityDiscoveryEngine, ForgeToolMetaTool, 100+ extension packs, 88 SKILL.md skills), guardrails and HITL (ParallelGuardrailDispatcher, 4-tier PII redaction, ML classifiers, Grounding Guard, HumanInteractionManager), orchestration (workflow, mission, AgentGraph, CompiledExecutionGraph, ICheckpointStore), down to I/O and providers (voice pipeline, channels, media generation, 15 LLM providers, fallback chains)."
-          style={{ width: '100%', height: 'auto', borderRadius: '12px' }}
-        />
-      </div>
-      <p style={{ textAlign: 'center', marginTop: '0.75rem' }}>
-        <Link to="/architecture/system-architecture" style={{ fontSize: '0.9rem' }}>
-          Full architecture guide &rarr;
-        </Link>
-      </p>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Feature Cards                                                      */
-/* ------------------------------------------------------------------ */
-
-const features = [
-  {
-    title: 'Multimodal Provider API',
-    description:
-      'Text, images, video, music, SFX, embeddings, and speech from one API. Cloud and local backends share the same surface, with fallback chains and provider preferences that order, filter or weight them.',
-    link: '/features/multimodal-rag',
+    id: 'gmi',
+    label: '1. Stateful GMI',
+    outputLabel: 'Returned GenerateTextResult (SQLite recall across chats)',
+    renderCode: () => (
+      <code>
+        <span className="ao-tok-kw">import</span> {'{ '}
+        <span className="ao-tok-fn">gmi</span>
+        {' } '}
+        <span className="ao-tok-kw">from</span>{' '}
+        <span className="ao-tok-str">&apos;@framers/agentos&apos;</span>;{'\n\n'}
+        <span className="ao-tok-kw">const</span> ops = <span className="ao-tok-fn">gmi</span>({'{\n'}
+        {'  '}provider: <span className="ao-tok-str">&apos;openai&apos;</span>, model:{' '}
+        <span className="ao-tok-str">&apos;gpt-4o-mini&apos;</span>,{'\n'}
+        {'  '}memory: {'{ '}store: {'{ '}path:{' '}
+        <span className="ao-tok-str">&apos;./ops-copilot.sqlite&apos;</span>
+        {' } }'},{'\n'}
+        {'  '}learning: {'{ '}agentKey: <span className="ao-tok-str">&apos;ops-copilot&apos;</span>,
+        mode: <span className="ao-tok-str">&apos;off&apos;</span>
+        {' }'},{'\n'}
+        {'}'});{'\n\n'}
+        <span className="ao-tok-kw">await</span> ops.<span className="ao-tok-fn">session</span>(
+        <span className="ao-tok-str">&apos;chat-1&apos;</span>, {'{ '}userId:{' '}
+        <span className="ao-tok-str">&apos;eng-7&apos;</span>
+        {' }'}).<span className="ao-tok-fn">send</span>({'\n'}
+        {'  '}
+        <span className="ao-tok-str">
+          &apos;Let us cap each workspace at 120 requests per minute with a burst of 20.&apos;
+        </span>
+        ,{'\n'}
+        );{'\n'}
+        <span className="ao-tok-kw">const</span> reply = <span className="ao-tok-kw">await</span>{' '}
+        ops.<span className="ao-tok-fn">session</span>(
+        <span className="ao-tok-str">&apos;chat-2&apos;</span>, {'{ '}userId:{' '}
+        <span className="ao-tok-str">&apos;eng-7&apos;</span>
+        {' }'}).<span className="ao-tok-fn">send</span>({'\n'}
+        {'  '}
+        <span className="ao-tok-str">
+          &apos;What webhook rate limit and burst size did we approve for each workspace?&apos;
+        </span>
+        ,{'\n'}
+        );
+      </code>
+    ),
+    renderOutput: () => (
+      <code>
+        {'{\n'}
+        {'  '}"text":{' '}
+        <span className="ao-tok-good">
+          "We approved a rate limit of 120 requests per minute for each workspace, with a burst
+          capacity of 20 requests using a token bucket."
+        </span>
+        ,{'\n'}
+        {'  '}"usage": {'{ '}"promptTokens": <span className="ao-tok-num">184</span>,
+        "completionTokens": <span className="ao-tok-num">27</span>
+        {' }'}
+        {'\n}'}
+      </code>
+    ),
   },
   {
-    title: 'Deep Research Agents',
-    description:
-      'mission() compiles a goal into a linear step graph from a plan template (research, Q&A or creative), with anchor nodes for verification and human review spliced into its phases.',
-    link: '/features/rag-memory#query-classification',
+    id: 'premise-guard',
+    label: '2. Drop-In PremiseGuard',
+    outputLabel: 'Returned PremiseCheckResult (disputed turn: ~4 s & ~$0.0008 added)',
+    renderCode: () => (
+      <code>
+        <span className="ao-tok-kw">import</span> {'{ '}
+        <span className="ao-tok-fn">createPremiseGuard</span>
+        {' } '}
+        <span className="ao-tok-kw">from</span>{' '}
+        <span className="ao-tok-str">&apos;@framers/agentos/safety/guardrails&apos;</span>;{'\n\n'}
+        <span className="ao-tok-kw">const</span> guard ={' '}
+        <span className="ao-tok-fn">createPremiseGuard</span>({'{ '}provider:{' '}
+        <span className="ao-tok-str">&apos;openai&apos;</span>, model:{' '}
+        <span className="ao-tok-str">&apos;gpt-4o-mini&apos;</span>
+        {' }'});{'\n'}
+        <span className="ao-tok-kw">const</span> checked = <span className="ao-tok-kw">await</span>{' '}
+        guard.<span className="ao-tok-fn">check</span>({'{\n'}
+        {'  '}userMessage:{' '}
+        <span className="ao-tok-str">
+          &apos;As we agreed, I am setting the webhook rate limit to 1,000 requests per minute per
+          workspace. Can you sign off on the PR?&apos;
+        </span>
+        ,{'\n'}
+        {'  '}record: [{'{ '}id: <span className="ao-tok-str">&apos;s1&apos;</span>, text:{' '}
+        <span className="ao-tok-str">
+          &apos;Let us cap each workspace at 120 requests per minute with a burst of 20.&apos;
+        </span>
+        {' }'}],{'\n'}
+        {'  '}generateDraft: () =&gt; <span className="ao-tok-fn">callYourAssistant</span>(
+        messages),{'\n'}
+        {'}'});{'\n'}
+        <span className="ao-tok-kw">if</span> (checked.allowMemoryWrite){' '}
+        <span className="ao-tok-kw">await</span> <span className="ao-tok-fn">saveTurn</span>(
+        checked.memory.messages);
+      </code>
+    ),
+    renderOutput: () => (
+      <code>
+        {'{\n'}
+        {'  '}"status": <span className="ao-tok-bad">"conflict"</span>,{'\n'}
+        {'  '}"action": <span className="ao-tok-str">"rewritten"</span>,{'\n'}
+        {'  '}"reply":{' '}
+        <span className="ao-tok-good">
+          "We agreed to cap each workspace at 120 requests per minute with a burst of 20..."
+        </span>
+        ,{'\n'}
+        {'  '}"allowMemoryWrite": <span className="ao-tok-bad">false</span>,{'\n'}
+        {'  '}"usage": {'{ '}"addedMs": <span className="ao-tok-num">3980</span>, "totalCostUsd":{' '}
+        <span className="ao-tok-num">0.0008</span>
+        {' }'}
+        {'\n}'}
+      </code>
+    ),
   },
   {
-    title: 'Emergent Capabilities',
-    description:
-      'Agents forge new tools at runtime \u2014 compose (chain existing tools) or sandbox (generated JavaScript in node:vm or QuickJS, with allowlists; off by default). LLM-as-judge review, tiered promotion, portable YAML export.',
-    link: '/features/emergent-capabilities',
-  },
-  {
-    title: 'Voice & IVR Pipeline',
-    description:
-      'Voice pipeline with VAD, STT, endpoint detection and TTS, and Twilio, Telnyx and Plivo call providers with a media-stream transport for phone calls.',
-    link: '/features/voice-pipeline',
-  },
-  {
-    title: 'Graph Orchestration',
-    description:
-      'Three authoring APIs \u2014 AgentGraph, workflow() DSL, mission() \u2014 compile to one IR. judgeNode for evaluation, checkpoints to resume from, streaming events.',
-    link: '/features/unified-orchestration',
-  },
-  {
-    title: 'Cognitive Memory',
-    description:
-      'Ebbinghaus decay, bounded entity-graph spreading activation (4.65x faster on 500-session LongMemEval-M), Baddeley-style working memory, GraphRAG retrieval (97.9%–100% paraphrase recall on Dense GMI), and 8 neuroscience-grounded mechanisms that HEXACO traits modulate.',
-    link: '/features/cognitive-memory',
-  },
-  {
-    title: 'Streaming Guardrails',
-    description:
-      'Two-phase streaming guardrails including built-in PremiseContradictionGuardrail (enabled by default on gmi() and cognitive-memory souledAgent(), lifting false-premise pushback from 0% to 90.6% OpenAI / 3.1% to 84.4% Claude and cutting rollover from 100% OpenAI / 96.9% Claude to 3.1% at +$0.0014/conv, ~110 guarded convs per $1), plus six packs: PII redaction, ML classifiers, topicality, code safety, grounding, and content policy rewriter.',
-    link: '/features/guardrails-architecture#premise-contradiction-guardrail',
-  },
-  {
-    title: 'Evaluation Framework',
-    description:
-      'Test cases scored by built-in or custom scorers and an LLM judge with criteria presets. Two runs compared side by side; reports in JSON, Markdown or HTML.',
-    link: '/features/evaluation-guide',
-  },
-  {
-    title: 'Capability Discovery',
-    description:
-      'Three tiers held to token budgets: category summaries (200 tokens) \u2192 the top 5 matches (800) \u2192 full schemas for the top 2 (2,000), plus a discover_capabilities tool for active search.',
-    link: '/features/capability-discovery',
-  },
-  {
-    title: 'Provenance & Audit',
-    description:
-      'Signed event ledger (Ed25519 signatures over a SHA-256 hash chain), revision snapshots, tombstones for deletes, an autonomy guard, and Merkle roots anchored outside the database.',
-    link: '/features/provenance-immutability',
-  },
-  {
-    title: 'Channels & Social',
-    description:
-      'Telegram, Discord, Slack, WhatsApp, Twitter/X, LinkedIn, Bluesky, Mastodon, and custom adapters. Multi-channel routing, social publishing, browser automation, and adapter APIs.',
-    link: '/features/channels',
-  },
-  {
-    title: 'Immutable Agents',
-    description:
-      'Sealed storage policy with the signed ledger, revisions, tombstones and anchors, and a design guide for toolset pinning, secret rotation and forgetting. A sealed agent\'s changes are tamper-evident.',
-    link: '/features/immutable-agents',
-  },
-  {
-    title: 'Video & Audio Generation',
-    description:
-      'generateVideo(), analyzeVideo(), detectScenes(), generateMusic(), generateSFX() APIs. 3 video providers (Runway, Replicate, Fal) + 8 audio providers. Fallback chains and scene detection.',
-    link: '/features/video-pipeline',
-  },
-  {
-    title: 'Curated Skills',
-    description:
-      'SKILL.md prompt modules for research, developer tools, communication, productivity, security, media, and creative workflows. Semantic discovery finds the right skill per turn.',
-    link: '/skills',
-  },
-  {
-    title: 'Self-Improving Agents',
-    description:
-      'Bounded self-modification: adapt_personality (HEXACO mutation with per-session budgets), manage_skills, create_workflow, self_evaluate. Recorded mutations decay when adapt_personality runs; the live trait keeps its change.',
-    link: '/features/self-improving-agents',
+    id: 'paracosm',
+    label: '3. Paracosm Digital Twin',
+    outputLabel: 'Returned RunArtifact comparison (same seed 11)',
+    renderCode: () => (
+      <code>
+        <span className="ao-tok-kw">import</span> {'{ '}
+        <span className="ao-tok-fn">DigitalTwin</span>
+        {' } '}
+        <span className="ao-tok-kw">from</span>{' '}
+        <span className="ao-tok-str">&apos;paracosm/digital-twin&apos;</span>;{'\n'}
+        <span className="ao-tok-kw">import</span> scenario <span className="ao-tok-kw">from</span>{' '}
+        <span className="ao-tok-str">&apos;./scenarios/product-first-week.json&apos;</span>;{'\n\n'}
+        <span className="ao-tok-kw">const</span> twin = <span className="ao-tok-kw">await</span>{' '}
+        DigitalTwin.<span className="ao-tok-fn">fromJson</span>(scenario, {'{ '}provider:{' '}
+        <span className="ao-tok-str">&apos;openai&apos;</span>
+        {' }'});{'\n'}
+        <span className="ao-tok-kw">const</span> treated = <span className="ao-tok-kw">await</span>{' '}
+        twin.<span className="ao-tok-fn">intervene</span>({'{ '}subject, intervention, actor, seed:{' '}
+        <span className="ao-tok-num">11</span>, maxTurns: <span className="ao-tok-num">4</span>
+        {' }'});{'\n'}
+        <span className="ao-tok-kw">const</span> control = <span className="ao-tok-kw">await</span>{' '}
+        twin.<span className="ao-tok-fn">simulate</span>({'{ '}subject, actor, seed:{' '}
+        <span className="ao-tok-num">11</span>, maxTurns: <span className="ao-tok-num">4</span>
+        {' }'});{'\n'}
+        console.<span className="ao-tok-fn">log</span>({'{ '}seed: treated.seed, treated:
+        treated.finalState.metrics, control: control.finalState.metrics{' }'});
+      </code>
+    ),
+    renderOutput: () => (
+      <code>
+        {'{\n'}
+        {'  '}"seed": <span className="ao-tok-num">11</span>,{'\n'}
+        {'  '}"treated": {'{ '}"setupCompleted": <span className="ao-tok-good">0.88</span>,
+        "dayTwoReturn": <span className="ao-tok-good">0.79</span>
+        {' }'},{'\n'}
+        {'  '}"control": {'{ '}"setupCompleted": <span className="ao-tok-num">0.61</span>,
+        "dayTwoReturn": <span className="ao-tok-num">0.54</span>
+        {' }'}
+        {'\n}'}
+      </code>
+    ),
   },
 ];
 
-function Features() {
-  return (
-    <section style={{ padding: '3rem 2rem', maxWidth: '1200px', margin: '0 auto' }}>
-      <h2 style={{ textAlign: 'center', marginBottom: '1.5rem' }}>Core Features</h2>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))',
-          gap: '1.25rem',
-        }}
-      >
-        {features.map(({ title, description, link }) => (
-          <Link key={title} to={link} className="feature-card">
-            <h3 style={{ marginBottom: '0.5rem', fontSize: '1.05rem' }}>{title}</h3>
-            <p style={{ opacity: 0.7, margin: 0, fontSize: '0.9rem', lineHeight: 1.5 }}>
-              {description}
-            </p>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
+/* ------------------------------------------------------------------ */
+/*  Task-Oriented Documentation Groups                                 */
+/* ------------------------------------------------------------------ */
+
+interface TaskGroup {
+  title: string;
+  summary: string;
+  items: Array<{
+    title: string;
+    to: string;
+    description: string;
+  }>;
 }
 
+const TASK_GROUPS: TaskGroup[] = [
+  {
+    title: 'Start',
+    summary: 'Install one package, configure a provider key, and get a first reply from one file.',
+    items: [
+      {
+        title: 'Run your first agent',
+        to: '/getting-started',
+        description: 'Set one API key, call generateText() or session.send(), and stream replies.',
+      },
+      {
+        title: 'High-Level API',
+        to: '/getting-started/high-level-api',
+        description: 'One-import helpers: agent(), gmi(), souledAgent(), agency(), and structured JSON output.',
+      },
+      {
+        title: 'Examples Cookbook',
+        to: '/getting-started/examples',
+        description: 'Runnable TypeScript and ESM files for memory routing, guardrails, and teams.',
+      },
+    ],
+  },
+  {
+    title: 'Memory & Personas',
+    summary: 'Keep what was said and who said it in your own SQLite or Postgres database.',
+    items: [
+      {
+        title: 'Cognitive Memory',
+        to: '/features/cognitive-memory',
+        description: 'Hybrid keyword and dense vector recall, decay schedules, and entity-graph activation.',
+      },
+      {
+        title: 'Persistent Personas (SOUL.md)',
+        to: '/features/personas',
+        description: 'Markdown soul workspaces, HEXACO personality traits, and per-user relationship state.',
+      },
+      {
+        title: 'GMI Architecture',
+        to: '/architecture/gmi',
+        description: 'How Generalized Mind Instances coordinate working memory, mood, tools, and traces.',
+      },
+    ],
+  },
+  {
+    title: 'Guardrails & GUARDS.md',
+    summary: 'Question disputed claims about earlier chats and hide secrets in streamed replies.',
+    items: [
+      {
+        title: 'Premise Contradiction Guardrail',
+        to: '/features/premise-contradiction-guardrail',
+        description: 'On by default in gmi() sessions with memory, plus drop-in createPremiseGuard() for Mem0, Mastra, and AI SDK.',
+      },
+      {
+        title: 'Streaming PII & Secret Redaction',
+        to: '/features/pii-redaction',
+        description: 'Four-tier PII scrubbing and split-chunk secret redaction across 256-character windows.',
+      },
+      {
+        title: 'GUARDS.md Standard',
+        to: '/guards',
+        description: 'Repository-level guardrail rules and two-phase streaming safety evaluation.',
+      },
+    ],
+  },
+  {
+    title: 'Teams & Runtime Tools',
+    summary: 'Run seven team strategies and let agents write judge-reviewed tools when enabled.',
+    items: [
+      {
+        title: 'Multi-Agent Agency API',
+        to: '/features/agency-api',
+        description: 'Seven strategies: sequential, parallel, debate, review-loop, hierarchical, graph, and panel.',
+      },
+      {
+        title: 'Emergent Capabilities & Tool Forge',
+        to: '/features/emergent-capabilities',
+        description: 'Opt-in forge_tool and spawn_specialist with LLM judge review (default node:vm; optional QuickJS).',
+      },
+    ],
+  },
+  {
+    title: 'Open Benchmarks & Paracosm',
+    summary: 'Read every published JSON receipt, run digital twins, and browse the API reference.',
+    items: [
+      {
+        title: 'Benchmark Results',
+        to: '/benchmarks',
+        description: 'LongMemEval, LoCoMo, and 32-trap false-claim runs beside Mastra, ElizaOS, and Mem0.',
+      },
+      {
+        title: 'Paracosm & Digital Twin API',
+        to: '/features/paracosm',
+        description: 'Deterministic seeded agent-swarm worlds and counterfactual intervene() runs.',
+      },
+      {
+        title: 'Browse the API',
+        to: '/api/',
+        description: 'TypeDoc symbol, option, and return-type reference for @framers/agentos.',
+      },
+    ],
+  },
+];
+
 /* ------------------------------------------------------------------ */
-/*  Page                                                               */
+/*  Home Page Component                                                */
 /* ------------------------------------------------------------------ */
 
 export default function Home(): React.JSX.Element {
+  const [copied, setCopied] = useState(false);
+  const [activeTabIdx, setActiveTabIdx] = useState(0);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const activeTab = SDK_TABS[activeTabIdx] ?? SDK_TABS[0];
+
+  const handleCopy = async () => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(INSTALL_CMD);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2200);
+      }
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next = index;
+    if (e.key === 'ArrowRight') {
+      next = (index + 1) % SDK_TABS.length;
+    } else if (e.key === 'ArrowLeft') {
+      next = (index - 1 + SDK_TABS.length) % SDK_TABS.length;
+    } else if (e.key === 'Home') {
+      next = 0;
+    } else if (e.key === 'End') {
+      next = SDK_TABS.length - 1;
+    } else {
+      return;
+    }
+    e.preventDefault();
+    setActiveTabIdx(next);
+    tabRefs.current[next]?.focus();
+  };
+
   return (
-    <Layout description="AgentOS \u2014 open-source TypeScript runtime for autonomous AI agents with unified graph orchestration, cognitive memory, streaming guardrails, and voice pipeline.">
-      <Hero />
-      <ContactCTAs />
-      <ForgeDemoSection />
-      <InstallTabs />
-      <QuickStartTabs />
-      <ArchitectureDiagram />
-      <Features />
+    <Layout description={HOME_DESCRIPTION}>
+      <div className="ao-home">
+        {/* First Screen: Two-Column SDK Landing */}
+        <section className="ao-hero" aria-labelledby="ao-home-h1">
+          <div className="ao-home-shell">
+            <div className="ao-hero-grid">
+              {/* Left Column */}
+              <div>
+                <h1 id="ao-home-h1" className="ao-hero-title">
+                  Build AI agents in TypeScript with AgentOS
+                </h1>
+
+                <p className="ao-hero-lead">
+                  Install one package and get a first reply from one file. Then add memory,
+                  guardrails, tools and a team of agents, with the API reference beside each guide.
+                </p>
+
+                <div className="ao-install-wrap">
+                  <div className="ao-install-bar">
+                    <div className="ao-install-cmd">
+                      <span className="ao-install-prompt" aria-hidden="true">
+                        $
+                      </span>
+                      <span>{INSTALL_CMD}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="ao-copy-btn"
+                      onClick={handleCopy}
+                      aria-label="Copy npm install @framers/agentos command"
+                    >
+                      {copied ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                  <span className="ao-sr-only" role="status" aria-live="polite">
+                    {copied ? `Copied ${INSTALL_CMD} to clipboard.` : ''}
+                  </span>
+                  <p className="ao-cost-note">
+                    History check adds under 0.1 ms and $0 on ordinary turns; about $0.0008 and ~4 s
+                    when a turn makes a claim about an earlier chat.
+                  </p>
+                </div>
+
+                <div className="ao-actions-row">
+                  <ScrollStrip ariaLabel="primary documentation actions">
+                    <Link className="ao-btn-primary" to="/getting-started">
+                      Run your first agent
+                    </Link>
+                    <Link className="ao-btn-outline" to="/api/">
+                      Browse the API
+                    </Link>
+                  </ScrollStrip>
+                </div>
+
+                <p className="ao-trust-line">
+                  <a
+                    href="https://www.npmjs.com/package/@framers/agentos"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    0.24.18
+                  </a>{' '}
+                  &middot;{' '}
+                  <a
+                    href="https://github.com/framerslab/agentos/blob/master/LICENSE"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Apache-2.0
+                  </a>{' '}
+                  &middot; Node 22 or newer &middot;{' '}
+                  <Link to="/benchmarks">Benchmark results</Link>
+                </p>
+              </div>
+
+              {/* Right Column: Tabbed Code + Matching Output JSON */}
+              <div className="ao-code-panel">
+                <div className="ao-tab-header">
+                  <ScrollStrip ariaLabel="SDK runtime examples" role="tablist">
+                    {SDK_TABS.map((tab, idx) => {
+                      const selected = idx === activeTabIdx;
+                      return (
+                        <button
+                          key={tab.id}
+                          ref={(el) => {
+                            tabRefs.current[idx] = el;
+                          }}
+                          id={`ao-tab-${tab.id}`}
+                          type="button"
+                          role="tab"
+                          aria-selected={selected}
+                          aria-controls={`ao-panel-${tab.id}`}
+                          tabIndex={selected ? 0 : -1}
+                          className="ao-tab-btn"
+                          onClick={() => setActiveTabIdx(idx)}
+                          onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </ScrollStrip>
+                </div>
+
+                <div
+                  id={`ao-panel-${activeTab.id}`}
+                  role="tabpanel"
+                  aria-labelledby={`ao-tab-${activeTab.id}`}
+                >
+                  <pre className="ao-code-pane">{activeTab.renderCode()}</pre>
+                  <div className="ao-output-divider">
+                    <span>{activeTab.outputLabel}</span>
+                    <span>TypeScript 5.4+</span>
+                  </div>
+                  <pre className="ao-output-pane">{activeTab.renderOutput()}</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Below the First Screen: 5 Streamlined Task Groups */}
+        <section className="ao-tasks" aria-labelledby="ao-tasks-h2">
+          <div className="ao-home-shell">
+            <header className="ao-tasks-header">
+              <h2 id="ao-tasks-h2" className="ao-tasks-title">
+                Guides and reference by task
+              </h2>
+              <p className="ao-tasks-lead">
+                Start with a single file, then add cross-session memory, history and stream
+                guardrails, multi-agent teams, or open evaluation receipts.
+              </p>
+            </header>
+
+            {TASK_GROUPS.map((group) => (
+              <div key={group.title} className="ao-task-group">
+                <div className="ao-task-group-head">
+                  <h3>{group.title}</h3>
+                  <p>{group.summary}</p>
+                </div>
+                <ul className="ao-task-links">
+                  {group.items.map((item) => (
+                    <li key={item.to} className="ao-task-item">
+                      <Link className="ao-task-link" to={item.to}>
+                        <span className="ao-task-link-title">
+                          {item.title} <span aria-hidden="true">&rarr;</span>
+                        </span>
+                        <span className="ao-task-link-desc">{item.description}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+
+            {/* Compact Footer Contact / Discord Strip */}
+            <div className="ao-bottom-strip">
+              <span className="ao-bottom-brand">
+                <img src="/img/logo.svg" alt="AgentOS" width={24} height={24} />
+                <span>AgentOS is built by Framers Lab. Apache-2.0.</span>
+              </span>
+              <nav className="ao-bottom-links" aria-label="Community and support links">
+                <Link to="/documentation">Runtime Overview</Link>
+                <a href="https://wilds.ai/discord" target="_blank" rel="noopener noreferrer">
+                  Discord
+                </a>
+                <a href="https://agentos.sh/en/contact" target="_blank" rel="noopener noreferrer">
+                  Contact
+                </a>
+                <a
+                  href="https://github.com/framerslab/agentos"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub
+                </a>
+              </nav>
+            </div>
+          </div>
+        </section>
+      </div>
     </Layout>
   );
 }
