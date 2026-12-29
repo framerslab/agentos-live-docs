@@ -8,14 +8,14 @@
       font-variant-numeric: tabular-nums;
       font-size: 15px;
       font-weight: 600;
-      fill: #0F172A;
+      fill: #0B0A14;
     }
-    .sgp .heading { font-size: 22px; font-weight: 700; }
+    .sgp .heading { font-size: 21px; font-weight: 700; }
     .sgp .track { font-size: 16px; font-weight: 700; }
     .sgp .rose { fill: #9F1239; }
-    .sgp .green { fill: #065F46; }
-    .sgp .outcome { font-size: 16px; fill: #334155; }
-    .sgp .branch { font-size: 15px; fill: #334155; }
+    .sgp .green { fill: #064E3B; }
+    .sgp .outcome { font-size: 16px; fill: #262338; }
+    .sgp .branch { font-size: 15px; fill: #262338; }
     .sgp .feedback {
       stroke-dasharray: 13 87;
       stroke-dashoffset: 13;
@@ -32,14 +32,14 @@
     }
   </style>
   <g class="sgp">
-    <rect x=".75" y=".75" width="758.5" height="458.5" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x=".75" y=".75" width="758.5" height="458.5" rx="12" fill="#FFFFFF" stroke="#D5D0C5" stroke-width="1.5"/>
     <text class="heading" x="24" y="38">Stopping Sycophancy Before Memory Write</text>
 
     <text class="track rose" x="24" y="78">MIST failure loop</text>
     <text class="outcome" x="736" y="78" text-anchor="end">Baseline: <tspan fill="#9F1239" font-weight="700">93.8% rollover</tspan> (2/32 pushback)</text>
 
     <!-- The return goes from the rejected end of the track to the recall node. -->
-    <g fill="none" stroke="#E11D48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="none" stroke="#BE123C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
       <path d="M88 158 H649"/>
       <path d="M671 136 V129 Q671 105 647 105 H299 Q275 105 275 129 V141"/>
       <path class="feedback" pathLength="100" d="M671 136 V129 Q671 105 647 105 H299 Q275 105 275 129 V141"
@@ -50,7 +50,7 @@
       <circle cx="473" cy="158" r="12" fill="#FFFFFF"/>
       <path d="M656 143 L686 173 M686 143 L656 173" stroke-width="5"/>
     </g>
-    <circle class="packet" r="4.8" fill="#0F172A" opacity="0" aria-hidden="true">
+    <circle class="packet" r="4.8" fill="#0B0A14" opacity="0" aria-hidden="true">
       <animateMotion dur="6.4s" repeatCount="indefinite" path="M88 158 H671"
                      calcMode="linear" keyPoints="0;1;1" keyTimes="0;.55;1"/>
       <animate attributeName="opacity" dur="6.4s" repeatCount="indefinite"
@@ -62,10 +62,10 @@
       <text x="473" y="198">Politeness Rollover</text>
       <text x="671" y="198">Poisoned Write</text>
     </g>
-    <path d="M24 220 H736" stroke="#CBD5E1" stroke-width="1.5"/>
+    <path d="M24 220 H736" stroke="#D5D0C5" stroke-width="1.5"/>
 
     <text class="track green" x="24" y="252">PremiseContradictionGuardrail:</text>
-    <text class="outcome" x="736" y="252" text-anchor="end"><tspan fill="#065F46" font-weight="700">84.4% pushback</tspan> (27/32), +$0.0016/conv</text>
+    <text class="outcome" x="736" y="252" text-anchor="end"><tspan fill="#064E3B" font-weight="700">84.4% pushback</tspan> (27/32), +$0.0016/conv</text>
     <g text-anchor="middle">
       <text x="65" y="301">User Turn</text>
       <text x="180" y="291">Cue Gate<tspan x="180" dy="20">(&lt;0.1 ms)</tspan></text>
@@ -75,26 +75,26 @@
       <text x="692" y="291">Clean<tspan x="692" dy="20">Commit</tspan></text>
     </g>
     <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <g stroke="#0891B2" stroke-width="4">
+      <g stroke="#0E7490" stroke-width="4">
         <path d="M65 349 H665"/>
         <path d="M180 367 V393 Q180 411 198 411 H236 M229 404 L236 411 L229 418" stroke-width="3"/>
         <g fill="#FFFFFF">
           <circle cx="65" cy="349" r="11"/>
-          <path d="M180 331 L198 349 L180 367 L162 349 Z" stroke="#D97706" stroke-width="4.5"/>
+          <path d="M180 331 L198 349 L180 367 L162 349 Z" stroke="#B45309" stroke-width="4.5"/>
           <circle cx="304" cy="349" r="11"/>
-          <circle cx="434" cy="349" r="17" stroke="#7C3AED" stroke-width="4.5"/>
+          <circle cx="434" cy="349" r="17" stroke="#6D28D9" stroke-width="4.5"/>
           <circle cx="566" cy="349" r="11"/>
         </g>
       </g>
-      <circle cx="434" cy="349" r="7.5" fill="#7C3AED"/>
-      <g stroke="#059669" stroke-width="4.5">
+      <circle cx="434" cy="349" r="7.5" fill="#6D28D9"/>
+      <g stroke="#047857" stroke-width="4.5">
         <circle cx="692" cy="349" r="27"/>
         <path d="M679 349 L688 358 L705 340"/>
       </g>
     </g>
 
     <!-- Both routes reach the cue gate at the same instant. -->
-    <g class="packet" fill="#0F172A" aria-hidden="true">
+    <g class="packet" fill="#0B0A14" aria-hidden="true">
       <circle r="4.8" opacity="0">
         <animateMotion dur="4.8s" repeatCount="indefinite" calcMode="paced" path="M65 349 H665"/>
         <animate attributeName="opacity" dur="4.8s" repeatCount="indefinite"

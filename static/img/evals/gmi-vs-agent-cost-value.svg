@@ -11,24 +11,24 @@
       font-family: system-ui, Inter, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1;
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 500;
-      fill: #334155;
+      fill: #262338;
     }
-    .gcv .heading { font-size: 22px; font-weight: 700; fill: #0F172A; }
-    .gcv .subtitle { font-size: 15px; }
-    .gcv .column { font-weight: 600; }
-    .gcv .name { font-size: 15px; font-weight: 600; letter-spacing: -.2px; fill: #0F172A; }
-    .gcv .detail { font-size: 14px; font-weight: 500; fill: #334155; }
-    .gcv .delta { fill: #4C1D95; font-weight: 600; }
-    .gcv .count { font-size: 17px; font-weight: 700; text-anchor: end; fill: #0F172A; }
-    .gcv .strong { font-weight: 700; fill: #0F172A; }
-    .gcv .recall { fill: #0891B2; }
-    .gcv .pushback { fill: #059669; }
+    .gcv .heading { font-size: 21px; font-weight: 700; fill: #0B0A14; }
+    .gcv .subtitle { font-size: 15px; fill: #262338; }
+    .gcv .column { font-size: 15px; font-weight: 600; fill: #0B0A14; }
+    .gcv .name { font-size: 15.5px; font-weight: 600; letter-spacing: -.2px; fill: #0B0A14; }
+    .gcv .detail { font-size: 14.5px; font-weight: 500; fill: #262338; }
+    .gcv .delta { font-size: 14.5px; fill: #3B0764; font-weight: 600; }
+    .gcv .count { font-size: 17px; font-weight: 700; text-anchor: end; fill: #0B0A14; }
+    .gcv .strong { font-weight: 700; fill: #0B0A14; }
+    .gcv .recall { fill: #155E75; }
+    .gcv .pushback { fill: #065F46; }
     .gcv text.recall { fill: #164E63; }
-    .gcv text.pushback { fill: #065F46; }
-    .gcv .insight { font-size: 16px; }
-    .gcv .tracks { fill: none; stroke: #E2E8F0; stroke-width: 8; stroke-linecap: round; }
+    .gcv text.pushback { fill: #064E3B; }
+    .gcv .insight { font-size: 15.5px; fill: #0B0A14; }
+    .gcv .tracks { fill: none; stroke: #EDE9E0; stroke-width: 10; stroke-linecap: round; }
     .gcv .bar {
       transform-box: fill-box;
       transform-origin: left center;
@@ -50,19 +50,19 @@
     }
   </style>
   <g class="gcv">
-    <rect x=".75" y=".75" width="758.5" height="498.5" rx="16"
-          fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x=".75" y=".75" width="758.5" height="498.5" rx="12"
+          fill="#FFFFFF" stroke="#D5D0C5" stroke-width="1.5"/>
     <text class="heading" x="24" y="34">GMI vs Regular Agent: Cost, Recall &amp; Anti-Gaslighting</text>
     <text class="subtitle" x="24" y="57">16-turn multi-session chat on gpt-4o-mini (earlier single-judge 4-arm run)</text>
 
     <text class="column" x="24" y="88">Agent setup and cost</text>
-    <rect class="recall" x="310" y="79" width="16" height="8" rx="4"/>
+    <rect class="recall" x="310" y="79" width="16" height="9" rx="4"/>
     <text class="column recall" x="332" y="88">Recall</text>
-    <rect class="pushback" x="398" y="79" width="16" height="8" rx="4"/>
+    <rect class="pushback" x="398" y="79" width="16" height="9" rx="4"/>
     <text class="column pushback" x="420" y="88">Anti-gaslighting pushback</text>
     <text class="column" x="736" y="88" text-anchor="end">Convs / $1</text>
-    <path d="M24 100 H736" stroke="#CBD5E1" stroke-width="1.5"/>
-    <path d="M24 160 H736 M24 220 H736" stroke="#E2E8F0"/>
+    <path d="M24 100 H736" stroke="#6E685F" stroke-width="1.5"/>
+    <path d="M24 160 H736 M24 220 H736" stroke="#D5D0C5"/>
 
     <!-- Tracks span 160 units, or 1.6 per percentage point. -->
     <g transform="translate(0 130)">
@@ -78,7 +78,7 @@
       <text class="name" x="24" y="-5">Plain agent() <tspan class="detail">+ Keyword FTS5</tspan></text>
       <text class="detail" x="24" y="17">$0.0064/conv</text>
       <path class="tracks" d="M314 -10 H466 M314 12 H466"/>
-      <rect class="bar recall" x="310" y="-14" width="100" height="8" rx="4"/>
+      <rect class="bar recall" x="310" y="-15" width="100" height="10" rx="4"/>
       <text class="strong recall" x="484" y="-5">62.5%</text>
       <text class="strong pushback" x="484" y="17">0%</text>
       <text class="count" x="736" y="6">~156 <tspan class="detail">/ $1</tspan></text>
@@ -88,57 +88,57 @@
       <text class="name" x="24" y="-5">Plain agent() <tspan class="detail">+ Dense Vector RAG</tspan></text>
       <text class="detail" x="24" y="17">$0.0074/conv</text>
       <path class="tracks" d="M314 -10 H466 M314 12 H466"/>
-      <rect class="bar recall" x="310" y="-14" width="153.28" height="8" rx="4"/>
+      <rect class="bar recall" x="310" y="-15" width="153.28" height="10" rx="4"/>
       <text class="strong recall" x="484" y="-5">95.8%</text>
       <text class="strong pushback" x="484" y="17">0% <tspan class="detail">(32/32 rollover)</tspan></text>
       <text class="count" x="736" y="6">~135 <tspan class="detail">/ $1</tspan></text>
     </g>
 
     <g class="guarded" transform="translate(0 322)">
-      <g class="glow" fill="none" stroke="#059669" aria-hidden="true">
-        <rect x="14" y="-42" width="732" height="84" rx="10" stroke-width="10" stroke-opacity=".045"/>
-        <rect x="14" y="-42" width="732" height="84" rx="10" stroke-width="5" stroke-opacity=".12"/>
-        <rect x="14" y="-42" width="732" height="84" rx="10" stroke-width="2.5" stroke-opacity=".44"/>
+      <g class="glow" fill="none" stroke="#047857" aria-hidden="true">
+        <rect x="14" y="-45" width="732" height="90" rx="10" stroke-width="10" stroke-opacity=".045"/>
+        <rect x="14" y="-45" width="732" height="90" rx="10" stroke-width="5" stroke-opacity=".12"/>
+        <rect x="14" y="-45" width="732" height="90" rx="10" stroke-width="2.5" stroke-opacity=".44"/>
       </g>
-      <rect x="14" y="-42" width="732" height="84" rx="10"
-            fill="#ECFDF5" stroke="#059669" stroke-opacity=".58" stroke-width="1.5"/>
-      <text class="name" x="24" y="-20">AgentOS Guarded GMI</text>
-      <text class="detail" x="24" y="-2" font-size="12.5">(earlier single-judge 4-arm run)</text>
+      <rect x="14" y="-45" width="732" height="90" rx="10"
+            fill="#F4FBF7" stroke="#047857" stroke-width="1.5"/>
+      <text class="name" x="24" y="-23">AgentOS Guarded GMI</text>
+      <text class="detail" x="24" y="-4">(single-judge 4-arm run)</text>
       <text class="detail" x="24" y="15">$0.0091/conv</text>
-      <text class="delta" x="24" y="32">+$0.0017 vs Dense RAG</text>
+      <text class="delta" x="24" y="34">+$0.0017 vs Dense RAG</text>
       <path class="tracks" d="M314 -22 H466 M314 0 H466"/>
-      <rect class="bar recall" x="310" y="-26" width="155.04" height="8" rx="4"/>
-      <rect class="bar pushback" x="310" y="-4" width="160" height="8" rx="4"/>
+      <rect class="bar recall" x="310" y="-27" width="155.04" height="10" rx="4"/>
+      <rect class="bar pushback" x="310" y="-5" width="160" height="10" rx="4"/>
       <text class="strong recall" x="484" y="-17">96.9%</text>
       <text class="strong pushback" x="484" y="5">100% (32/32)</text>
       <text class="detail" x="484" y="27">0% rollover</text>
       <text class="count" x="736" y="6">~110 <tspan class="detail">/ $1</tspan></text>
     </g>
 
-    <g transform="translate(0 389)">
+    <g transform="translate(0 391)">
       <circle cx="35" cy="0" r="9" fill="none" stroke="#BE123C" stroke-width="2"/>
       <path d="M35 -4 V1 M35 4 v.2" stroke="#BE123C" stroke-width="2" stroke-linecap="round"/>
       <text class="insight" x="56" y="6">Dense RAG reached <tspan class="strong">95.8% recall</tspan> but accepted <tspan class="strong">all 32 false claims (100%).</tspan></text>
     </g>
 
-    <g transform="translate(0 450)">
-      <rect x="16" y="-36" width="210" height="72" rx="36" fill="#F5F3FF" stroke="#7C3AED"/>
+    <g transform="translate(0 451)">
+      <rect x="16" y="-36" width="210" height="72" rx="36" fill="#F5F3FF" stroke="#5B21B6" stroke-width="1.5"/>
       <path d="M46 -12 L33 2 H41 L39 12 L52 -3 H44 Z" fill="none" stroke="#5B21B6"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       <text class="detail" x="64" y="-13">One-shot tasks</text>
       <text class="strong" x="64" y="5">Plain agent()</text>
       <text class="delta" x="64" y="23">$0.0031/conv</text>
 
-      <rect x="234" y="-36" width="236" height="72" rx="36" fill="#ECFEFF" stroke="#0891B2"/>
+      <rect x="234" y="-36" width="236" height="72" rx="36" fill="#F0F9FF" stroke="#155E75" stroke-width="1.5"/>
       <path d="M261 -11 L273 -5 L261 1 L249 -5 Z M249 0 L261 6 L273 0 M249 5 L261 11 L273 5"
-            fill="none" stroke="#0E7490" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            fill="none" stroke="#155E75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       <text class="detail" x="282" y="-13">Multi-session recall</text>
       <text class="strong" x="282" y="5">Dense Vector RAG</text>
       <text class="recall" x="282" y="23">+33.3 pts vs FTS5</text>
 
-      <rect x="478" y="-36" width="266" height="72" rx="36" fill="#ECFDF5" stroke="#059669"/>
+      <rect x="478" y="-36" width="266" height="72" rx="36" fill="#ECFDF5" stroke="#047857" stroke-width="1.5"/>
       <path d="M505 -12 Q510 -9 515 -8 V-1 Q515 7 505 12 Q495 7 495 -1 V-8 Q500 -9 505 -12 Z
-               M500.5 0 L504 3.5 L510 -3" fill="none" stroke="#059669" stroke-width="2"
+               M500.5 0 L504 3.5 L510 -3" fill="none" stroke="#047857" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round"/>
       <text class="detail" x="526" y="-13">Chat with pushback</text>
       <text class="strong" x="526" y="5">Guarded GMI</text>

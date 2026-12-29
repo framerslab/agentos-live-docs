@@ -186,28 +186,9 @@ function DocsOrbitalConstellation(): React.JSX.Element {
         ))}
 
         {/* Central double-hexagon GMI Core */}
-        <polygon
-          points={hexPoints(110, 114, 22)}
-          fill="#11172b"
-          stroke="#7c6ff6"
-          strokeWidth={1.6}
-        />
-        <polygon
-          points={hexPoints(110, 114, 15)}
-          fill="#192142"
-          stroke="#47e9ff"
-          strokeWidth={1.2}
-        />
-        <rect
-          x={73}
-          y={104}
-          width={74}
-          height={20}
-          rx={4}
-          fill="#0b0f1d"
-          stroke="#6366f1"
-          strokeWidth={1.1}
-        />
+        <polygon points={hexPoints(110, 114, 22)} className="ao-orb-core-outer" />
+        <polygon points={hexPoints(110, 114, 15)} className="ao-orb-core-inner" />
+        <rect x={73} y={104} width={74} height={20} rx={4} className="ao-orb-core-pill" />
         <text x={110} y={118} textAnchor="middle" className="ao-orb-core-text">
           GMI Core
         </text>

@@ -15,29 +15,29 @@
       font-family: system-ui, Inter, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1;
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 500;
-      fill: #1E293B;
+      fill: #0B0A14;
     }
-    .lme .heading { font-size: 22px; font-weight: 700; fill: #0F172A; }
-    .lme .subtitle { font-size: 14px; fill: #334155; }
-    .lme .axis { font-weight: 600; }
-    .lme .ticks text, .lme .note { fill: #334155; }
+    .lme .heading { font-size: 21px; font-weight: 700; fill: #0B0A14; }
+    .lme .subtitle { font-size: 14.5px; fill: #262338; }
+    .lme .axis { font-size: 15px; font-weight: 600; fill: #0B0A14; }
+    .lme .ticks text, .lme .note { fill: #262338; }
     .lme .name { font-size: 15px; font-weight: 600; letter-spacing: -.2px; }
-    .lme .strong { font-weight: 700; fill: #0F172A; }
-    .lme .best { fill: #065F46; }
-    .lme .target { fill: #065F46; font-weight: 600; }
+    .lme .strong { font-weight: 700; fill: #0B0A14; }
+    .lme .best { fill: #064E3B; }
+    .lme .target { fill: #064E3B; font-weight: 600; }
     .lme .reference { fill: #164E63; }
     .lme .mastra { fill: #78350F; }
     .lme .graph { fill: #164E63; }
     .lme .dense { fill: #1E3A8A; }
     .lme .eliza { fill: #5B21B6; }
     .lme .mem { fill: #9F1239; }
-    .lme .insight { font-size: 13.5px; }
-    .lme .note { font-size: 13px; letter-spacing: -.15px; }
+    .lme .insight { font-size: 14.5px; fill: #0B0A14; }
+    .lme .note { font-size: 14.5px; letter-spacing: -.15px; }
     .lme .labels text {
       paint-order: stroke fill;
-      stroke: #F8FAFC;
+      stroke: #FFFFFF;
       stroke-width: 4;
       stroke-linejoin: round;
     }
@@ -60,16 +60,16 @@
     }
   </style>
   <g class="lme" aria-hidden="true">
-    <rect x=".75" y=".75" width="758.5" height="528.5" rx="16"
-          fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x=".75" y=".75" width="758.5" height="528.5" rx="12"
+          fill="#FFFFFF" stroke="#D5D0C5" stroke-width="1.5"/>
     <text class="heading" x="24" y="34">Unseen LongMemEval-S: Accuracy vs. Cost &amp; Latency</text>
     <text class="subtitle" x="24" y="57">Same 20 unseen 50-session cases · gpt-6.2-sol (AgentOS) &amp; gpt-4o-mini (vendors) · size = latency</text>
 
     <!-- Cost increases by $0.01 every 92 units. Accuracy increases by 10 points every 58 units. -->
-    <path fill="none" stroke="#E2E8F0"
+    <path fill="none" stroke="#EDE9E0"
           d="M170 104V394 M262 104V394 M354 104V394 M446 104V394 M538 104V394 M630 104V394 M722 104V394
              M78 133H722 M78 191H722 M78 249H722 M78 307H722 M78 365H722"/>
-    <path d="M78 104V394H722" fill="none" stroke="#94A3B8" stroke-width="1.5"/>
+    <path d="M78 104V394H722" fill="none" stroke="#57534E" stroke-width="1.5"/>
     <g class="ticks" text-anchor="end">
       <text x="68" y="138">100%</text>
       <text x="68" y="196">90%</text>
@@ -90,62 +90,62 @@
     </g>
     <text class="axis" x="400" y="433" text-anchor="middle">Cost per 50-session case (USD)</text>
 
-    <path d="M80 90V80H90 M80 80L91 91" fill="none" stroke="#059669" stroke-width="2"
+    <path d="M80 90V80H90 M80 80L91 91" fill="none" stroke="#047857" stroke-width="2"
           stroke-linejoin="round" stroke-linecap="round"/>
     <text class="target" x="100" y="91">Faster · Cheaper · Higher Accuracy</text>
-    <rect x="78" y="104" width="146" height="47" rx="8" fill="#059669" fill-opacity=".05"
-          stroke="#059669" stroke-opacity=".72" stroke-width="1.25" stroke-dasharray="5 4"/>
-    <path d="M78 162H722" fill="none" stroke="#0E7490" stroke-width="1.5" stroke-opacity=".72" stroke-dasharray="6 5"/>
+    <rect x="78" y="104" width="146" height="47" rx="8" fill="#047857" fill-opacity=".06"
+          stroke="#047857" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <path d="M78 162H722" fill="none" stroke="#155E75" stroke-width="1.5" stroke-dasharray="6 5"/>
 
     <!-- The smaller circles in each bubble mark its measured position. -->
     <g class="bubble" style="animation-delay:180ms">
-      <circle cx="194.84" cy="162" r="22" fill="#F8FAFC" stroke="#F8FAFC" stroke-width="6"/>
-      <circle cx="194.84" cy="162" r="22" fill="#22D3EE" fill-opacity=".26" stroke="#22D3EE" stroke-width="2.5"/>
-      <circle cx="194.84" cy="162" r="3" fill="#22D3EE"/>
+      <circle cx="194.84" cy="162" r="22" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6"/>
+      <circle cx="194.84" cy="162" r="22" fill="#0E7490" fill-opacity=".16" stroke="#0E7490" stroke-width="2.5"/>
+      <circle cx="194.84" cy="162" r="3.2" fill="#0E7490"/>
     </g>
 
     <!-- The 90% centers are 0.92 units apart. Preserve both positions and separate the rims. -->
     <g class="bubble" style="animation-delay:270ms">
-      <circle cx="193.92" cy="191" r="20" fill="#F8FAFC" stroke="#F8FAFC" stroke-width="8"/>
-      <circle cx="193.92" cy="191" r="20" fill="none" stroke="#38BDF8" stroke-width="4"/>
+      <circle cx="193.92" cy="191" r="20" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8"/>
+      <circle cx="193.92" cy="191" r="20" fill="none" stroke="#1D4ED8" stroke-width="3.5"/>
     </g>
     <g class="bubble" style="animation-delay:360ms">
-      <circle cx="194.84" cy="191" r="18" fill="#F8FAFC" stroke="#F8FAFC" stroke-width="3.6"/>
-      <circle cx="194.84" cy="191" r="18" fill="#A78BFA" fill-opacity=".3" stroke="#A78BFA" stroke-width="1.75"/>
-      <path fill="#38BDF8" d="M193.92 188a3 3 0 0 0 0 6Z"/>
-      <path fill="#A78BFA" d="M194.84 188a3 3 0 0 1 0 6Z"/>
+      <circle cx="194.84" cy="191" r="17.5" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3.6"/>
+      <circle cx="194.84" cy="191" r="17.5" fill="#6D28D9" fill-opacity=".16" stroke="#6D28D9" stroke-width="2"/>
+      <path fill="#1D4ED8" d="M193.92 188a3 3 0 0 0 0 6Z"/>
+      <path fill="#6D28D9" d="M194.84 188a3 3 0 0 1 0 6Z"/>
     </g>
     <g class="bubble" style="animation-delay:90ms">
-      <circle cx="271.2" cy="162" r="17" fill="#F8FAFC" stroke="#F8FAFC" stroke-width="6"/>
-      <circle cx="271.2" cy="162" r="17" fill="#F59E0B" fill-opacity=".28" stroke="#F59E0B" stroke-width="2.5"/>
-      <circle cx="271.2" cy="162" r="3" fill="#F59E0B"/>
+      <circle cx="271.2" cy="162" r="17" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6"/>
+      <circle cx="271.2" cy="162" r="17" fill="#B45309" fill-opacity=".16" stroke="#B45309" stroke-width="2.5"/>
+      <circle cx="271.2" cy="162" r="3.2" fill="#B45309"/>
     </g>
     <g class="bubble" style="animation-delay:450ms">
-      <circle cx="653.92" cy="336" r="36" fill="#FB7185" fill-opacity=".24" stroke="#FB7185" stroke-width="2.5"/>
-      <circle cx="653.92" cy="336" r="3.5" fill="#FB7185"/>
+      <circle cx="653.92" cy="336" r="36" fill="#BE123C" fill-opacity=".14" stroke="#BE123C" stroke-width="2.5"/>
+      <circle cx="653.92" cy="336" r="3.5" fill="#BE123C"/>
     </g>
     <g class="bubble">
-      <g class="glow" fill="none" stroke="#059669">
+      <g class="glow" fill="none" stroke="#047857">
         <circle cx="202.2" cy="133" r="19" stroke-width="10" stroke-opacity=".045"/>
         <circle cx="202.2" cy="133" r="19" stroke-width="5" stroke-opacity=".12"/>
         <circle cx="202.2" cy="133" r="19" stroke-width="2.5" stroke-opacity=".58"/>
       </g>
-      <circle cx="202.2" cy="133" r="14" fill="#059669" stroke="#FFFFFF" stroke-width="2"/>
+      <circle cx="202.2" cy="133" r="14" fill="#047857" stroke="#FFFFFF" stroke-width="2"/>
       <circle cx="202.2" cy="133" r="3" fill="#FFFFFF"/>
     </g>
 
-    <g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <path stroke="#059669" d="M214.4 126L229.4 113H247"/>
-      <path stroke="#F59E0B" d="M285 172L296 183H312"/>
-      <path stroke="#22D3EE" d="M214 173L253 212H263"/>
-      <path stroke="#38BDF8" d="M208 205L243 240H263"/>
-      <path stroke="#A78BFA" d="M194.84 208V228L234.84 268H263"/>
-      <path stroke="#FB7185" d="M592 336H618"/>
+    <g fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke="#047857" d="M214.4 126L229.4 113H247"/>
+      <path stroke="#B45309" d="M285 172L296 183H312"/>
+      <path stroke="#0E7490" d="M214 173L253 212H263"/>
+      <path stroke="#1D4ED8" d="M208 205L243 240H263"/>
+      <path stroke="#6D28D9" d="M194.84 208V228L234.84 268H263"/>
+      <path stroke="#BE123C" d="M592 336H618"/>
     </g>
 
     <g class="labels">
       <text class="name strong" x="255" y="117">AgentOS Hybrid (gpt-6.2-sol)</text>
-      <text class="best" x="255" y="135">100% (20/20) · 48.9s · ~$0.0135*</text>
+      <text class="best" x="255" y="135">100% (20/20) · 48.9s · ~$0.0135†</text>
       <text class="reference" x="722" y="153" text-anchor="end">Full-Context Ceiling (95% · $0.21/case · 16× costlier →)</text>
       <text x="321" y="188"><tspan class="name mastra">Mastra semanticRecall</tspan> · 95% · 72.8s · $0.0210</text>
       <text x="272" y="217"><tspan class="name graph">AgentOS GMI + Entity Graph</tspan> · 95% · 156.7s · $0.0127</text>
@@ -160,7 +160,7 @@
 
     <!-- Latency examples use the same radii as the plotted observations. -->
     <g text-anchor="middle">
-      <g fill="#FFFFFF" stroke="#64748B" stroke-width="1.5">
+      <g fill="#FFFFFF" stroke="#475569" stroke-width="1.5">
         <circle cx="109" cy="342" r="14"/>
         <circle cx="164" cy="336" r="20"/>
         <circle cx="236" cy="320" r="36"/>
@@ -170,12 +170,12 @@
       <text x="236" y="378">480s</text>
     </g>
 
-    <rect x="16" y="444" width="728" height="56" rx="28" fill="#ECFDF5" stroke="#059669"/>
+    <rect x="16" y="444" width="728" height="56" rx="28" fill="#ECFDF5" stroke="#047857" stroke-width="1.5"/>
     <path d="M43 460Q48 463 53 464V471Q53 478 43 484Q33 478 33 471V464Q38 463 43 460Z
-             M38 472L42 475L48 468" fill="none" stroke="#059669" stroke-width="2"
+             M38 472L42 475L48 468" fill="none" stroke="#047857" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round"/>
     <text class="insight" x="64" y="467">AgentOS Hybrid answered 20/20 on gpt-6.2-sol (48.9s, ~$0.0135/case with embeddings).</text>
-    <text class="insight best" x="64" y="488">ElizaOS had the lowest cost at $0.0127/case. AgentOS ran 1.6x cheaper than Mastra, 4.6x vs Mem0.</text>
-    <text class="note" x="380" y="520" text-anchor="middle">*~$0.0135 includes ~$0.002 for ~250 embed calls ($0.0115 reader + judge); vendor rows ran gpt-4o-mini.</text>
+    <text class="insight best" x="64" y="488">ElizaOS had lowest cost ($0.0127/case); AgentOS ran 1.6x cheaper than Mastra, 4.6x vs Mem0.</text>
+    <text class="note" x="380" y="520" text-anchor="middle">†~$0.0135 includes ~$0.002 for ~250 embed calls ($0.0115 reader + judge); peers ran gpt-4o-mini.</text>
   </g>
 </svg>

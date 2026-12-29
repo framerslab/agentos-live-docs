@@ -80,3 +80,70 @@ for (const file of SOUL) {
     assert.match(text(), /systemBlocks replace/);
   });
 }
+
+const EVALS = resolve(dirname(fileURLToPath(import.meta.url)), '../static/img/evals');
+const EVAL_PAIRS = [
+  'agentos-flagship-comparison',
+  'comparison',
+  'competitor-architecture-map',
+  'gmi-vs-agent-cost-value',
+  'longmemeval-pareto-scatter',
+  'memory-recall-journey',
+  'persona-paraphrase-gap',
+  'sycophancy-guardrail-pipeline',
+];
+
+function plainWordsOf(svg) {
+  return wordsOf(svg).map((line) => line.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+}
+
+for (const base of EVAL_PAIRS) {
+  const lightFile = `${base}.svg`;
+  const darkFile = `${base}-dark.svg`;
+
+  test(`evals/${base} light and dark variants carry identical text at native 760px width with >= 14.5px font floor`, () => {
+    const light = readFileSync(resolve(EVALS, lightFile), 'utf8');
+    const dark = readFileSync(resolve(EVALS, darkFile), 'utf8');
+
+    for (const [label, raw] of [
+      [lightFile, light],
+      [darkFile, dark],
+    ]) {
+      assert.match(
+        raw.slice(0, 1200),
+        new RegExp(`<svg\\b[^>]*\\bdata-diagram-id=["']evals/${base}["']`),
+        `${label} must carry data-diagram-id="evals/${base}" within the first 1,200 bytes`,
+      );
+      assert.match(raw, /\bwidth="760"/, `${label} must set width="760"`);
+      assert.match(raw, /\bviewBox="0 0 760 \d+"/, `${label} must set viewBox="0 0 760 <height>"`);
+      assert.doesNotMatch(raw, /\{VIEW_W/, `${label} must not contain raw template tokens`);
+
+      const fontSizes = [
+        ...[...raw.matchAll(/font-size:\s*([0-9.]+)px/g)].map((m) => Number(m[1])),
+        ...[...raw.matchAll(/\bfont-size="([0-9.]+)(?:px)?"/g)].map((m) => Number(m[1])),
+      ];
+      assert.ok(fontSizes.length > 0, `${label} declares explicit font sizes`);
+      for (const fs of fontSizes) {
+        assert.ok(fs >= 14.5, `${label} has font-size ${fs}px below 14.5px floor`);
+      }
+    }
+
+    assert.deepEqual(plainWordsOf(dark), plainWordsOf(light));
+  });
+}
+
+for (const base of ['comparison', 'agentos-flagship-comparison']) {
+  for (const suffix of ['', '-dark']) {
+    const file = `${base}${suffix}.svg`;
+    test(`${file} renders 0% width plus 2px origin ticks for zero scores and keeps all 5 rows + N=500 disclosure`, () => {
+      const raw = readFileSync(resolve(EVALS, file), 'utf8');
+      const zeroBars = raw.match(/<rect x="204"[^>]*width="0"[^>]*\/>/g) ?? [];
+      const zeroTicks = raw.match(/<rect x="204"[^>]*width="2"[^>]*\/>/g) ?? [];
+      assert.equal(zeroBars.length, 6, `${file} has 6 zero-width bars (2x 0/32 + 4x 0/8)`);
+      assert.equal(zeroTicks.length, 6, `${file} has 6 2px origin ticks`);
+      for (const token of ['19/20', '18/20', '87.8%', '96.2%', '94.87%', '94.4%', '94.0%', '72.0%', '70.2%', '63/100', '56/100', '0 -&gt; 31/32', '2 -&gt; 27/32', '1 -&gt; 0/8']) {
+        assert.ok(raw.includes(token), `${file} includes ${token}`);
+      }
+    });
+  }
+}

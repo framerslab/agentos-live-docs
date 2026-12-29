@@ -6,13 +6,14 @@
     .mrj text {
       font-family: system-ui, Inter, -apple-system, "Segoe UI", sans-serif;
       font-variant-numeric: tabular-nums;
-      fill: #F8FAFC;
+      font-size: 15px;
+      fill: #F6F6FF;
     }
-    .mrj .heading { font-size: 22px; font-weight: 700; }
-    .mrj .group { font-size: 15px; font-weight: 600; fill: #DDE6F3; }
+    .mrj .heading { font-size: 21px; font-weight: 700; }
+    .mrj .group { font-size: 15px; font-weight: 600; fill: #D4DAF0; }
     .mrj .label { font-size: 15px; font-weight: 600; }
     .mrj .metric { font-size: 20px; font-weight: 700; fill: currentColor; }
-    .mrj .note { font-size: 14px; font-weight: 500; fill: #CBD5E1; }
+    .mrj .note { font-size: 14.5px; font-weight: 500; fill: #D4DAF0; }
     .mrj .pulse {
       stroke: white;
       stroke-dasharray: 9 91;
@@ -30,7 +31,7 @@
     }
   </style>
   <g class="mrj">
-    <rect x=".75" y=".75" width="758.5" height="358.5" rx="16" fill="#0B0F19" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x=".75" y=".75" width="758.5" height="358.5" rx="12" fill="#0B0F1D" stroke="#1F2740" stroke-width="1.5"/>
     <text class="heading" x="24" y="38">Bounded Recall &amp; Accuracy Journey</text>
 
     <!-- The two braces mark different benchmarks and units. -->
@@ -38,8 +39,8 @@
       <text class="group" x="211" y="76">500-session latency</text>
       <text class="group" x="577" y="76">Unseen LongMemEval-S recall accuracy</text>
       <path d="M24 96 V89 H398 V96 M418 96 V89 H736 V96"
-            fill="none" stroke="#60748E" stroke-width="1.5" stroke-linejoin="round"/>
-      <path d="M408 105 V151 M408 189 V336" fill="none" stroke="#344459" stroke-dasharray="3 5" stroke-width="1.5"/>
+            fill="none" stroke="#7C8AA6" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M408 105 V151 M408 189 V336" fill="none" stroke="#718096" stroke-dasharray="3 5" stroke-width="1.5"/>
     </g>
 
     <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
@@ -54,14 +55,14 @@
         <path d="M91 122 H132 C174 122 164 170 212 170
                  M91 170 H212 M91 218 H132 C174 218 164 170 212 170"/>
         <path class="pulse" pathLength="100" d="M38 110 H67 C80 110 76 122 91 122 H132 C174 122 164 170 212 170"/>
-        <g fill="#0B0F19">
+        <g fill="#0B0F1D">
           <circle cx="38" cy="110" r="6.5"/><circle cx="38" cy="134" r="6.5"/>
           <circle cx="38" cy="158" r="6.5"/><circle cx="38" cy="182" r="6.5"/>
           <circle cx="38" cy="206" r="6.5"/><circle cx="38" cy="230" r="6.5"/>
           <circle cx="113" cy="122" r="8"/><circle cx="113" cy="170" r="8"/><circle cx="113" cy="218" r="8"/>
         </g>
       </g>
-      <g stroke="#22D3EE">
+      <g stroke="#38E8FF">
         <path d="M212 170 C239 170 240 150 273 150 H431 C462 150 460 170 490 170
                  M212 170 H490
                  M212 170 C239 170 240 190 273 190 H431 C462 190 460 170 490 170"/>
@@ -69,8 +70,8 @@
       </g>
       <path stroke="#34D399" d="M490 170 H663"/>
       <path class="pulse exit" pathLength="100" d="M490 170 H663"/>
-      <circle cx="212" cy="170" r="8" fill="white"/>
-      <g fill="#0B0F19" stroke-width="5">
+      <circle cx="212" cy="170" r="8" fill="#F6F6FF"/>
+      <g fill="#0B0F1D" stroke-width="5">
         <g stroke="#A78BFA">
           <circle cx="490" cy="170" r="32"/>
           <circle cx="490" cy="170" r="17" stroke-width="3.5"/>
@@ -100,17 +101,17 @@
         <text class="metric" x="112" y="296">9,302s / case</text>
         <text class="note" x="116" y="323" textLength="193" lengthAdjust="spacingAndGlyphs">500-session LongMemEval-M</text>
       </g>
-      <g color="#22D3EE">
+      <g color="#38E8FF">
         <text class="label" x="303" y="265">Bounded walk</text>
         <text class="metric" x="303" y="296" textLength="182" lengthAdjust="spacingAndGlyphs"><tspan font-size="18">2,000s · 4.65x faster</tspan></text>
         <text class="note" x="303" y="323">0 errors</text>
       </g>
-      <g color="#C4B5FD">
+      <g color="#DDD6FE">
         <text class="label" x="490" y="265">Dense GMI</text>
         <text class="metric" x="490" y="296">90.0% (18/20)</text>
         <text class="note" x="495" y="323" textLength="154" lengthAdjust="spacingAndGlyphs">unseen LongMemEval-S</text>
       </g>
-      <g color="#34D399">
+      <g color="#6EE7B7">
         <text class="label" x="663" y="265">Hybrid + Rerank</text>
         <text class="metric" x="663" y="296">93.3% (28/30)</text>
         <text class="note" x="663" y="323">ties Oracle Gold Ceiling</text>
