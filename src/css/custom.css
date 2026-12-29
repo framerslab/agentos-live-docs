@@ -14,19 +14,19 @@
   --ao-ground: #faf8f5;
   --ao-panel: #ffffff;
   --ao-raised: #f2efe9;
-  --ao-line: #dfdbd2;
-  --ao-edge: #68647c;
+  --ao-line: #d5d0c5;
+  --ao-edge: #58536e;
   --ao-ink: #0b0a14;
   --ao-lead-ink: #161426;
   --ao-quiet: #262338;
-  --ao-glyph: #524d6b;
-  --ao-accent: #2e1a8a;
-  --ao-accent-hover: #21116b;
+  --ao-glyph: #4e4966;
+  --ao-accent: #28157d;
+  --ao-accent-hover: #1d0e5e;
   --ao-accent-ink: #ffffff;
   --ao-cta-bg: #4635c7;
   --ao-cta-hover: #3928b0;
   --ao-cta-ink: #ffffff;
-  --ao-brand-docs: #4635c7;
+  --ao-brand-docs: #3b28b8;
   --ao-good: #005a52;
   --ao-peer-lead: #7c2d12;
   --ao-bad: #97191c;
@@ -35,18 +35,18 @@
 
   /* Code token accents (>= 7.9:1 on #ffffff and #f2efe9) */
   --ao-syn-kw: #4635c7;
-  --ao-syn-fn: #2e1a8a;
+  --ao-syn-fn: #28157d;
   --ao-syn-str: #005a52;
   --ao-syn-num: #7c2d12;
   --ao-syn-cmt: #45415e;
 
   /* Infima mapping */
-  --ifm-color-primary: #2e1a8a;
-  --ifm-color-primary-dark: #28177a;
-  --ifm-color-primary-darker: #24146f;
-  --ifm-color-primary-darkest: #1d105b;
-  --ifm-color-primary-light: #3720a3;
-  --ifm-color-primary-lighter: #3f25b8;
+  --ifm-color-primary: #28157d;
+  --ifm-color-primary-dark: #23126e;
+  --ifm-color-primary-darker: #1f1063;
+  --ifm-color-primary-darkest: #190d50;
+  --ifm-color-primary-light: #301a94;
+  --ifm-color-primary-lighter: #361da6;
   --ifm-color-primary-lightest: #4635c7;
 
   --ifm-background-color: var(--ao-ground);
@@ -99,7 +99,7 @@
   --mer-primary-border: #4635c7;
   --mer-secondary-fill: #f2efe9;
   --mer-secondary-text: #262338;
-  --mer-line: #68647c;
+  --mer-line: #58536e;
   --mer-tertiary: #faf8f5;
   --mer-text: #0b0a14;
   --mer-input-fill: #e6f6f7;
@@ -115,7 +115,7 @@
   --mer-warning-border: #97191c;
   --mer-warning-text: #741113;
   --mer-external-fill: #f2efe9;
-  --mer-external-border: #68647c;
+  --mer-external-border: #58536e;
   --mer-external-text: #0b0a14;
 }
 
@@ -401,13 +401,40 @@ article h3 {
 }
 
 .navbar .navbar__link:not(.header-github-link) {
-  padding: 0.32rem 0.38rem;
+  padding: 0.32rem 0.46rem;
+}
+
+/* Hide noisy external-link box-arrow SVGs inside navbar & dropdown menus */
+.navbar [class*="iconExternalLink"] {
+  display: none !important;
+}
+
+/* Replace Infima CSS-border triangle wedge on the 2 dropdowns (Paracosm +, More +) with crisp + / − */
+.navbar .dropdown > .navbar__link {
+  display: inline-flex !important;
+  align-items: center;
 }
 
 .navbar .dropdown > .navbar__link::after {
-  border-width: 0.28em 0.28em 0;
-  margin-left: 0.28em;
-  opacity: 0.72;
+  content: '+' !important;
+  border: 0 !important;
+  top: 0 !important;
+  transform: none !important;
+  display: inline-block !important;
+  margin-left: 5px !important;
+  font-family: var(--ifm-font-family-monospace) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  color: var(--ao-quiet) !important;
+  opacity: 1 !important;
+}
+
+.navbar .dropdown:hover > .navbar__link::after,
+.navbar .dropdown--show > .navbar__link::after,
+.navbar .dropdown > .navbar__link[aria-expanded='true']::after {
+  content: '\2212' !important;
+  color: var(--ao-accent) !important;
 }
 
 .navbar__link:hover,
@@ -449,8 +476,8 @@ article h3 {
   .navbar__search-input,
   .navbar [class*="searchBar"] input,
   .navbar .DocSearch-Button {
-    width: 168px !important;
-    max-width: 168px !important;
+    width: 180px !important;
+    max-width: 180px !important;
   }
 }
 
@@ -459,10 +486,10 @@ article h3 {
     margin-right: 0.85rem !important;
   }
   .navbar__items {
-    gap: 0.125rem;
+    gap: 0.15rem;
   }
   .navbar .navbar__link:not(.header-github-link) {
-    padding: 0.25rem 0.28rem !important;
+    padding: 0.28rem 0.34rem !important;
     font-size: 14px !important;
   }
 }
@@ -471,13 +498,13 @@ article h3 {
   .navbar__search-input,
   .navbar [class*="searchBar"] input,
   .navbar .DocSearch-Button {
-    width: 128px !important;
-    max-width: 128px !important;
+    width: 144px !important;
+    max-width: 144px !important;
     font-size: 14px !important;
   }
 }
 
-@media (max-width: 1259px) and (min-width: 997px) {
+@media (max-width: 1219px) and (min-width: 997px) {
   .navbar .header-github-link {
     font-size: 0 !important;
     gap: 0 !important;
@@ -490,8 +517,7 @@ article h3 {
   }
 }
 
-@media (max-width: 1199px) and (min-width: 997px) {
-  .navbar-collapse-md,
+@media (max-width: 1199px) {
   .navbar [class*="searchHintContainer"] {
     display: none !important;
   }
@@ -501,8 +527,8 @@ article h3 {
   .navbar__search-input,
   .navbar [class*="searchBar"] input,
   .navbar .DocSearch-Button {
-    width: 96px !important;
-    max-width: 96px !important;
+    width: 112px !important;
+    max-width: 112px !important;
     font-size: 14px !important;
   }
 }
@@ -542,71 +568,123 @@ article h3 {
   background: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12' fill='%23f6f6ff'/%3E%3C/svg%3E") no-repeat center/contain;
 }
 
-/* Mobile navbar (< 997px) */
+/* Mobile navbar (<= 996px): keep compact search accessible + hamburger cleanly on far right edge */
 @media (max-width: 996px) {
-  .navbar__search,
-  [class*="searchBar"],
-  .DocSearch,
-  [class*="searchBarContainer"] {
-    display: none !important;
-  }
-
   .navbar__inner {
     min-width: 0;
-    overflow: hidden;
+    overflow: visible !important;
+    padding: 0 12px !important;
+    gap: 6px;
   }
 
-  .navbar__brand {
-    margin-right: 0.5rem !important;
+  /* Flatten left & right flex wrappers inside .navbar__inner so brand, search, theme toggle,
+     and .navbar__toggle (hamburger) align in one clean row with zero middle sandwiching */
+  .navbar__inner > .navbar__items {
+    display: contents !important;
   }
 
-  .navbar__items--right {
-    gap: 0.25rem !important;
+  .navbar__inner .navbar__brand {
+    order: 10 !important;
+    margin-right: auto !important;
   }
 
+  .navbar__items:not(.navbar__items--right) > .navbar__item:not(.navbar__brand),
   .navbar__items--right > .dropdown,
   .navbar__items--right .navbar__link:not(.header-github-link) {
     display: none !important;
   }
 
-  .navbar__items--right .header-github-link {
+  .navbar__inner [class*="navbarSearchContainer"] {
+    order: 20 !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 !important;
+    position: static !important;
+  }
+
+  .navbar__inner .navbar__search,
+  .navbar__inner [class*="searchBar"],
+  .navbar__inner [class*="searchBarContainer"] {
+    display: flex !important;
+    align-items: center !important;
+    margin-left: 0 !important;
+  }
+
+  .navbar__inner .navbar__search-input,
+  .navbar__inner [class*="searchBar"] input,
+  .navbar__inner .DocSearch-Button {
+    width: 136px !important;
+    max-width: 136px !important;
+    height: 36px !important;
+    font-size: 14px !important;
+    padding-left: 28px !important;
+    padding-right: 8px !important;
+  }
+
+  .navbar__inner [class*="searchBar"] [class*="dropdownMenu"] {
+    position: fixed !important;
+    top: 54px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  .navbar__inner .header-github-link {
+    order: 25 !important;
     font-size: 0 !important;
     gap: 0;
-    padding: 0.4rem !important;
+    width: 36px;
+    height: 36px;
+    justify-content: center;
+    padding: 0 !important;
   }
 
-  .navbar__items--right .header-github-link::before {
-    width: 20px !important;
-    height: 20px !important;
+  .navbar__inner .header-github-link::before {
+    width: 18px !important;
+    height: 18px !important;
   }
 
-  .navbar__items--right .header-github-link svg,
-  .navbar__items--right .header-github-link [class*="iconExternalLink"] {
+  .navbar__inner .header-github-link svg,
+  .navbar__inner .header-github-link [class*="iconExternalLink"] {
     display: none !important;
   }
 
-  .navbar__items--right [class*="toggle_"],
-  .navbar__items--right [class*="colorModeToggle"],
-  .navbar__items--right [class*="toggleButton"] {
+  .navbar__inner [class*="colorModeToggle"] {
+    order: 30 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 2.2rem !important;
-    height: 2.2rem !important;
-    min-width: 2.2rem !important;
+  }
+
+  .navbar__inner [class*="toggle_"],
+  .navbar__inner [class*="toggleButton"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
     padding: 0 !important;
     opacity: 1 !important;
     visibility: visible !important;
   }
 
   .navbar__toggle {
-    color: var(--ao-ink);
-    order: 999;
-    margin-left: auto;
-  }
-
-  .navbar__items:not(.navbar__items--right) > .navbar__item:not(.navbar__brand) {
-    display: none !important;
+    order: 40 !important;
+    margin: 0 !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid var(--ao-line) !important;
+    border-radius: 6px !important;
+    background-color: var(--ao-panel) !important;
+    color: var(--ao-ink) !important;
+    flex-shrink: 0 !important;
   }
 
   .navbar-sidebar__backdrop {
@@ -647,6 +725,99 @@ article h3 {
   .navbar .dropdown__menu {
     max-height: none;
     overflow: visible;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar__inner {
+    padding: 0 10px !important;
+    gap: 5px !important;
+  }
+
+  .navbar__inner .header-github-link {
+    display: none !important;
+  }
+
+  .navbar__inner .navbar__logo,
+  .navbar__inner .navbar__logo img {
+    width: 128px !important;
+    height: 32px !important;
+  }
+
+  .navbar__inner .navbar__title {
+    margin-left: -37px !important;
+    font-size: 15px !important;
+  }
+
+  .navbar__inner [class*="navbarSearchContainer"],
+  .navbar__inner .navbar__search,
+  .navbar__inner [class*="searchBar"],
+  .navbar__inner [class*="searchBarContainer"] {
+    min-width: 0 !important;
+    flex-shrink: 1 !important;
+  }
+
+  .navbar__inner .navbar__search-input,
+  .navbar__inner [class*="searchBar"] input,
+  .navbar__inner .DocSearch-Button {
+    width: clamp(84px, 24vw, 114px) !important;
+    max-width: clamp(84px, 24vw, 114px) !important;
+    min-width: 0 !important;
+    padding-left: 26px !important;
+    padding-right: 6px !important;
+  }
+
+  .navbar__inner [class*="toggle_"],
+  .navbar__inner [class*="toggleButton"] {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+  }
+
+  .navbar__toggle {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+  }
+}
+
+@media (max-width: 359px) {
+  .navbar__inner {
+    padding: 0 8px !important;
+    gap: 4px !important;
+  }
+
+  .navbar__inner .navbar__logo,
+  .navbar__inner .navbar__logo img {
+    width: 116px !important;
+    height: 29px !important;
+  }
+
+  .navbar__inner .navbar__title {
+    margin-left: -33px !important;
+    font-size: 14px !important;
+  }
+
+  .navbar__inner .navbar__search-input,
+  .navbar__inner [class*="searchBar"] input,
+  .navbar__inner .DocSearch-Button {
+    width: 74px !important;
+    max-width: 74px !important;
+    padding-left: 23px !important;
+    padding-right: 5px !important;
+  }
+
+  .navbar__inner [class*="toggle_"],
+  .navbar__inner [class*="toggleButton"] {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+  }
+
+  .navbar__toggle {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
   }
 }
 
@@ -1478,7 +1649,7 @@ article h3 {
   margin: 0;
   font-size: 18px;
   line-height: 1.6;
-  color: var(--ao-quiet);
+  color: var(--ao-lead-ink);
 }
 
 .ao-task-group {
@@ -1647,10 +1818,65 @@ article h3 {
   color: var(--ao-ink);
 }
 
-[data-theme='dark'] .menu__link--sublist-caret::after,
-[data-theme='dark'] .menu__caret::before {
-  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23c3ccdb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>') 50% / 1.15rem 1.15rem no-repeat !important;
+/* Zero chevron arrows: crisp 20x20 [+] / [−] monospace keycaps on sidebar categories & mobile TOC */
+.menu__caret {
+  padding: 0 0.45rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.menu__caret::before,
+.menu__link--sublist-caret::after,
+[class*="tocCollapsibleButton"]::after {
+  background: none !important;
+  background-color: var(--ao-raised) !important;
   filter: none !important;
+  transform: none !important;
+  transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  border-radius: 4px !important;
+  border: 1px solid var(--ao-edge) !important;
+  color: var(--ao-ink) !important;
+  font-family: var(--ifm-font-family-monospace) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  opacity: 1 !important;
+}
+
+.menu__list-item--collapsed > .menu__list-item-collapsible > .menu__caret::before,
+.menu__list-item--collapsed > .menu__list-item-collapsible > .menu__link--sublist-caret::after,
+.menu__list-item--collapsed > .menu__link--sublist-caret::after,
+.menu__caret[aria-expanded='false']::before,
+.menu__link--sublist-caret[aria-expanded='false']::after,
+[class*="tocCollapsibleButton"]:not([class*="Expanded"])::after {
+  content: '+' !important;
+  transform: none !important;
+}
+
+.menu__list-item:not(.menu__list-item--collapsed) > .menu__list-item-collapsible > .menu__caret::before,
+.menu__list-item:not(.menu__list-item--collapsed) > .menu__list-item-collapsible > .menu__link--sublist-caret::after,
+.menu__list-item:not(.menu__list-item--collapsed) > .menu__link--sublist-caret::after,
+.menu__caret[aria-expanded='true']::before,
+.menu__link--sublist-caret[aria-expanded='true']::after,
+[class*="tocCollapsibleButtonExpanded"]::after {
+  content: '\2212' !important;
+  transform: none !important;
+  color: var(--ao-accent) !important;
+  border-color: var(--ao-accent) !important;
+}
+
+.menu__caret:hover::before,
+.menu__link--sublist-caret:hover::after,
+[class*="tocCollapsibleButton"]:hover::after {
+  border-color: var(--ao-accent) !important;
+  color: var(--ao-accent) !important;
 }
 
 /* -- Code blocks & inline code -------------------------------------------- */
@@ -1695,62 +1921,114 @@ pre {
 }
 
 /* -- Details / summary folds ("How this was measured") -------------------- */
+article details,
 .markdown details,
+details[class*="details_"],
 details.ao-fold {
-  margin: 1.25rem 0;
+  margin: 1.25rem 0 !important;
   background-color: var(--ao-panel) !important;
   border: 1px solid var(--ao-line) !important;
-  border-radius: 8px;
-  padding: 0;
+  border-left: 1px solid var(--ao-line) !important;
+  border-radius: 8px !important;
+  padding: 0 !important;
   box-shadow: none !important;
+  --docusaurus-details-decoration-color: transparent !important;
 }
 
+article details > summary,
 .markdown details > summary,
+details[class*="details_"] > summary,
 details.ao-fold > summary {
-  padding: 12px 16px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--ao-ink);
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 12px 16px !important;
+  padding-left: 16px !important;
+  position: relative !important;
+  list-style: none !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.45 !important;
+  color: var(--ao-ink) !important;
+  cursor: pointer !important;
 }
 
+article details > summary::-webkit-details-marker,
 .markdown details > summary::-webkit-details-marker,
+details[class*="details_"] > summary::-webkit-details-marker,
 details.ao-fold > summary::-webkit-details-marker {
-  display: none;
+  display: none !important;
 }
 
+article details > summary::after,
+.markdown details > summary::after,
+details[class*="details_"] > summary::after,
+details.ao-fold > summary::after {
+  content: none !important;
+}
+
+article details > summary::before,
 .markdown details > summary::before,
+details[class*="details_"] > summary::before,
 details.ao-fold > summary::before {
-  content: '+';
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ao-accent);
-  border: 1px solid var(--ao-line);
-  border-radius: 4px;
-  background-color: var(--ao-raised);
-  flex-shrink: 0;
+  content: '+' !important;
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  transition: border-color 120ms ease, color 120ms ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  margin: 0 !important;
+  border: 1px solid var(--ao-edge) !important;
+  border-style: solid !important;
+  border-width: 1px !important;
+  border-radius: 4px !important;
+  background-color: var(--ao-raised) !important;
+  color: var(--ao-ink) !important;
+  font-family: var(--ifm-font-family-monospace) !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  opacity: 1 !important;
+  flex-shrink: 0 !important;
 }
 
-.markdown details[open] > summary::before,
+article details[data-collapsed='false'] > summary::before,
+.markdown details[data-collapsed='false'] > summary::before,
+details[class*="details_"][data-collapsed='false'] > summary::before,
+article details[open]:not([data-collapsed='true']) > summary::before,
+.markdown details[open]:not([data-collapsed='true']) > summary::before,
+details[class*="details_"][open]:not([data-collapsed='true']) > summary::before,
 details.ao-fold[open] > summary::before {
-  content: '\2212';
+  content: '\2212' !important;
+  transform: none !important;
+  color: var(--ao-accent) !important;
+  border-color: var(--ao-accent) !important;
 }
 
-.markdown details[open] > summary,
+article details[data-collapsed='false'] > summary,
+.markdown details[data-collapsed='false'] > summary,
+details[class*="details_"][data-collapsed='false'] > summary,
+article details[open]:not([data-collapsed='true']) > summary,
+.markdown details[open]:not([data-collapsed='true']) > summary,
+details[class*="details_"][open]:not([data-collapsed='true']) > summary,
 details.ao-fold[open] > summary {
-  border-bottom: 1px solid var(--ao-line);
-  background-color: var(--ao-raised);
+  border-bottom: 1px solid var(--ao-line) !important;
+  background-color: var(--ao-raised) !important;
+  border-radius: 7px 7px 0 0 !important;
+}
+
+article details [class*="collapsibleContent"],
+.markdown details [class*="collapsibleContent"],
+details[class*="details_"] [class*="collapsibleContent"] {
+  border-top: 0 !important;
+  margin-top: 0 !important;
+  padding-top: 14px !important;
+  padding-bottom: 14px !important;
 }
 
 .markdown details > :not(summary) {
@@ -1758,28 +2036,40 @@ details.ao-fold[open] > summary {
   margin-right: 16px;
 }
 
-.markdown details > :nth-child(2) {
+.markdown details > :nth-child(2):not([class*="collapsibleContent"]) {
   margin-top: 14px;
 }
 
-.markdown details > :last-child {
+.markdown details > :last-child:not([class*="collapsibleContent"]) {
   margin-bottom: 14px;
 }
 
-/* -- Tables (15px, sentence case, clean 1px hairlines) -------------------- */
+/* -- Tables (15px, horizontal rules, tabular numerals, preserved ---: right align) */
 table {
   display: table;
   width: 100%;
   border-collapse: collapse;
   font-size: 15px;
   line-height: 1.45;
+  font-variant-numeric: tabular-nums;
 }
 
 .markdown table {
   display: block;
+  width: fit-content;
+  max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  max-width: 100%;
+  border: 1px solid var(--ao-line);
+  border-radius: 8px;
+  background-color: var(--ao-panel);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.markdown table tr {
+  background-color: transparent !important;
+  border: 0 !important;
 }
 
 th {
@@ -1787,22 +2077,53 @@ th {
   text-align: left;
   color: var(--ao-ink);
   background-color: var(--ao-raised);
-  border: 1px solid var(--ao-line);
-  padding: 10px 12px;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 1px solid var(--ao-line);
+  padding: 10px 14px;
   font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 
 td {
   color: var(--ao-ink);
-  border: 1px solid var(--ao-line);
-  padding: 9px 12px;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 1px solid var(--ao-line);
+  padding: 9px 14px;
   font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.markdown th,
+.markdown td {
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid var(--ao-line) !important;
+}
+
+.markdown tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+th[align='right'],
+td[align='right'] {
+  text-align: right;
+}
+
+th[align='center'],
+td[align='center'] {
+  text-align: center;
 }
 
 tbody tr:nth-child(even) {
   background-color: transparent;
 }
 
+.markdown tbody tr:hover td,
 tbody tr:hover {
   background-color: var(--ao-raised);
 }
@@ -1846,6 +2167,26 @@ tbody tr:hover {
   color: var(--ao-quiet);
 }
 
+.breadcrumbs__item--active .breadcrumbs__link {
+  color: var(--ao-ink) !important;
+  background-color: var(--ao-raised) !important;
+  font-weight: 500;
+}
+
+.breadcrumbs__item:not(:last-child)::after {
+  background: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+  content: '/' !important;
+  color: var(--ao-quiet) !important;
+  margin: 0 0.45rem !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  width: auto !important;
+  height: auto !important;
+  vertical-align: middle;
+}
+
 .pagination-nav__link {
   border: 1px solid var(--ao-line);
   background-color: var(--ao-panel);
@@ -1872,6 +2213,29 @@ tbody tr:hover {
   border-radius: 4px !important;
   font-size: 15px !important;
   transition: border-color 120ms ease;
+}
+
+.navbar__search-input::placeholder,
+[class*="searchBar"] input::placeholder,
+.DocSearch-Button-Placeholder {
+  color: var(--ao-quiet) !important;
+  opacity: 1 !important;
+}
+
+kbd[class*="searchHint"],
+.navbar kbd,
+.DocSearch-Button-Key {
+  color: var(--ao-ink) !important;
+  background-color: var(--ao-raised) !important;
+  border: 1px solid var(--ao-edge) !important;
+  box-shadow: none !important;
+  border-radius: 4px !important;
+  font-family: var(--ifm-font-family-monospace) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  padding: 1px 5px !important;
+  opacity: 1 !important;
 }
 
 .DocSearch-Button:hover,

@@ -15,7 +15,7 @@ const twilightLightTheme: DocsPrismTheme = {
     { types: ['punctuation'], style: { color: '#262338' } },
     { types: ['keyword', 'tag', 'atrule', 'selector'], style: { color: '#4635c7', fontWeight: '500' } },
     { types: ['string', 'attr-value', 'char', 'inserted', 'regex'], style: { color: '#005a52' } },
-    { types: ['function', 'function-variable', 'method'], style: { color: '#2e1a8a' } },
+    { types: ['function', 'function-variable', 'method'], style: { color: '#28157d' } },
     { types: ['class-name', 'maybe-class-name', 'constant', 'symbol', 'variable'], style: { color: '#7c2d12' } },
     { types: ['property', 'property-access', 'literal-property', 'attr-name', 'parameter'], style: { color: '#1e3a8a' } },
     { types: ['number', 'boolean'], style: { color: '#7c2d12' } },
@@ -145,7 +145,8 @@ const SITE_DESCRIPTION =
   'Docs for AgentOS, the open-source TypeScript runtime for AI agents. Install it, run a first agent, then add memory, guardrails, tools and teams.';
 
 const config = (): Config => ({
-  title: 'AgentOS Docs: Build AI Agents in TypeScript',
+  title: 'AgentOS Docs',
+  titleDelimiter: '|',
   tagline: SITE_DESCRIPTION,
   favicon: 'img/favicon.ico',
   url: 'https://docs.agentos.sh',
@@ -592,70 +593,34 @@ const config = (): Config => ({
       },
       items: [
         {
-          type: 'dropdown',
-          label: 'Guides',
-          position: 'left',
           to: '/getting-started',
-          items: [
-            { label: 'Getting Started', to: '/getting-started' },
-            { label: 'High-Level API', to: '/getting-started/high-level-api' },
-            { label: 'Examples Cookbook', to: '/getting-started/examples' },
-            { label: 'Persistent Personas (SOUL.md)', to: '/features/personas' },
-            { label: 'Anti-Gaslighting Guardrail', to: '/features/premise-contradiction-guardrail' },
-            { label: 'Memory System', to: '/features/cognitive-memory' },
-            { label: 'HEXACO Personality', to: '/features/hexaco-personality' },
-            { label: 'Adaptive Prompt Intelligence', to: '/features/adaptive-prompt-intelligence' },
-            { label: 'RAG & Vector Storage', to: '/features/rag-memory' },
-            { label: 'Vector Scaling', to: '/features/sql-storage' },
-            { label: 'Text Processing & Search', to: '/text' },
-            { label: 'Guardrails Overview', to: '/features/guardrails' },
-            { label: 'GUARDS.md Standard', to: '/guards' },
-            { label: 'Human-in-the-Loop (HITL)', to: '/features/human-in-the-loop' },
-            { label: 'PII Redaction & PHI Scrubbing', to: '/features/pii-redaction' },
-            { label: 'Voice Pipeline', to: '/features/voice-pipeline' },
-            { label: 'Agency API', to: '/features/agency-api' },
-            { label: 'Emergent Capabilities', to: '/features/emergent-capabilities' },
-            { label: 'Extensions', to: '/extensions' },
-            { label: 'Skills', to: '/skills' },
-            { label: 'System Architecture', to: '/architecture/system-architecture' },
-            { label: 'GMIs', to: '/architecture/gmi' },
-            { label: 'GMI vs agent: the study', to: '/benchmarks/gmi-vs-agent' },
-            { label: 'Tool Calling', to: '/architecture/tool-calling-and-loading' },
-            { label: 'Capability Discovery', to: '/features/capability-discovery' },
-            { label: 'All Guides & Docs', type: 'docSidebar', sidebarId: 'guideSidebar' },
-          ],
+          label: 'Guides',
+          position: 'left' as const,
         },
         {
-          type: 'dropdown',
-          label: 'GMIs',
-          position: 'left',
           to: '/architecture/gmi',
-          className: 'navbar-collapse-lg',
-          items: [
-            { label: 'What a GMI is', to: '/architecture/gmi' },
-            { label: 'Persistent Personas (SOUL.md)', to: '/features/personas' },
-            { label: 'Anti-Gaslighting Guardrail', to: '/features/premise-contradiction-guardrail' },
-            { label: 'Benchmarks Overview', to: '/benchmarks' },
-            { label: 'Anti-Gaslighting Benchmarks', to: '/benchmarks/anti-gaslighting' },
-            { label: 'Persona Continuity & Sizing', to: '/benchmarks/personas' },
-            { label: 'Memory Benchmarks (LongMemEval)', to: '/benchmarks/memory' },
-            { label: 'GMI vs agent: the study', to: '/benchmarks/gmi-vs-agent' },
-          ],
+          label: 'GMIs',
+          position: 'left' as const,
         },
         {
-          type: 'dropdown',
-          label: 'Guardrails',
-          position: 'left',
           to: '/features/premise-contradiction-guardrail',
-          items: [
-            { label: 'Premise Contradiction Guardrail', to: '/features/premise-contradiction-guardrail' },
-            { label: 'GUARDS.md Standard', to: '/guards' },
-            { label: 'Streaming PII & Secret Redaction', to: '/features/pii-redaction' },
-            { label: 'Guardrails Overview', to: '/features/guardrails' },
-            { label: 'Guardrails Architecture', to: '/features/guardrails-architecture' },
-            { label: 'Citation Verification', to: '/features/citation-verification' },
-          ],
+          label: 'Guardrails',
+          position: 'left' as const,
         },
+        {
+          to: '/benchmarks',
+          label: 'Benchmarks',
+          position: 'left' as const,
+        },
+        ...(!guidesOnly
+          ? [
+              {
+                to: '/api/',
+                position: 'left' as const,
+                label: 'API',
+              },
+            ]
+          : []),
         {
           type: 'dropdown',
           label: 'Paracosm',
@@ -676,26 +641,13 @@ const config = (): Config => ({
           ],
         },
         {
-          to: '/benchmarks',
-          label: 'Benchmarks',
-          position: 'left' as const,
-        },
-        ...(!guidesOnly
-          ? [
-              {
-                to: '/api/',
-                position: 'left' as const,
-                label: 'API',
-              },
-            ]
-          : []),
-        {
           type: 'dropdown',
           label: 'More',
           position: 'right',
           className: 'navbar-collapse-md',
           items: [
             { href: 'https://agentos.sh/en', label: 'AgentOS.sh' },
+            { href: 'https://guards.md/', label: 'GUARDS.md' },
             ...(!guidesOnly
               ? [
                   {
@@ -733,6 +685,9 @@ const config = (): Config => ({
             { label: 'Examples', to: '/getting-started/examples' },
             { label: 'Architecture', to: '/architecture/system-architecture' },
             { label: 'Feature Guides', to: '/getting-started/documentation-index' },
+            { label: 'Skills', to: '/skills' },
+            { label: 'Extensions', to: '/extensions' },
+            { label: 'Text Processing & Search', to: '/text' },
             { label: 'Paracosm Guide', to: '/features/paracosm' },
             digitalTwinGuideNavItem('Digital Twin API Guide'),
             ...(!guidesOnly
