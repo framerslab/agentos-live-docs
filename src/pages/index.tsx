@@ -116,12 +116,12 @@ function hexPoints(cx: number, cy: number, r: number): string {
 }
 
 const ORBITAL_NODES = [
-  { id: 'redactor', label: 'Stream Redactor', cx: 110.0, cy: 50.0, lx: 110, ly: 29, cls: 'ao-orb-hex', dot: '#a5b4fc' },
-  { id: 'forge', label: 'Forge', cx: 165.4, cy: 82.0, lx: 193, ly: 71, cls: 'ao-orb-hex', dot: '#a5b4fc' },
-  { id: 'voice', label: 'Voice', cx: 165.4, cy: 146.0, lx: 193, ly: 161, cls: 'ao-orb-hex', dot: '#a5b4fc' },
-  { id: 'specialists', label: 'Specialists', cx: 110.0, cy: 178.0, lx: 110, ly: 204, cls: 'ao-orb-hex', dot: '#a5b4fc' },
-  { id: 'guardrails', label: 'Guardrails', cx: 54.6, cy: 146.0, lx: 38, ly: 170, cls: 'ao-orb-hex-interrupt', dot: '#ff6b8a' },
-  { id: 'memory', label: 'Memory', cx: 54.6, cy: 82.0, lx: 33, ly: 63, cls: 'ao-orb-hex-active', dot: '#47e9ff' },
+  { id: 'redactor', label: 'Stream Redactor', cx: 110.0, cy: 50.0, lx: 110, ly: 29, cls: 'ao-orb-hex', dotCls: 'ao-orb-dot' },
+  { id: 'forge', label: 'Forge', cx: 165.4, cy: 82.0, lx: 193, ly: 71, cls: 'ao-orb-hex', dotCls: 'ao-orb-dot' },
+  { id: 'voice', label: 'Voice', cx: 165.4, cy: 146.0, lx: 193, ly: 161, cls: 'ao-orb-hex', dotCls: 'ao-orb-dot' },
+  { id: 'specialists', label: 'Specialists', cx: 110.0, cy: 178.0, lx: 110, ly: 204, cls: 'ao-orb-hex', dotCls: 'ao-orb-dot' },
+  { id: 'guardrails', label: 'Guardrails', cx: 54.6, cy: 146.0, lx: 38, ly: 170, cls: 'ao-orb-hex-interrupt', dotCls: 'ao-orb-dot-interrupt' },
+  { id: 'memory', label: 'Memory', cx: 54.6, cy: 82.0, lx: 33, ly: 63, cls: 'ao-orb-hex-active', dotCls: 'ao-orb-dot-active' },
 ] as const;
 
 function DocsOrbitalConstellation(): React.JSX.Element {
@@ -169,7 +169,7 @@ function DocsOrbitalConstellation(): React.JSX.Element {
           cy={146}
           r={15}
           fill="none"
-          stroke="#ff6b8a"
+          className="ao-orb-ring-interrupt"
           strokeWidth={1.25}
           strokeDasharray="3 2.5"
         />
@@ -178,7 +178,7 @@ function DocsOrbitalConstellation(): React.JSX.Element {
         {ORBITAL_NODES.map((n) => (
           <g key={n.id}>
             <polygon points={hexPoints(n.cx, n.cy, 10.5)} className={n.cls} />
-            <circle cx={n.cx} cy={n.cy} r={2.8} fill={n.dot} />
+            <circle cx={n.cx} cy={n.cy} r={2.8} className={n.dotCls} />
             <text x={n.lx} y={n.ly} textAnchor="middle">
               {n.label}
             </text>

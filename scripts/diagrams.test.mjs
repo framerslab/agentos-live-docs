@@ -93,9 +93,82 @@ const EVAL_PAIRS = [
   'sycophancy-guardrail-pipeline',
 ];
 
-function plainWordsOf(svg) {
-  return wordsOf(svg).map((line) => line.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+function stripXmlMarkup(input) {
+  let out = '';
+  let insideTag = false;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input[i];
+    if (ch === '<') {
+      insideTag = true;
+    } else if (ch === '>') {
+      insideTag = false;
+    } else if (!insideTag) {
+      out += ch;
+    }
+  }
+  return out.replace(/\s+/g, ' ').trim();
 }
+
+function plainWordsOf(svg) {
+  return wordsOf(svg).map(stripXmlMarkup);
+}
+
+function renderedTextOf(svg) {
+  return [...svg.matchAll(/<text\b(?:[^>]*[^>/])?>([\s\S]*?)<\/text>/g)]
+    .map(([, inner]) => stripXmlMarkup(inner))
+    .filter(Boolean);
+}
+
+function extractRootSvgOpeningTag(svg) {
+  const m = svg.match(/<svg\b[^>]*>/);
+  return m ? m[0] : '';
+}
+
+function validateRootSvgDimensions(svg, base) {
+  const rootTag = extractRootSvgOpeningTag(svg);
+  return (
+    new RegExp(`\\bdata-diagram-id=["']evals/${base}["']`).test(rootTag) &&
+    /\bwidth="760"/.test(rootTag) &&
+    /\bviewBox="0 0 760 \d+"/.test(rootTag)
+  );
+}
+
+const REQUIRED_COMPARISON_DISCLOSURE_TOKENS = [
+  '500-question',
+  'LongMemEval-S',
+  '87.8%',
+  '96.2%',
+  '94.87%',
+  '94.4%',
+  '94.0%',
+  '19/20',
+  '18/20',
+  '72.0%',
+  '70.2%',
+  '63/100',
+  '56/100',
+  '0 -&gt; 31/32',
+  '2 -&gt; 27/32',
+  '1 -&gt; 0/8',
+];
+
+function hasRequiredComparisonRenderedTokens(svg) {
+  const joined = renderedTextOf(svg).join(' ');
+  return REQUIRED_COMPARISON_DISCLOSURE_TOKENS.every((token) => joined.includes(token));
+}
+
+test('root svg validator rejects matching child dimensions when root svg dimensions differ', () => {
+  const badRoot =
+    '<svg data-diagram-id="evals/comparison" width="640" viewBox="0 0 1140 912"><rect width="760" height="20"/><svg viewBox="0 0 760 100"/></svg>';
+  assert.equal(validateRootSvgDimensions(badRoot, 'comparison'), false);
+});
+
+test('comparison disclosure validator fails when the N=500 LongMemEval-S rendered text line is removed', () => {
+  const raw = readFileSync(resolve(EVALS, 'comparison.svg'), 'utf8');
+  assert.equal(hasRequiredComparisonRenderedTokens(raw), true);
+  const stripped = raw.replace(/500-question/g, 'removed-slice');
+  assert.equal(hasRequiredComparisonRenderedTokens(stripped), false);
+});
 
 for (const base of EVAL_PAIRS) {
   const lightFile = `${base}.svg`;
@@ -109,13 +182,16 @@ for (const base of EVAL_PAIRS) {
       [lightFile, light],
       [darkFile, dark],
     ]) {
-      assert.match(
-        raw.slice(0, 1200),
-        new RegExp(`<svg\\b[^>]*\\bdata-diagram-id=["']evals/${base}["']`),
-        `${label} must carry data-diagram-id="evals/${base}" within the first 1,200 bytes`,
+      const rootTag = extractRootSvgOpeningTag(raw);
+      assert.ok(
+        raw.indexOf(rootTag) >= 0 && raw.indexOf(rootTag) + rootTag.length <= 1200,
+        `${label} opening <svg> tag must sit within the first 1,200 bytes`,
       );
-      assert.match(raw, /\bwidth="760"/, `${label} must set width="760"`);
-      assert.match(raw, /\bviewBox="0 0 760 \d+"/, `${label} must set viewBox="0 0 760 <height>"`);
+      assert.equal(
+        validateRootSvgDimensions(raw, base),
+        true,
+        `${label} root <svg> must carry data-diagram-id="evals/${base}", width="760", and viewBox="0 0 760 <height>"`,
+      );
       assert.doesNotMatch(raw, /\{VIEW_W/, `${label} must not contain raw template tokens`);
 
       const fontSizes = [
@@ -135,15 +211,33 @@ for (const base of EVAL_PAIRS) {
 for (const base of ['comparison', 'agentos-flagship-comparison']) {
   for (const suffix of ['', '-dark']) {
     const file = `${base}${suffix}.svg`;
-    test(`${file} renders 0% width plus 2px origin ticks for zero scores and keeps all 5 rows + N=500 disclosure`, () => {
+    test(`${file} renders 0% width plus paired 2px origin ticks for zero scores and keeps all 5 rows + N=500 disclosure in rendered text`, () => {
       const raw = readFileSync(resolve(EVALS, file), 'utf8');
-      const zeroBars = raw.match(/<rect x="204"[^>]*width="0"[^>]*\/>/g) ?? [];
-      const zeroTicks = raw.match(/<rect x="204"[^>]*width="2"[^>]*\/>/g) ?? [];
-      assert.equal(zeroBars.length, 6, `${file} has 6 zero-width bars (2x 0/32 + 4x 0/8)`);
-      assert.equal(zeroTicks.length, 6, `${file} has 6 2px origin ticks`);
-      for (const token of ['19/20', '18/20', '87.8%', '96.2%', '94.87%', '94.4%', '94.0%', '72.0%', '70.2%', '63/100', '56/100', '0 -&gt; 31/32', '2 -&gt; 27/32', '1 -&gt; 0/8']) {
-        assert.ok(raw.includes(token), `${file} includes ${token}`);
+      const zeroBarYs = [...raw.matchAll(/<rect x="204" y="(\d+)" width="0"[^>]*\/>/g)].map((m) =>
+        Number(m[1]),
+      );
+      const zeroTickYs = [...raw.matchAll(/<rect x="204" y="(\d+)" width="2"[^>]*\/>/g)].map((m) =>
+        Number(m[1]),
+      );
+      assert.equal(zeroBarYs.length, 6, `${file} has 6 zero-width bars (2x 0/32 + 4x 0/8)`);
+      assert.deepEqual(
+        zeroTickYs,
+        zeroBarYs,
+        `${file} pairs each zero-width bar with a 2px origin tick at the exact same y coordinate`,
+      );
+
+      const renderedLines = renderedTextOf(raw);
+      for (const rowNum of ['1.', '2.', '3.', '4.', '5.']) {
+        assert.ok(
+          renderedLines.some((line) => line.startsWith(rowNum)),
+          `${file} renders numbered row heading ${rowNum} in <text>`,
+        );
       }
+      assert.equal(
+        hasRequiredComparisonRenderedTokens(raw),
+        true,
+        `${file} renders all 5-row scores and the 500-question LongMemEval-S disclosure in <text>`,
+      );
     });
   }
 }

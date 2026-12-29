@@ -1329,6 +1329,38 @@ html:not(.plugin-pages) .footer > .container {
   stroke: #47e9ff;
 }
 
+.ao-orbital-svg .ao-orb-dot {
+  fill: #3730a3;
+}
+
+[data-theme='dark'] .ao-orbital-svg .ao-orb-dot {
+  fill: #a5b4fc;
+}
+
+.ao-orbital-svg .ao-orb-dot-active {
+  fill: #0e7490;
+}
+
+[data-theme='dark'] .ao-orbital-svg .ao-orb-dot-active {
+  fill: #47e9ff;
+}
+
+.ao-orbital-svg .ao-orb-dot-interrupt {
+  fill: #be123c;
+}
+
+[data-theme='dark'] .ao-orbital-svg .ao-orb-dot-interrupt {
+  fill: #ff6b8a;
+}
+
+.ao-orbital-svg .ao-orb-ring-interrupt {
+  stroke: #be123c;
+}
+
+[data-theme='dark'] .ao-orbital-svg .ao-orb-ring-interrupt {
+  stroke: #ff6b8a;
+}
+
 /* -- Right column: tabbed TypeScript + Output JSON panel ------------------ */
 .ao-code-panel {
   background-color: var(--ao-panel);
@@ -2428,6 +2460,8 @@ kbd[class*="searchHint"],
   background-color: var(--ao-ground) !important;
   border-top: 1px solid var(--ao-line);
   color: var(--ao-quiet);
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
 .footer__title {
