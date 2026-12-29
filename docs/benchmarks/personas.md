@@ -3,7 +3,7 @@ title: "AI Persona Memory Benchmark and GMI Cost Sizing"
 sidebar_label: "Persona Continuity & Sizing"
 sidebar_position: 1.3
 displayed_sidebar: "guideSidebar"
-description: "Tests whether AI personas recall facts when users reword the question: 43.8% for keyword search, 90.6% to 96.9% for GMI memory. Cost tiers start at ~$10/mo."
+description: "Can an AI persona recall a fact when the question is fully reworded? Keyword search found 43.8%, GMI memory 90.6% to 96.9%. With three monthly cost tiers."
 keywords:
   - persistent ai persona benchmark
   - gmi production sizing
@@ -12,34 +12,51 @@ keywords:
   - hexaco persona memory
 ---
 
-Users rarely repeat exact nouns from an earlier session: Someone might mention adopting a retired greyhound in Chat 1 and ask in Chat 2 how the new rescue pet handles loud family dinners, sharing zero content words with the original turn. Our multi-session persona benchmark measures whether a persistent AI persona recalls user-planted facts and its own character traits across a session reset under that reworded pressure. Across `16` personas on `gpt-4o-mini`, SQLite Keyword FTS5 recalled `100.0%` (`32/32`) of callbacks that reused a word or two and fell to `43.8%` (`14/32`) on zero-overlap paraphrases, while AgentOS Dense GMI memory recalled `90.6%` to `96.9%` (`29/32` to `31/32`).
+People often reword what they said before. Someone tells a persona in one chat that they adopted a retired greyhound, and in the next chat asks how the new rescue pet handles loud family dinners. The two messages share no content word. On fully reworded questions across `16` personas on `gpt-4o-mini`, keyword search recalled `43.8%` and AgentOS memory recalled `90.6%` to `96.9%`. ElizaOS and Mastra scored in the same range as AgentOS; the [benchmarks overview](/benchmarks) lists their counts.
 
 [Open-Source Persona Suite (`src/benchmarks/persona/`)](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona) · [Public Two-Card Fixture (`personaFixture.ts`)](https://github.com/framerslab/agentos-bench/blob/master/tests/helpers/personaFixture.ts) · [Engineering Guide (`agentos.sh`)](https://agentos.sh/blog/ai-persona-continuity-paraphrase-recall-benchmark/) · [Research Study (`frame.dev`)](https://frame.dev/blog/evaluating-multi-session-ai-persona-continuity)
 
-Each run evaluates `16` persistent personas across two 8-turn sessions (`256` live turns per system with short-term context cleared between sessions, plus `96` scored recall probes split evenly across `32` lexical callbacks, `32` zero-overlap paraphrases, and `32` persona-fact questions). Before any model call runs, an automated pre-flight check strips common stop words and target answer phrases to verify that every paraphrase probe shares zero content words with the planting turn. Replies are then stripped of runtime markers and graded independently by blind OpenAI and Anthropic judges (`0` marker leaks across `1,464` graded items). We publish the Apache-2.0 runner and a two-card sample fixture on GitHub while keeping the `16` evaluated persona cards private off GitHub to prevent prompt tuning and training contamination.
+Each run evaluates `16` persistent personas across two 8-turn sessions with the short-term context cleared between them, then scores `96` recall questions. We publish the Apache-2.0 runner and a two-card sample fixture on GitHub while keeping the `16` evaluated persona cards private off GitHub to prevent prompt tuning and training contamination.
+
+<details>
+<summary>How this was measured (intervals, judges, and JSON receipts)</summary>
+
+- **Protocol & zero-overlap verification:** Each system runs `256` live turns (`16` personas × two 8-turn sessions) plus `96` scored recall probes (`32` lexical callbacks, `32` zero-overlap paraphrases, and `32` persona-fact questions). Before any model call runs, an automated check (`pnpm bench persona check`) strips common stop words and target answer phrases to confirm that every paraphrase probe shares zero content words with the planting turn.
+- **95% Wilson recall intervals:** Across all `96` probes, Guarded GMI scored `94/96` (`97.9%`, 95% Wilson CI `[92.7%, 99.4%]`) on both judges in the two-stage ablation and `94–95/96` (`97.9%–99.0%`, `[92.7%, 99.8%]`) in the 4-vendor run; `Plain agent() + Dense Vector RAG` scored `92/96` (`95.8%`, `[89.8%, 98.4%]`); and `Plain agent() + Keyword FTS5` scored `60/96` (`62.5%`, `[52.5%, 71.5%]`). On the `32` zero-overlap paraphrases alone, Guarded GMI scored `30/32` (`93.8%`, `[79.9%, 98.3%]`) to `31/32` (`96.9%`, `[84.3%, 99.4%]`) versus `14/32` (`43.8%`, `[28.2%, 60.7%]`) for keyword search.
+- **Blind judge scope:** The 16-persona ablation (`persona-anti-gaslighting-ablation.json`) and 4-vendor comparison (`persona-vendor-anti-gaslighting-head2head.json`) were graded independently by blind OpenAI (`gpt-6.2-sol` / `gpt-6.3-astra`) and Anthropic (`claude-sonnet-5-5`) judges (`0` marker leaks across `1,464` graded items per judge; recall `kappa = 0.985` on the 4-vendor run). The 4-arm retrieval ladder (`dense-rag-vs-guarded-gmi.json`, supplying the `Plain agent() + Keyword FTS5` and `Plain agent() + Dense Vector RAG` rows) was graded by a single blind OpenAI judge (`gpt-6.2-sol`, `713` graded items).
+
+</details>
 
 ## Keyword search vs. dense memory on reworded questions {#multi-session-persona-paraphrase-gap}
 
-Keyword search (`FTS5`) answers reliably when a user repeats a noun from an earlier session and drops `56.2` percentage points when the callback shares zero content words with the original turn. Dense Generalized Mind Instance (GMI) memory drops `3.1` to `9.4` points across the same reworded probes:
+Keyword search answers reliably when a user repeats a noun from an earlier session. Its recall drops `56.2` points when the question shares no content word with the original turn, while dense Generalized Mind Instance (GMI) memory drops `3.1` to `9.4` points across the same reworded probes:
 
-![The Paraphrase Recall Gap on multi-session personas: Both Keyword FTS5 and Dense GMI reach 100% lexical recall, while on zero-overlap paraphrased queries Keyword FTS5 falls to 43.8% (a 56.2-point drop) and Dense GMI holds 90.6% to 96.9% recall across cue-stratified 16-persona runs.](/img/evals/persona-paraphrase-gap.svg)
+![The Paraphrase Recall Gap on multi-session personas: Both keyword search and Dense GMI reach 100% lexical recall, while on zero-overlap paraphrased queries keyword search falls to 43.8% (a 56.2-point drop) and Dense GMI holds 90.6% to 96.9% recall across cue-stratified 16-persona runs.](/img/evals/persona-paraphrase-gap.svg)
 
 | Memory Configuration (`16` Personas · `gpt-4o-mini`) | Lexical Callbacks (`32`) | Zero-Overlap Paraphrases (`32`) | Persona-Fact Probes (`32`) | All `96` Probes | Result File |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Plain `agent()` + Keyword FTS5 | `100.0%` (`32/32`) | `43.8%` (`14/32`) | `43.8%` (`14/32`) | `62.5%` (`60/96`) | [4-arm ladder](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json) |
+| Plain `agent()` + Keyword FTS5 (single judge) | `100.0%` (`32/32`) | `43.8%` (`14/32`) | `43.8%` (`14/32`) | `62.5%` (`60/96`) | [4-arm ladder](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json) |
+| Plain `agent()` + Dense Vector RAG (single judge) | unreported | `93.8%` (`30/32`) | unreported | `95.8%` (`92/96`) | [4-arm ladder](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json) |
 | Dense GMI, unguarded (two-stage baseline) | `100.0%` (`32/32`) | `90.6%` (`29/32`) | `96.9%` (`31/32`) | `95.8%` OpenAI / `96.9%` Claude (`92-93/96`) | [Ablation](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json) |
 | **Guarded GMI, two-stage (default-ON)** | **`100.0%` (`32/32`)** | **`93.8%` (`30/32`)** | **`100.0%` (`32/32`)** | **`97.9%` (`94/96` both judges)** | [Ablation](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json) |
 | Dense GMI, unguarded (earlier baseline) | `100.0%` (`32/32`) | `96.9%` (`31/32`) | `100.0%` (`32/32`) | `99.0%` (`95/96`) | [Ablation](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json) |
-| Guarded GMI, earlier single-stage* | n/a | n/a | `96.9%` (`31/32`) | `94.8%` (`91/96`) | [Ablation](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json) |
+| Guarded GMI, earlier single-stage* | unreported | unreported | `96.9%` (`31/32`) | `94.8%` (`91/96`) | [Ablation](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json) |
 | **Guarded GMI (4-vendor cross-session run)** | **`100.0%` (`32/32`)** | **`96.9%` (`31/32`)** | **`96.9%` (`31/32`)** | **`97.9%` OpenAI / `99.0%` Claude (`94-95/96`)** | [4-vendor run](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json) |
 
 *\*The `96` probes split into `64` user callbacks (`32` lexical and `32` zero-overlap paraphrases, with `48` across the session break and `16` same-session) plus `32` persona-fact questions across the two sessions. The earlier single-stage run logged `60/64` user callbacks overall (at least `28/32 = 87.5%` on paraphrases) without saving the lexical-versus-paraphrase split in its summary JSON.*
 
-For the controlled comparison between `gmi()` and `agent()`, see [GMI vs. `agent()` Study](/benchmarks/gmi-vs-agent), and for false-premise resistance on these same `16` personas, see [Anti-Gaslighting & Selectivity](/benchmarks/anti-gaslighting).
+In the single-judge (`gpt-6.2-sol`) 4-arm retrieval run, a plain `agent()` with dense vector search recalled `95.8%` (`92/96`) of the questions, close to guarded GMI at `96.9%` in that same run (though plain vector search rolled over on `32/32` false claims). For the plan of a controlled comparison between `gmi()` and `agent()` (study protocol only; no measured results published), see [GMI vs. `agent()` Study Plan](/benchmarks/gmi-vs-agent), and for false-premise resistance on these same `16` personas, see [Anti-Gaslighting & Selectivity](/benchmarks/anti-gaslighting).
 
 ## How much does it cost to run a persistent AI persona? {#production-sizing-ladder-choosing-the-right-gmi-budget}
 
-On `gpt-4o-mini` with `text-embedding-3-small`, a 16-turn multi-session GMI conversation measured `$0.0077` to `$0.0078` unguarded and `$0.0091` to `$0.0094` with `PremiseContradictionGuardrail` enabled (`~1,060` guarded 16-turn chats per `$10`). Local vector and FTS retrieval takes under `50 ms`, and the cue gate adds `$0` and under `0.1 ms` on ordinary turns. Each tier caps tool-loop spending with `maxSteps` and a calendar-day `SpendBudget` (the three tiers are summarized on [`agentos.sh/evals`](https://agentos.sh/evals/#sizing)):
+In our measured 16-turn GMI configuration on `gpt-4o-mini` with `text-embedding-3-small`, a conversation costs about `$0.0094` with `PremiseContradictionGuardrail` on and `$0.0078` with it off (`$0.0074` on `Plain agent() + Dense Vector RAG`, and `$0.0031` on stateless `Plain agent()`). Each tier below caps tool-loop spending with `maxSteps` and a calendar-day `SpendBudget` (matching the sizing ladder on [`agentos.sh/gmi/#sizing`](https://agentos.sh/gmi/#sizing)):
+
+<details>
+<summary>Per-conversation unit economics and JSON receipts</summary>
+
+- **Measured unit economics (`persona-anti-gaslighting-ablation.json`, `persona-vendor-anti-gaslighting-head2head.json`, & `dense-rag-vs-guarded-gmi.json`):** Across `16` personas on `gpt-4o-mini` with `text-embedding-3-small`, 16-turn GMI conversations measured `$0.0077` to `$0.0078` unguarded and `$0.0091` to `$0.0094` guarded (`~1,060` guarded 16-turn chats per `$10`), compared with `$0.0074` for `Plain agent() + Dense Vector RAG`, `$0.0064` for `Plain agent() + Keyword FTS5`, and `$0.0031` for stateless `Plain agent()`. Local SQLite vector and keyword retrieval runs in under `50 ms`, and the cue gate adds `$0` and under `0.1 ms` on ordinary turns.
+
+</details>
 
 | Tier | Monthly LLM & Embedding Spend | Approx. Monthly Volume | Typical Workloads | Cognition & Memory | Tool Loop (`maxSteps`) | Guardrails & Budget Enforcement |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -202,8 +219,8 @@ See [Defining & Loading Personas](/features/personas), [Soul Files & Markdown Me
 Reproduction receipts and runner source:
 
 - **Persona runner & shared-word check ([`src/benchmarks/persona/`](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona)):** Apache-2.0 persona evaluation runner, zero-overlap paraphrase validator (`pnpm bench persona check`), blind dual-judge packet emitter (`persona emit`), and the public two-card fixture ([`tests/helpers/personaFixture.ts`](https://github.com/framerslab/agentos-bench/blob/master/tests/helpers/personaFixture.ts))
-- [4-vendor persona recall results](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json): 16-persona (`256` live turns/system, `96` recall probes, `32` traps) blind dual-judge receipt across AgentOS Guarded GMI, Mastra Observational Memory, ElizaOS, and Mem0 (recall `kappa = 0.985`)
-- [Plain agent vs. vector RAG](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json): Four-arm 16-turn multi-session retrieval comparison (`Plain agent()`, `Keyword FTS5`, `Dense Vector RAG`, `Guarded GMI`) with lexical vs. paraphrased recall and per-conversation USD cost
+- [4-vendor persona recall results](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json): 16-persona (`256` live turns/system, `96` recall probes, `32` traps) blind dual-judge receipt across AgentOS Guarded GMI, Mastra Observational Memory, ElizaOS, and Mem0
+- [Plain agent vs. vector RAG](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json): Four-arm 16-turn multi-session retrieval comparison (`Plain agent()`, keyword search, `Dense Vector RAG`, `Guarded GMI`) with lexical vs. paraphrased recall and per-conversation USD cost
 - [Persona guard ablation](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json): 16-persona (`256` live turns, `96` recall probes, `32` false-premise traps) dual blind-judge recall, persona-fidelity, and anti-gaslighting receipt covering the default two-stage guard (`@framers/agentos@0.24.13`) and earlier single-stage guard (`@framers/agentos@0.24.4`)
 - [AI Persona Benchmark for Multi-Session Paraphrase Recall (`agentos.sh/blog`)](https://agentos.sh/blog/ai-persona-continuity-paraphrase-recall-benchmark/): Engineering walkthrough and `pnpm bench persona` reproduction commands
 - [Evaluating Multi-Session AI Persona Continuity (`frame.dev/blog`)](https://frame.dev/blog/evaluating-multi-session-ai-persona-continuity) and [Why AI Memory Stacks Fail False-Premise Sycophancy (`frame.dev/blog`)](https://frame.dev/blog/why-ai-memory-stacks-fail-false-premise-sycophancy): Research write-ups on Frame.dev covering zero-overlap paraphrase recall, blind dual-judge sealing, and false-premise sycophancy

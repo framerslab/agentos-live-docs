@@ -55,6 +55,7 @@ const THEMED_DIAGRAMS = new Set<string>([
 
 const THEMED_EVALS = new Set<string>([
   'agentos-flagship-comparison',
+  'comparison',
   'competitor-architecture-map',
   'gmi-vs-agent-cost-value',
   'longmemeval-pareto-scatter',

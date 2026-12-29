@@ -1,42 +1,41 @@
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
-import { existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
-import { fetchGithubStars, starsBadge } from './plugins/github-stars.js';
 import { landingCountsPlugin, remarkCookbookCounts } from './plugins/landing-counts.js';
 
 type DocsPrismTheme = NonNullable<Preset.ThemeConfig['prism']>['theme'];
 
-// WCAG AAA Twilight Neo Prism palettes (>= 7.4:1 light, >= 7.8:1 dark on both base & highlighted lines)
+// WCAG AAA Obsidian & Warm-Paper Prism palettes (>= 7.5:1 light, >= 8.2:1 dark)
 const twilightLightTheme: DocsPrismTheme = {
-  plain: { color: '#0f172a', backgroundColor: '#f8fafc' },
+  plain: { color: '#12161f', backgroundColor: '#ffffff' },
   styles: [
-    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: '#3f4d63', fontStyle: 'italic' } },
-    { types: ['punctuation'], style: { color: '#3f4d63' } },
+    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: '#475263', fontStyle: 'italic' } },
+    { types: ['punctuation'], style: { color: '#343d4b' } },
     { types: ['keyword', 'tag', 'atrule', 'selector'], style: { color: '#5b21b6', fontWeight: '500' } },
-    { types: ['string', 'attr-value', 'char', 'inserted', 'regex'], style: { color: '#064e3b' } },
-    { types: ['function', 'function-variable', 'method'], style: { color: '#0c4a6e' } },
-    { types: ['class-name', 'maybe-class-name', 'constant', 'symbol', 'variable'], style: { color: '#78350f' } },
+    { types: ['string', 'attr-value', 'char', 'inserted', 'regex'], style: { color: '#075c3a' } },
+    { types: ['function', 'function-variable', 'method'], style: { color: '#004d61' } },
+    { types: ['class-name', 'maybe-class-name', 'constant', 'symbol', 'variable'], style: { color: '#6b4100' } },
     { types: ['property', 'property-access', 'literal-property', 'attr-name', 'parameter'], style: { color: '#1e3a8a' } },
     { types: ['number', 'boolean'], style: { color: '#7c2d12' } },
-    { types: ['builtin', 'console', 'important', 'deleted'], style: { color: '#881337' } },
+    { types: ['builtin', 'console', 'important', 'deleted'], style: { color: '#97191c' } },
     { types: ['operator', 'arrow', 'entity', 'url'], style: { color: '#581c87' } },
   ],
 };
 
 const twilightDarkTheme: DocsPrismTheme = {
-  plain: { color: '#f1f5f9', backgroundColor: '#0b0f1d' },
+  plain: { color: '#f2f5fa', backgroundColor: '#0d111a' },
   styles: [
-    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: '#a5b4cc', fontStyle: 'italic' } },
-    { types: ['punctuation'], style: { color: '#a5b4cc' } },
-    { types: ['keyword', 'tag', 'atrule', 'selector'], style: { color: '#d8b4fe', fontWeight: '500' } },
-    { types: ['string', 'attr-value', 'char', 'inserted', 'regex'], style: { color: '#5eead4' } },
+    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: '#9fb0c7', fontStyle: 'italic' } },
+    { types: ['punctuation'], style: { color: '#c3ccdb' } },
+    { types: ['keyword', 'tag', 'atrule', 'selector'], style: { color: '#7dd3fc', fontWeight: '500' } },
+    { types: ['string', 'attr-value', 'char', 'inserted', 'regex'], style: { color: '#6ee7b7' } },
     { types: ['function', 'function-variable', 'method'], style: { color: '#38ebff' } },
     { types: ['class-name', 'maybe-class-name', 'constant', 'symbol', 'variable'], style: { color: '#fde047' } },
-    { types: ['property', 'property-access', 'literal-property', 'attr-name', 'parameter'], style: { color: '#7dd3fc' } },
-    { types: ['number', 'boolean'], style: { color: '#fdba74' } },
-    { types: ['builtin', 'console', 'important', 'deleted'], style: { color: '#fda4af' } },
-    { types: ['operator', 'arrow', 'entity', 'url'], style: { color: '#f0abfc' } },
+    { types: ['property', 'property-access', 'literal-property', 'attr-name', 'parameter'], style: { color: '#93c5fd' } },
+    { types: ['number', 'boolean'], style: { color: '#fcd34d' } },
+    { types: ['builtin', 'console', 'important', 'deleted'], style: { color: '#ff9a9a' } },
+    { types: ['operator', 'arrow', 'entity', 'url'], style: { color: '#c4b5fd' } },
   ],
 };
 
@@ -66,13 +65,8 @@ const digitalTwinGuideNavItem = (label: string) =>
     ? { label, to: '/features/paracosm-digital-twin' }
     : { label, href: 'https://docs.agentos.sh/features/paracosm-digital-twin' };
 
-// The star badge on the home page. plugins/github-stars.js reads the count from GitHub's API at
-// build time, with the GH_PAT token when CI passes one, so a visitor's browser never calls GitHub
-// and shields.io's unauthenticated rate limit never renders an "invalid" badge. When the read
-// fails, the badge names the repository and shows no count.
 async function buildConfig(): Promise<Config> {
-  const githubStars = await fetchGithubStars('framerslab/agentos', { token: process.env.GH_PAT });
-  return config(starsBadge('framerslab/agentos', githubStars));
+  return config();
 }
 
 // The cookbook counts on the documentation landing page. docs/index.md writes them as
@@ -86,19 +80,39 @@ const landingCounts = {
   examplesPage: resolve(__dirname, 'docs/getting-started/examples.md'),
 };
 
-const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
-  title: 'AgentOS Docs · Guides, API Reference, Recipes',
-  tagline:
-    'AgentOS documentation: getting started guides, full API reference, runtime recipes, extension catalog, and benchmark results for the open-source TypeScript AI agent runtime.',
+function readAgentosVersion(): string | null {
+  for (const candidate of [
+    resolve(__dirname, '../../packages/agentos/package.json'),
+    resolve(__dirname, '../packages/agentos/package.json'),
+  ]) {
+    try {
+      if (!existsSync(candidate)) continue;
+      const pkg = JSON.parse(readFileSync(candidate, 'utf8')) as { version?: unknown };
+      if (typeof pkg.version === 'string' && pkg.version.trim().length > 0) {
+        return pkg.version.trim();
+      }
+    } catch {
+      // Fall through to next candidate or null
+    }
+  }
+  return null;
+}
+
+const agentosVersion = readAgentosVersion();
+
+const SITE_DESCRIPTION =
+  'Docs for AgentOS, the open-source TypeScript runtime for AI agents. Install it, run a first agent, then add memory, guardrails, tools and teams.';
+
+const config = (): Config => ({
+  title: 'AgentOS Docs: Build AI Agents in TypeScript',
+  tagline: SITE_DESCRIPTION,
   favicon: 'img/favicon.ico',
   url: 'https://docs.agentos.sh',
   baseUrl: '/',
   organizationName: 'framerslab',
   projectName: 'agentos-live-docs',
   customFields: {
-    // The star badge buildConfig() made at build time. The home page reads it through
-    // useDocusaurusContext() and renders it as given.
-    githubStarsBadge,
+    agentosVersion,
   },
   onBrokenLinks: guidesOnly ? 'ignore' : strictDocs ? 'throw' : 'warn',
   clientModules: [
@@ -110,27 +124,6 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
   trailingSlash: false,
 
   headTags: [
-    // Google Fonts, moved out of the render-blocking @import that used to sit
-    // in src/css/custom.css. preconnect warms the DNS + TCP + TLS handshake to
-    // both font origins; the direct stylesheet <link> then fetches the font
-    // CSS in parallel with the page's own CSS instead of waterfalling behind
-    // it. Same families (Inter, JetBrains Mono), weights, and display=swap, so
-    // text rendering is unchanged — just paints sooner.
-    {
-      tagName: 'link',
-      attributes: { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-    },
-    {
-      tagName: 'link',
-      attributes: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' },
-    },
-    {
-      tagName: 'link',
-      attributes: {
-        rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap',
-      },
-    },
     {
       tagName: 'link',
       attributes: {
@@ -168,17 +161,9 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
     {
       tagName: 'meta',
       attributes: {
-        name: 'description',
-        content:
-          'AgentOS documentation — guides, tutorials, and TypeDoc API reference for building production AI agents with TypeScript. Graph orchestration, cognitive memory, RAG, guardrails, voice pipelines, and 15 LLM providers.',
-      },
-    },
-    {
-      tagName: 'meta',
-      attributes: {
         name: 'keywords',
         content:
-          'AgentOS, AI agent framework, TypeScript AI runtime, multi-agent orchestration, RAG memory, cognitive memory, AI guardrails, prompt injection defense, voice pipeline, LLM providers, agent runtime, AI SDK, open source AI, autonomous agents, agentic AI, agent extensions, agent skills, HEXACO personality, graph orchestration, workflow automation, LangGraph alternative, CrewAI alternative, build AI agents',
+          'AgentOS, AI agent framework, TypeScript AI runtime, multi-agent orchestration, RAG memory, cognitive memory, AI guardrails, premise contradiction guardrail, voice pipeline, LLM providers, agent runtime, AI SDK, open source AI, agent extensions, agent skills, HEXACO personality, graph orchestration, workflow automation, LangGraph alternative, Mastra alternative, Mem0 alternative',
       },
     },
     {
@@ -194,7 +179,7 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
     },
     {
       tagName: 'meta',
-      attributes: { name: 'author', content: 'Frame — https://frame.dev' },
+      attributes: { name: 'author', content: 'Framers Lab (https://frame.dev)' },
     },
     {
       tagName: 'script',
@@ -205,7 +190,7 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
         name: 'AgentOS Documentation',
         url: 'https://docs.agentos.sh',
         description:
-          'Official documentation for AgentOS — open-source TypeScript AI agent framework.',
+          'Official documentation for AgentOS, an open-source TypeScript AI agent runtime.',
         publisher: {
           '@type': 'Organization',
           name: 'Frame',
@@ -554,6 +539,7 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
 
   themeConfig: {
     image: 'img/og-image-v2.png',
+    metadata: [{ name: 'description', content: SITE_DESCRIPTION }],
     navbar: {
       title: '',
       logo: {
@@ -572,6 +558,8 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
           to: '/getting-started',
           items: [
             { label: 'Getting Started', to: '/getting-started' },
+            { label: 'High-Level API', to: '/getting-started/high-level-api' },
+            { label: 'Examples Cookbook', to: '/getting-started/examples' },
             { label: 'Persistent Personas (SOUL.md)', to: '/features/personas' },
             { label: 'Anti-Gaslighting Guardrail', to: '/features/premise-contradiction-guardrail' },
             { label: 'Memory System', to: '/features/cognitive-memory' },
@@ -581,29 +569,19 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
             { label: 'Vector Scaling', to: '/features/sql-storage' },
             { label: 'Text Processing & Search', to: '/text' },
             { label: 'Guardrails Overview', to: '/features/guardrails' },
+            { label: 'GUARDS.md Standard', to: '/guards' },
             { label: 'Human-in-the-Loop (HITL)', to: '/features/human-in-the-loop' },
             { label: 'PII Redaction & PHI Scrubbing', to: '/features/pii-redaction' },
             { label: 'Voice Pipeline', to: '/features/voice-pipeline' },
             { label: 'Agency API', to: '/features/agency-api' },
+            { label: 'Emergent Capabilities', to: '/features/emergent-capabilities' },
             { label: 'Extensions', to: '/extensions' },
             { label: 'Skills', to: '/skills' },
-            { label: 'Paracosm', to: '/features/paracosm' },
-            digitalTwinGuideNavItem('Digital Twin API Guide'),
-            {
-              label: '─── Architecture ───',
-              to: '/architecture/system-architecture',
-              className: 'dropdown-separator',
-            },
+            { label: 'System Architecture', to: '/architecture/system-architecture' },
             { label: 'GMIs', to: '/architecture/gmi' },
             { label: 'GMI vs agent: the study', to: '/benchmarks/gmi-vs-agent' },
-            { label: 'System Architecture', to: '/architecture/system-architecture' },
             { label: 'Tool Calling', to: '/architecture/tool-calling-and-loading' },
             { label: 'Capability Discovery', to: '/features/capability-discovery' },
-            {
-              label: '───────────',
-              to: '/getting-started',
-              className: 'dropdown-separator',
-            },
             { label: 'All Guides & Docs', type: 'docSidebar', sidebarId: 'guideSidebar' },
           ],
         },
@@ -625,6 +603,11 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
           ],
         },
         {
+          to: '/features/premise-contradiction-guardrail',
+          label: 'Guardrails',
+          position: 'left' as const,
+        },
+        {
           type: 'dropdown',
           label: 'Paracosm',
           position: 'left',
@@ -642,6 +625,11 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
             { label: 'HTTP & Platform API Docs', href: 'https://paracosm.agentos.sh/docs' },
             { label: 'Paracosm Landing & Live Simulator', href: 'https://paracosm.agentos.sh/' },
           ],
+        },
+        {
+          to: '/benchmarks',
+          label: 'Benchmarks',
+          position: 'left' as const,
         },
         ...(!guidesOnly
           ? [
@@ -741,7 +729,7 @@ const config = (githubStarsBadge: { src: string; alt: string }): Config => ({
           ],
         },
       ],
-      copyright: `Copyright \u00A9 ${new Date().getFullYear()} <a href="https://frame.dev" target="_blank" rel="noopener noreferrer" style="color: #00C896;">Framers Lab, Inc.</a>. Open source under Apache 2.0.<br/>Frame is a member of the <a href="https://deepgram.com/startup-program" target="_blank" rel="noopener noreferrer" style="color: #00C896;">Deepgram Startup Program</a>.`,
+      copyright: `Copyright \u00A9 ${new Date().getFullYear()} <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>. Open source under Apache-2.0.`,
     },
     prism: {
       theme: twilightLightTheme,
