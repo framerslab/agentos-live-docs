@@ -8,11 +8,11 @@
       font-variant-numeric: tabular-nums;
       font-size: 15px;
       font-weight: 600;
-      fill: #334155;
+      fill: #262338;
       text-anchor: middle;
     }
-    .cam .heading { font-size: 22px; font-weight: 700; fill: #0F172A; text-anchor: start; }
-    .cam .name { font-size: 16px; font-weight: 700; fill: #0F172A; text-anchor: start; }
+    .cam .heading { font-size: 21px; font-weight: 700; fill: #0B0A14; text-anchor: start; }
+    .cam .name { font-size: 16px; font-weight: 700; fill: #0B0A14; text-anchor: start; }
     .cam .violet { color: #5B21B6; }
     .cam .cyan { color: #0E7490; }
     .cam .rail, .cam .back, .cam .arrow, .cam .symbol {
@@ -23,15 +23,15 @@
       fill: none;
     }
     .cam .symbol { fill: #FFFFFF; }
-    .cam .back { stroke-width: 1.4; opacity: .25; }
+    .cam .back { stroke-width: 1.5; stroke: #6E685F; }
     .cam .arrow { stroke-width: 1.8; }
-    .cam .packet { fill: #0F172A; }
+    .cam .packet { fill: #0B0A14; }
     @media (prefers-reduced-motion: reduce) {
       .cam .packet { animation-play-state: paused; display: none; }
     }
   </style>
   <g class="cam">
-    <rect x=".75" y=".75" width="758.5" height="478.5" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x=".75" y=".75" width="758.5" height="478.5" rx="12" fill="#FFFFFF" stroke="#D5D0C5" stroke-width="1.5"/>
     <text class="heading" x="24" y="38">Six Agent Memory Architectures (Equal-Time Motion)</text>
 
     <!-- Each row uses the same 68-unit pitch, closed route and paced 8s clock.

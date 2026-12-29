@@ -6,15 +6,16 @@
     .mrj text {
       font-family: system-ui, Inter, -apple-system, "Segoe UI", sans-serif;
       font-variant-numeric: tabular-nums;
-      fill: #0F172A;
+      font-size: 15px;
+      fill: #0B0A14;
     }
-    .mrj .heading { font-size: 22px; font-weight: 700; }
-    .mrj .group { font-size: 15px; font-weight: 600; fill: #334155; }
+    .mrj .heading { font-size: 21px; font-weight: 700; }
+    .mrj .group { font-size: 15px; font-weight: 600; fill: #262338; }
     .mrj .label { font-size: 15px; font-weight: 600; }
     .mrj .metric { font-size: 20px; font-weight: 700; fill: currentColor; }
-    .mrj .note { font-size: 14px; font-weight: 500; fill: #334155; }
+    .mrj .note { font-size: 14.5px; font-weight: 500; fill: #262338; }
     .mrj .pulse {
-      stroke: #0F172A;
+      stroke: #0B0A14;
       stroke-dasharray: 9 91;
       opacity: .55;
       animation: mrj-sweep 2.8s linear infinite;
@@ -30,7 +31,7 @@
     }
   </style>
   <g class="mrj">
-    <rect x=".75" y=".75" width="758.5" height="358.5" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x=".75" y=".75" width="758.5" height="358.5" rx="12" fill="#FFFFFF" stroke="#D5D0C5" stroke-width="1.5"/>
     <text class="heading" x="24" y="38">Bounded Recall &amp; Accuracy Journey</text>
 
     <!-- The two braces mark different benchmarks and units. -->
@@ -38,13 +39,13 @@
       <text class="group" x="211" y="76">500-session latency</text>
       <text class="group" x="577" y="76">Unseen LongMemEval-S recall accuracy</text>
       <path d="M24 96 V89 H398 V96 M418 96 V89 H736 V96"
-            fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linejoin="round"/>
-      <path d="M408 105 V151 M408 189 V336" fill="none" stroke="#CBD5E1" stroke-dasharray="3 5" stroke-width="1.5"/>
+            fill="none" stroke="#57534E" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M408 105 V151 M408 189 V336" fill="none" stroke="#6E685F" stroke-dasharray="3 5" stroke-width="1.5"/>
     </g>
 
     <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
       <!-- Six leaves, three merges, then the common handoff. -->
-      <g stroke="#D97706">
+      <g stroke="#B45309">
         <path d="M38 110 H67 C80 110 76 122 91 122
                  M38 134 H67 C80 134 76 122 91 122
                  M38 158 H67 C80 158 76 170 91 170
@@ -61,27 +62,27 @@
           <circle cx="113" cy="122" r="8"/><circle cx="113" cy="170" r="8"/><circle cx="113" cy="218" r="8"/>
         </g>
       </g>
-      <g stroke="#0891B2">
+      <g stroke="#0E7490">
         <path d="M212 170 C239 170 240 150 273 150 H431 C462 150 460 170 490 170
                  M212 170 H490
                  M212 170 C239 170 240 190 273 190 H431 C462 190 460 170 490 170"/>
         <path class="pulse channel" pathLength="100" d="M212 170 C239 170 240 190 273 190 H431 C462 190 460 170 490 170"/>
       </g>
-      <path stroke="#059669" d="M490 170 H663"/>
+      <path stroke="#047857" d="M490 170 H663"/>
       <path class="pulse exit" pathLength="100" d="M490 170 H663"/>
-      <circle cx="212" cy="170" r="8" fill="#0F172A"/>
+      <circle cx="212" cy="170" r="8" fill="#0B0A14"/>
       <g fill="#FFFFFF" stroke-width="5">
-        <g stroke="#7C3AED">
+        <g stroke="#6D28D9">
           <circle cx="490" cy="170" r="32"/>
           <circle cx="490" cy="170" r="17" stroke-width="3.5"/>
         </g>
-        <g stroke="#059669">
+        <g stroke="#047857">
           <circle cx="663" cy="170" r="45"/>
           <circle cx="663" cy="170" r="28"/>
         </g>
       </g>
     </g>
-    <g class="packet" fill="#0F172A" aria-hidden="true">
+    <g class="packet" fill="#0B0A14" aria-hidden="true">
       <circle r="5" opacity="0">
         <animateMotion dur="5.6s" repeatCount="indefinite" calcMode="paced"
           path="M38 110 H67 C80 110 76 122 91 122 H132 C174 122 164 170 212 170 C239 170 240 150 273 150 H431 C462 150 460 170 490 170 H663"/>
