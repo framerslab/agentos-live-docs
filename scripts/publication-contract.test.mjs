@@ -496,3 +496,36 @@ test('guides-only sidebar omits the API reference category', () => {
     delete require.cache[require.resolve(sidebarsPath)];
   }
 });
+
+test('documentation page navigation aligns navbar rail, auto-collapses non-active categories, promotes core pillars, and unboxes TOC code pills', () => {
+  const docusaurusConfig = readFileSync(resolve(MONO_ROOT, 'apps/agentos-live-docs/docusaurus.config.ts'), 'utf8');
+  const customCss = readFileSync(resolve(MONO_ROOT, 'apps/agentos-live-docs/src/css/custom.css'), 'utf8');
+  const sidebarsPath = resolve(MONO_ROOT, 'apps/agentos-live-docs/sidebars.js');
+  const activeScrollPath = resolve(MONO_ROOT, 'apps/agentos-live-docs/src/sidebar-active-scroll.js');
+
+  assert.equal(existsSync(activeScrollPath), true);
+  assert.match(docusaurusConfig, /sidebar-active-scroll\.js/);
+  assert.match(docusaurusConfig, /autoCollapseCategories:\s*true/);
+  assert.match(docusaurusConfig, /label:\s*'More',\s*\n\s*position:\s*'left'/);
+
+  delete require.cache[require.resolve(sidebarsPath)];
+  const { guideSidebar } = require(sidebarsPath);
+  assert.deepEqual(guideSidebar[0], { type: 'doc', id: 'index', label: 'Overview' });
+
+  const topTenLabels = guideSidebar
+    .slice(0, 10)
+    .map((item) => (item && typeof item === 'object' ? item.label : null))
+    .filter(Boolean);
+  assert.equal(topTenLabels.includes('Getting Started'), true);
+  assert.equal(topTenLabels.includes('Guardrails & Safety'), true);
+  assert.equal(topTenLabels.includes('Benchmarks'), true);
+
+  const gettingStartedCat = guideSidebar.find(
+    (item) => item && typeof item === 'object' && item.label === 'Getting Started',
+  );
+  assert.equal(gettingStartedCat?.collapsed, true);
+
+  assert.match(customCss, /--doc-sidebar-width:\s*280px/);
+  assert.match(customCss, /content:\s*'On this page'/);
+  assert.match(customCss, /\.table-of-contents code,[\s\S]*?border:\s*0\s*!important/);
+});

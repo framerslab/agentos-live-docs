@@ -162,6 +162,7 @@ const config = (): Config => ({
     require.resolve('./src/mermaid-zoom.js'),
     require.resolve('./src/logo-scroll-to-top.js'),
     require.resolve('./src/scroll-top-on-navigate.js'),
+    require.resolve('./src/sidebar-active-scroll.js'),
   ],
   trailingSlash: false,
 
@@ -524,6 +525,8 @@ const config = (): Config => ({
         docs: {
           routeBasePath: '/',
           sidebarPath: './sidebars.js',
+          sidebarCollapsible: true,
+          sidebarCollapsed: true,
           exclude: guidesOnly ? ['api/**', 'paracosm/**'] : [],
           editUrl: 'https://github.com/framerslab/agentos-live-docs/tree/master/docs/',
           // Counts the examples page when the landing page compiles and puts the counts in place of
@@ -582,6 +585,12 @@ const config = (): Config => ({
   themeConfig: {
     image: 'img/og-image-v2.png',
     metadata: [{ name: 'description', content: SITE_DESCRIPTION }],
+    docs: {
+      sidebar: {
+        autoCollapseCategories: true,
+        hideable: false,
+      },
+    },
     navbar: {
       title: 'Docs',
       logo: {
@@ -643,7 +652,7 @@ const config = (): Config => ({
         {
           type: 'dropdown',
           label: 'More',
-          position: 'right',
+          position: 'left',
           className: 'navbar-collapse-md',
           items: [
             { href: 'https://agentos.sh/en', label: 'AgentOS.sh' },
