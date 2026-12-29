@@ -715,7 +715,7 @@ html:not(.plugin-pages) .footer > .container {
     max-width: 136px !important;
     height: 36px !important;
     font-size: 14px !important;
-    padding-left: 28px !important;
+    padding-left: 32px !important;
     padding-right: 8px !important;
   }
 
@@ -790,18 +790,45 @@ html:not(.plugin-pages) .footer > .container {
   }
 
   .navbar-sidebar {
-    height: 100vh !important;
-    max-height: 100vh !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 4rem !important;
-    background: var(--ao-panel) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+    padding-bottom: 0 !important;
+    background-color: var(--ao-panel) !important;
   }
 
   .navbar-sidebar__brand {
+    flex-shrink: 0 !important;
     padding: 0.85rem 1rem !important;
     border-bottom: 1px solid var(--ao-line) !important;
-    background: var(--ao-panel) !important;
+    background-color: var(--ao-panel) !important;
+  }
+
+  .navbar-sidebar__items {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+  }
+
+  .navbar-sidebar__item {
+    height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.65rem 0.75rem 4rem !important;
+  }
+
+  .navbar-sidebar__back {
+    margin: 0 0 0.5rem !important;
+    padding: 0.6rem 0.75rem !important;
+    border-radius: 6px !important;
+    background-color: var(--ao-raised) !important;
+    color: var(--ao-ink) !important;
+    font-size: 14.5px !important;
+    font-weight: 600 !important;
   }
 
   .navbar-sidebar .menu__link,
@@ -809,7 +836,9 @@ html:not(.plugin-pages) .footer > .container {
   .navbar-sidebar .navbar__item,
   .navbar-sidebar .navbar__link {
     display: flex !important;
-    padding: 0.7rem 1.15rem !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0.62rem 0.75rem !important;
     font-size: 15px !important;
     color: var(--ao-ink) !important;
     min-height: 2.5rem !important;
@@ -857,10 +886,10 @@ html:not(.plugin-pages) .footer > .container {
   .navbar__inner .navbar__search-input,
   .navbar__inner [class*="searchBar"] input,
   .navbar__inner .DocSearch-Button {
-    width: clamp(84px, 24vw, 114px) !important;
-    max-width: clamp(84px, 24vw, 114px) !important;
+    width: clamp(92px, 26vw, 122px) !important;
+    max-width: clamp(92px, 26vw, 122px) !important;
     min-width: 0 !important;
-    padding-left: 26px !important;
+    padding-left: 32px !important;
     padding-right: 6px !important;
   }
 
@@ -897,9 +926,9 @@ html:not(.plugin-pages) .footer > .container {
   .navbar__inner .navbar__search-input,
   .navbar__inner [class*="searchBar"] input,
   .navbar__inner .DocSearch-Button {
-    width: 68px !important;
-    max-width: 68px !important;
-    padding-left: 22px !important;
+    width: 78px !important;
+    max-width: 78px !important;
+    padding-left: 28px !important;
     padding-right: 4px !important;
   }
 
@@ -2483,16 +2512,18 @@ tbody tr:hover {
   overscroll-behavior: contain;
 }
 
-.table-of-contents::before {
-  content: 'On this page';
-  display: block;
-  margin: 0 0 8px;
-  padding: 0 8px 0 14px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-  color: var(--ao-ink);
+@media (min-width: 997px) {
+  .table-of-contents::before {
+    content: 'On this page';
+    display: block;
+    margin: 0 0 8px;
+    padding: 0 8px 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--ao-ink);
+  }
 }
 
 .table-of-contents li {
