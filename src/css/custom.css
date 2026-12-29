@@ -62,6 +62,7 @@
   --ifm-navbar-link-hover-color: var(--ao-accent);
   --ifm-navbar-height: 56px;
   --ifm-navbar-shadow: none;
+  --doc-sidebar-width: 280px;
 
   --ifm-footer-background-color: var(--ao-ground);
   --ifm-footer-color: var(--ao-quiet);
@@ -336,8 +337,15 @@ html:not(.plugin-pages) .footer > .container {
   width: 100% !important;
   margin-left: auto !important;
   margin-right: auto !important;
-  padding-left: 24px !important;
+  padding-left: 20px !important;
   padding-right: 24px !important;
+}
+
+@media (min-width: 1200px) {
+  html:not(.plugin-pages) .navbar__brand {
+    width: calc(var(--doc-sidebar-width, 280px) - 20px) !important;
+    margin-right: 24px !important;
+  }
 }
 
 @media (max-width: 639px) {
@@ -465,32 +473,38 @@ html:not(.plugin-pages) .footer > .container {
   display: none !important;
 }
 
-/* Replace Infima CSS-border triangle wedge on the 2 dropdowns (Paracosm +, More +) with crisp + / − */
+/* Replace Infima CSS-border triangle wedge on the 2 dropdowns (Paracosm, More) with a crisp
+   10x10 1.7px / 1.8px-stroke vector + / − disclosure glyph (zero chevron arrows, never reads as "Paracosm+") */
 .navbar .dropdown > .navbar__link {
   display: inline-flex !important;
   align-items: center;
+  gap: 5px;
 }
 
 .navbar .dropdown > .navbar__link::after {
-  content: '+' !important;
+  content: '' !important;
   border: 0 !important;
-  top: 0 !important;
+  position: static !important;
+  top: auto !important;
   transform: none !important;
   display: inline-block !important;
-  margin-left: 5px !important;
-  font-family: var(--ifm-font-family-monospace) !important;
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  line-height: 1 !important;
-  color: var(--ao-quiet) !important;
-  opacity: 1 !important;
+  width: 10px !important;
+  height: 10px !important;
+  min-width: 10px !important;
+  margin-left: 1px !important;
+  background-color: var(--ao-glyph) !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2.2v7.6M2.2 6h7.6' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2.2v7.6M2.2 6h7.6' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain !important;
+  opacity: 0.9 !important;
+  transition: background-color 120ms ease;
 }
 
 .navbar .dropdown:hover > .navbar__link::after,
 .navbar .dropdown--show > .navbar__link::after,
 .navbar .dropdown > .navbar__link[aria-expanded='true']::after {
-  content: '\2212' !important;
-  color: var(--ao-accent) !important;
+  background-color: var(--ao-accent) !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6h7.6' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6h7.6' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain !important;
 }
 
 .navbar__link:hover,
@@ -701,7 +715,7 @@ html:not(.plugin-pages) .footer > .container {
     max-width: 136px !important;
     height: 36px !important;
     font-size: 14px !important;
-    padding-left: 28px !important;
+    padding-left: 32px !important;
     padding-right: 8px !important;
   }
 
@@ -776,18 +790,45 @@ html:not(.plugin-pages) .footer > .container {
   }
 
   .navbar-sidebar {
-    height: 100vh !important;
-    max-height: 100vh !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 4rem !important;
-    background: var(--ao-panel) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+    padding-bottom: 0 !important;
+    background-color: var(--ao-panel) !important;
   }
 
   .navbar-sidebar__brand {
+    flex-shrink: 0 !important;
     padding: 0.85rem 1rem !important;
     border-bottom: 1px solid var(--ao-line) !important;
-    background: var(--ao-panel) !important;
+    background-color: var(--ao-panel) !important;
+  }
+
+  .navbar-sidebar__items {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+  }
+
+  .navbar-sidebar__item {
+    height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.65rem 0.75rem 4rem !important;
+  }
+
+  .navbar-sidebar__back {
+    margin: 0 0 0.5rem !important;
+    padding: 0.6rem 0.75rem !important;
+    border-radius: 6px !important;
+    background-color: var(--ao-raised) !important;
+    color: var(--ao-ink) !important;
+    font-size: 14.5px !important;
+    font-weight: 600 !important;
   }
 
   .navbar-sidebar .menu__link,
@@ -795,7 +836,9 @@ html:not(.plugin-pages) .footer > .container {
   .navbar-sidebar .navbar__item,
   .navbar-sidebar .navbar__link {
     display: flex !important;
-    padding: 0.7rem 1.15rem !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0.62rem 0.75rem !important;
     font-size: 15px !important;
     color: var(--ao-ink) !important;
     min-height: 2.5rem !important;
@@ -843,10 +886,10 @@ html:not(.plugin-pages) .footer > .container {
   .navbar__inner .navbar__search-input,
   .navbar__inner [class*="searchBar"] input,
   .navbar__inner .DocSearch-Button {
-    width: clamp(84px, 24vw, 114px) !important;
-    max-width: clamp(84px, 24vw, 114px) !important;
+    width: clamp(92px, 26vw, 122px) !important;
+    max-width: clamp(92px, 26vw, 122px) !important;
     min-width: 0 !important;
-    padding-left: 26px !important;
+    padding-left: 32px !important;
     padding-right: 6px !important;
   }
 
@@ -883,9 +926,9 @@ html:not(.plugin-pages) .footer > .container {
   .navbar__inner .navbar__search-input,
   .navbar__inner [class*="searchBar"] input,
   .navbar__inner .DocSearch-Button {
-    width: 68px !important;
-    max-width: 68px !important;
-    padding-left: 22px !important;
+    width: 78px !important;
+    max-width: 78px !important;
+    padding-left: 28px !important;
     padding-right: 4px !important;
   }
 
@@ -1975,52 +2018,161 @@ html:not(.plugin-pages) .footer > .container {
   background-color: var(--ao-ground);
 }
 
-.menu {
+.theme-doc-sidebar-container .menu {
   background-color: transparent;
+  padding: 14px 12px 36px !important;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.theme-doc-sidebar-menu > .menu__list-item {
+  margin-top: 2px !important;
+}
+
+/* Unified collapsible category row so hover highlights the whole row cleanly */
+.menu__list-item-collapsible {
+  border-radius: 6px !important;
+  transition: background-color 120ms ease;
+}
+
+.menu__list-item-collapsible:hover {
+  background-color: transparent !important;
+}
+
+@media (hover: hover) {
+  .menu__list-item-collapsible:hover {
+    background-color: var(--ao-raised) !important;
+  }
+  .menu__list-item-collapsible:hover > .menu__link {
+    color: var(--ao-ink);
+    background-color: transparent !important;
+  }
 }
 
 .menu__link {
   font-size: 15px;
-  line-height: 1.4;
+  font-weight: 450;
+  line-height: 1.38;
+  padding: 7px 10px !important;
   color: var(--ao-quiet);
-  border-radius: 4px;
-  transition: color 120ms ease, background-color 120ms ease;
+  border-radius: 6px;
+  transition: color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
 
 .menu__link:hover {
-  color: var(--ao-ink);
-  background-color: var(--ao-raised);
+  background-color: transparent;
+}
+
+@media (hover: hover) {
+  .menu__link:hover {
+    color: var(--ao-ink);
+    background-color: var(--ao-raised);
+  }
+}
+
+/* Indented child list under an expanded category with a crisp 1px guide thread */
+.theme-doc-sidebar-menu .menu__list-item:not(.menu__list-item--collapsed) > .menu__list {
+  margin: 3px 0 8px 13px;
+  padding-left: 9px !important;
+  border-left: 1px solid var(--ao-line);
+}
+
+.theme-doc-sidebar-menu .menu__list-item--collapsed > .menu__list {
+  margin-left: 13px;
+  padding-left: 9px !important;
+  border-left: 1px solid var(--ao-line);
+}
+
+.theme-doc-sidebar-menu .menu__list .menu__link {
+  font-size: 14.5px;
+  padding: 6px 10px !important;
 }
 
 .menu__link--active:not(.menu__link--sublist) {
-  background-color: var(--ao-raised);
-  border-left: 2px solid var(--ao-accent);
-  color: var(--ao-ink);
+  background-color: var(--ao-raised) !important;
+  box-shadow: inset 2px 0 0 var(--ao-accent);
+  border-left: 0;
+  color: var(--ao-ink) !important;
   font-weight: 600;
 }
 
 .menu__link--sublist {
-  font-weight: 600;
+  font-weight: 500;
   font-size: 15px;
-  color: var(--ao-ink);
+  color: var(--ao-quiet);
 }
 
-/* Zero chevron arrows: crisp 20x20 [+] / [−] monospace keycaps on sidebar categories & mobile TOC */
+/* Active or currently expanded category heading reads clearly in primary ink */
+.menu__list-item:not(.menu__list-item--collapsed) > .menu__list-item-collapsible > .menu__link--sublist,
+.menu__list-item:not(.menu__list-item--collapsed) > .menu__link--sublist,
+.menu__link--sublist.menu__link--active {
+  color: var(--ao-ink) !important;
+  font-weight: 600;
+}
+
+.menu__list-item--active > .menu__list-item-collapsible {
+  background-color: transparent;
+}
+
+/* Zero chevron arrows & zero heavy 24-row keycap squares: clean, quiet 11x11 1.65px / 1.8px-stroke
+   geometric + / − glyphs on sidebar categories (mobile TOC collapsible button keeps a pill button) */
 .menu__caret {
-  padding: 0 0.45rem !important;
+  padding: 0 8px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
+  background: transparent !important;
+}
+
+.menu__caret:hover {
+  background: transparent !important;
 }
 
 .menu__caret::before,
-.menu__link--sublist-caret::after,
+.menu__link--sublist-caret::after {
+  content: '' !important;
+  background: none !important;
+  background-color: var(--ao-glyph) !important;
+  filter: none !important;
+  transform: none !important;
+  transition: background-color 120ms ease !important;
+  display: inline-block !important;
+  width: 11px !important;
+  height: 11px !important;
+  min-width: 11px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  opacity: 0.9 !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2v8M2 6h8' stroke='%23000' stroke-width='1.65' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2v8M2 6h8' stroke='%23000' stroke-width='1.65' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain !important;
+}
+
+.menu__list-item:not(.menu__list-item--collapsed) > .menu__list-item-collapsible > .menu__caret::before,
+.menu__list-item:not(.menu__list-item--collapsed) > .menu__list-item-collapsible > .menu__link--sublist-caret::after,
+.menu__list-item:not(.menu__list-item--collapsed) > .menu__link--sublist-caret::after,
+.menu__caret[aria-expanded='true']::before,
+.menu__link--sublist-caret[aria-expanded='true']::after {
+  background-color: var(--ao-accent) !important;
+  opacity: 1 !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6h8' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6h8' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain !important;
+}
+
+@media (hover: hover) {
+  .menu__list-item-collapsible:hover > .menu__caret::before,
+  .menu__caret:hover::before,
+  .menu__link--sublist-caret:hover::after {
+    background-color: var(--ao-accent) !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Mobile "On this page" collapsible bar keeps a clear 20x20 + / − button */
 [class*="tocCollapsibleButton"]::after {
   background: none !important;
   background-color: var(--ao-raised) !important;
   filter: none !important;
   transform: none !important;
-  transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -2037,33 +2189,14 @@ html:not(.plugin-pages) .footer > .container {
   opacity: 1 !important;
 }
 
-.menu__list-item--collapsed > .menu__list-item-collapsible > .menu__caret::before,
-.menu__list-item--collapsed > .menu__list-item-collapsible > .menu__link--sublist-caret::after,
-.menu__list-item--collapsed > .menu__link--sublist-caret::after,
-.menu__caret[aria-expanded='false']::before,
-.menu__link--sublist-caret[aria-expanded='false']::after,
 [class*="tocCollapsibleButton"]:not([class*="Expanded"])::after {
   content: '+' !important;
-  transform: none !important;
 }
 
-.menu__list-item:not(.menu__list-item--collapsed) > .menu__list-item-collapsible > .menu__caret::before,
-.menu__list-item:not(.menu__list-item--collapsed) > .menu__list-item-collapsible > .menu__link--sublist-caret::after,
-.menu__list-item:not(.menu__list-item--collapsed) > .menu__link--sublist-caret::after,
-.menu__caret[aria-expanded='true']::before,
-.menu__link--sublist-caret[aria-expanded='true']::after,
 [class*="tocCollapsibleButtonExpanded"]::after {
   content: '\2212' !important;
-  transform: none !important;
   color: var(--ao-accent) !important;
   border-color: var(--ao-accent) !important;
-}
-
-.menu__caret:hover::before,
-.menu__link--sublist-caret:hover::after,
-[class*="tocCollapsibleButton"]:hover::after {
-  border-color: var(--ao-accent) !important;
-  color: var(--ao-accent) !important;
 }
 
 /* -- Code blocks & inline code -------------------------------------------- */
@@ -2091,6 +2224,27 @@ pre {
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
   word-break: break-word;
+}
+
+/* Headings scale inline code proportionally, and navigation rails (TOC, sidebar, breadcrumbs,
+   pagination) render backticked identifiers as clean unboxed monospace without pill borders */
+article :is(h1, h2, h3, h4) code {
+  font-size: 0.86em;
+  font-weight: 600;
+  padding: 0.08em 0.32em;
+}
+
+.table-of-contents code,
+.menu__link code,
+.breadcrumbs code,
+.pagination-nav code {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-size: 0.94em !important;
+  color: inherit !important;
+  font-weight: inherit !important;
 }
 
 /* -- Markdown links ------------------------------------------------------- */
@@ -2338,26 +2492,111 @@ tbody tr:hover {
   border-left: 3px solid var(--ao-bad);
 }
 
-/* -- TOC, Breadcrumbs, Pagination ----------------------------------------- */
-.table-of-contents__link {
-  font-size: 14px;
-  color: var(--ao-quiet);
+/* -- Doc main container, Right TOC, Flat Breadcrumbs, Pagination ---------- */
+@media (min-width: 997px) {
+  html:not(.plugin-pages) [class*="docMainContainer"] > .container {
+    padding-top: 24px !important;
+    padding-bottom: 56px !important;
+    padding-left: clamp(24px, 3vw, 44px) !important;
+    padding-right: 24px !important;
+  }
+
+  html:not(.plugin-pages) [class*="docItemContainer"] {
+    max-width: 840px;
+  }
 }
 
-.table-of-contents__link:hover,
-.table-of-contents__link--active {
-  color: var(--ao-accent);
+.table-of-contents {
+  border-left: 1px solid var(--ao-line) !important;
+  padding: 4px 0 12px !important;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 997px) {
+  .table-of-contents::before {
+    content: 'On this page';
+    display: block;
+    margin: 0 0 8px;
+    padding: 0 8px 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--ao-ink);
+  }
+}
+
+.table-of-contents li {
+  margin: 2px 0 !important;
+}
+
+.table-of-contents ul {
+  padding-left: 12px !important;
+}
+
+.table-of-contents__link {
+  display: block;
+  padding: 4px 8px 4px 14px;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  font-size: 14px;
+  line-height: 1.42;
+  color: var(--ao-quiet);
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+@media (hover: hover) {
+  .table-of-contents__link:hover {
+    color: var(--ao-ink);
+  }
+}
+
+.table-of-contents__link--active,
+.table-of-contents__link--active:hover {
+  color: var(--ao-accent) !important;
+  font-weight: 600;
+  border-left-color: var(--ao-accent);
+}
+
+.theme-doc-breadcrumbs {
+  margin-bottom: 14px !important;
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 4px;
 }
 
 .breadcrumbs__link {
+  padding: 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
   font-size: 14px;
+  line-height: 1.4;
   color: var(--ao-quiet);
+  transition: color 120ms ease;
+}
+
+@media (hover: hover) {
+  .breadcrumbs__link:hover {
+    background: transparent !important;
+    color: var(--ao-accent) !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* HomeBreadcrumbItem swizzle renders "Docs" with aria-label="Docs home"; hide any legacy SVG icon */
+.breadcrumbs__link svg {
+  display: none !important;
 }
 
 .breadcrumbs__item--active .breadcrumbs__link {
   color: var(--ao-ink) !important;
-  background-color: var(--ao-raised) !important;
-  font-weight: 500;
+  background: transparent !important;
+  font-weight: 600;
 }
 
 .breadcrumbs__item:not(:last-child)::after {
@@ -2365,7 +2604,7 @@ tbody tr:hover {
   filter: none !important;
   opacity: 1 !important;
   content: '/' !important;
-  color: var(--ao-quiet) !important;
+  color: var(--ao-glyph) !important;
   margin: 0 0.45rem !important;
   font-size: 14px !important;
   font-weight: 500 !important;
