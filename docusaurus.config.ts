@@ -6,16 +6,16 @@ import { landingCountsPlugin, remarkCookbookCounts } from './plugins/landing-cou
 
 type DocsPrismTheme = NonNullable<Preset.ThemeConfig['prism']>['theme'];
 
-// WCAG AAA Obsidian & Warm-Paper Prism palettes (>= 7.5:1 light, >= 8.2:1 dark)
+// WCAG AAA Orbital Obsidian & Warm-Paper Prism palettes (>= 7.9:1 light, >= 8.5:1 dark)
 const twilightLightTheme: DocsPrismTheme = {
-  plain: { color: '#12161f', backgroundColor: '#ffffff' },
+  plain: { color: '#0b0a14', backgroundColor: '#ffffff' },
   styles: [
-    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: '#475263', fontStyle: 'italic' } },
-    { types: ['punctuation'], style: { color: '#343d4b' } },
-    { types: ['keyword', 'tag', 'atrule', 'selector'], style: { color: '#5b21b6', fontWeight: '500' } },
-    { types: ['string', 'attr-value', 'char', 'inserted', 'regex'], style: { color: '#075c3a' } },
-    { types: ['function', 'function-variable', 'method'], style: { color: '#004d61' } },
-    { types: ['class-name', 'maybe-class-name', 'constant', 'symbol', 'variable'], style: { color: '#6b4100' } },
+    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: '#45415e', fontStyle: 'italic' } },
+    { types: ['punctuation'], style: { color: '#262338' } },
+    { types: ['keyword', 'tag', 'atrule', 'selector'], style: { color: '#4635c7', fontWeight: '500' } },
+    { types: ['string', 'attr-value', 'char', 'inserted', 'regex'], style: { color: '#005a52' } },
+    { types: ['function', 'function-variable', 'method'], style: { color: '#2e1a8a' } },
+    { types: ['class-name', 'maybe-class-name', 'constant', 'symbol', 'variable'], style: { color: '#7c2d12' } },
     { types: ['property', 'property-access', 'literal-property', 'attr-name', 'parameter'], style: { color: '#1e3a8a' } },
     { types: ['number', 'boolean'], style: { color: '#7c2d12' } },
     { types: ['builtin', 'console', 'important', 'deleted'], style: { color: '#97191c' } },
@@ -24,17 +24,17 @@ const twilightLightTheme: DocsPrismTheme = {
 };
 
 const twilightDarkTheme: DocsPrismTheme = {
-  plain: { color: '#f2f5fa', backgroundColor: '#0d111a' },
+  plain: { color: '#f6f6ff', backgroundColor: '#0b0f1d' },
   styles: [
-    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: '#9fb0c7', fontStyle: 'italic' } },
-    { types: ['punctuation'], style: { color: '#c3ccdb' } },
-    { types: ['keyword', 'tag', 'atrule', 'selector'], style: { color: '#7dd3fc', fontWeight: '500' } },
+    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: '#a3add4', fontStyle: 'italic' } },
+    { types: ['punctuation'], style: { color: '#cad0ea' } },
+    { types: ['keyword', 'tag', 'atrule', 'selector'], style: { color: '#8be9fd', fontWeight: '500' } },
     { types: ['string', 'attr-value', 'char', 'inserted', 'regex'], style: { color: '#6ee7b7' } },
-    { types: ['function', 'function-variable', 'method'], style: { color: '#38ebff' } },
+    { types: ['function', 'function-variable', 'method'], style: { color: '#47e9ff' } },
     { types: ['class-name', 'maybe-class-name', 'constant', 'symbol', 'variable'], style: { color: '#fde047' } },
-    { types: ['property', 'property-access', 'literal-property', 'attr-name', 'parameter'], style: { color: '#93c5fd' } },
+    { types: ['property', 'property-access', 'literal-property', 'attr-name', 'parameter'], style: { color: '#a5b4fc' } },
     { types: ['number', 'boolean'], style: { color: '#fcd34d' } },
-    { types: ['builtin', 'console', 'important', 'deleted'], style: { color: '#ff9a9a' } },
+    { types: ['builtin', 'console', 'important', 'deleted'], style: { color: '#ff8a9a' } },
     { types: ['operator', 'arrow', 'entity', 'url'], style: { color: '#c4b5fd' } },
   ],
 };
@@ -80,7 +80,24 @@ const landingCounts = {
   examplesPage: resolve(__dirname, 'docs/getting-started/examples.md'),
 };
 
-function readAgentosVersion(): string | null {
+const PUBLISHED_NPM_FLOOR = '0.24.18';
+
+function parseSemverTuple(raw: string): [number, number, number] | null {
+  const match = raw.trim().replace(/^v/i, '').match(/^(\d+)\.(\d+)\.(\d+)/);
+  if (!match) return null;
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+function isAtLeastFloor(candidate: string, floor: string): boolean {
+  const a = parseSemverTuple(candidate);
+  const b = parseSemverTuple(floor);
+  if (!a || !b) return false;
+  if (a[0] !== b[0]) return a[0] > b[0];
+  if (a[1] !== b[1]) return a[1] > b[1];
+  return a[2] >= b[2];
+}
+
+function readAgentosVersion(): string {
   for (const candidate of [
     resolve(__dirname, '../../packages/agentos/package.json'),
     resolve(__dirname, '../packages/agentos/package.json'),
@@ -88,14 +105,14 @@ function readAgentosVersion(): string | null {
     try {
       if (!existsSync(candidate)) continue;
       const pkg = JSON.parse(readFileSync(candidate, 'utf8')) as { version?: unknown };
-      if (typeof pkg.version === 'string' && pkg.version.trim().length > 0) {
-        return pkg.version.trim();
+      if (typeof pkg.version === 'string' && isAtLeastFloor(pkg.version, PUBLISHED_NPM_FLOOR)) {
+        return pkg.version.trim().replace(/^v/i, '');
       }
     } catch {
-      // Fall through to next candidate or null
+      // Fall through to next candidate or published floor
     }
   }
-  return null;
+  return PUBLISHED_NPM_FLOOR;
 }
 
 const agentosVersion = readAgentosVersion();
@@ -541,14 +558,13 @@ const config = (): Config => ({
     image: 'img/og-image-v2.png',
     metadata: [{ name: 'description', content: SITE_DESCRIPTION }],
     navbar: {
-      title: '',
+      title: 'Docs',
       logo: {
         alt: 'AgentOS',
         src: 'img/logo-light.svg',
         srcDark: 'img/logo-dark.svg',
         href: '/',
         height: '40px',
-        style: { marginRight: '0.75rem' },
       },
       items: [
         {
@@ -603,9 +619,18 @@ const config = (): Config => ({
           ],
         },
         {
-          to: '/features/premise-contradiction-guardrail',
+          type: 'dropdown',
           label: 'Guardrails',
-          position: 'left' as const,
+          position: 'left',
+          to: '/features/premise-contradiction-guardrail',
+          items: [
+            { label: 'Premise Contradiction Guardrail', to: '/features/premise-contradiction-guardrail' },
+            { label: 'GUARDS.md Standard', to: '/guards' },
+            { label: 'Streaming PII & Secret Redaction', to: '/features/pii-redaction' },
+            { label: 'Guardrails Overview', to: '/features/guardrails' },
+            { label: 'Guardrails Architecture', to: '/features/guardrails-architecture' },
+            { label: 'Citation Verification', to: '/features/citation-verification' },
+          ],
         },
         {
           type: 'dropdown',
@@ -640,26 +665,24 @@ const config = (): Config => ({
               },
             ]
           : []),
-        ...(!guidesOnly
-          ? [
-              {
-                href: 'https://agentos.sh/en/blog',
-                position: 'left' as const,
-                label: 'Blog',
-              },
-            ]
-          : []),
         {
-          href: 'https://agentos.sh/en',
-          label: 'Website',
-          position: 'right' as const,
+          type: 'dropdown',
+          label: 'More',
+          position: 'right',
           className: 'navbar-collapse-md',
-        },
-        {
-          href: 'https://agentos.sh/en/contact',
-          label: 'Contact',
-          position: 'right' as const,
-          className: 'navbar-collapse-md',
+          items: [
+            { href: 'https://agentos.sh/en', label: 'AgentOS.sh' },
+            ...(!guidesOnly
+              ? [
+                  {
+                    href: 'https://agentos.sh/en/blog',
+                    label: 'Blog',
+                  },
+                ]
+              : []),
+            { href: 'https://agentos.sh/en/contact', label: 'Contact' },
+            { href: 'https://wilds.ai/discord', label: 'Discord' },
+          ],
         },
         {
           href: 'https://github.com/framerslab/agentos',
