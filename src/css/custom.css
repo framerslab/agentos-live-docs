@@ -474,7 +474,7 @@ html:not(.plugin-pages) .footer > .container {
 }
 
 /* Replace Infima CSS-border triangle wedge on the 2 dropdowns (Paracosm, More) with a crisp
-   10x10 1.6px-stroke vector + / − disclosure glyph (zero chevron arrows, never reads as "Paracosm+") */
+   10x10 1.7px / 1.8px-stroke vector + / − disclosure glyph (zero chevron arrows, never reads as "Paracosm+") */
 .navbar .dropdown > .navbar__link {
   display: inline-flex !important;
   align-items: center;
@@ -2114,7 +2114,7 @@ html:not(.plugin-pages) .footer > .container {
   background-color: transparent;
 }
 
-/* Zero chevron arrows & zero heavy 24-row keycap squares: clean, quiet 11x11 1.6px-stroke
+/* Zero chevron arrows & zero heavy 24-row keycap squares: clean, quiet 11x11 1.65px / 1.8px-stroke
    geometric + / − glyphs on sidebar categories (mobile TOC collapsible button keeps a pill button) */
 .menu__caret {
   padding: 0 8px !important;
@@ -2588,15 +2588,9 @@ tbody tr:hover {
   }
 }
 
-/* Replace tiny Docusaurus house SVG with a clean typographic "Docs" root crumb */
-a.breadcrumbs__link[aria-label='Home page'] svg {
+/* HomeBreadcrumbItem swizzle renders "Docs" with aria-label="Docs home"; hide any legacy SVG icon */
+.breadcrumbs__link svg {
   display: none !important;
-}
-
-a.breadcrumbs__link[aria-label='Home page']::after {
-  content: 'Docs';
-  font-size: 14px;
-  font-weight: 500;
 }
 
 .breadcrumbs__item--active .breadcrumbs__link {

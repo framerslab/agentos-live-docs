@@ -502,8 +502,19 @@ test('documentation page navigation aligns navbar rail, auto-collapses non-activ
   const customCss = readFileSync(resolve(MONO_ROOT, 'apps/agentos-live-docs/src/css/custom.css'), 'utf8');
   const sidebarsPath = resolve(MONO_ROOT, 'apps/agentos-live-docs/sidebars.js');
   const activeScrollPath = resolve(MONO_ROOT, 'apps/agentos-live-docs/src/sidebar-active-scroll.js');
+  const homeBreadcrumbPath = resolve(
+    MONO_ROOT,
+    'apps/agentos-live-docs/src/theme/DocBreadcrumbs/Items/Home/index.tsx',
+  );
 
   assert.equal(existsSync(activeScrollPath), true);
+  assert.equal(existsSync(homeBreadcrumbPath), true);
+  const activeScrollSrc = readFileSync(activeScrollPath, 'utf8');
+  const homeBreadcrumbSrc = readFileSync(homeBreadcrumbPath, 'utf8');
+  assert.match(activeScrollSrc, /collapseCategoriesWhenRootDocActive/);
+  assert.match(activeScrollSrc, /event\.propertyName !== 'height'/);
+  assert.match(homeBreadcrumbSrc, /aria-label="Docs home"/);
+  assert.match(homeBreadcrumbSrc, />\s*Docs\s*<\/Link>/);
   assert.match(docusaurusConfig, /sidebar-active-scroll\.js/);
   assert.match(docusaurusConfig, /autoCollapseCategories:\s*true/);
   assert.match(docusaurusConfig, /label:\s*'More',\s*\n\s*position:\s*'left'/);
@@ -527,5 +538,5 @@ test('documentation page navigation aligns navbar rail, auto-collapses non-activ
 
   assert.match(customCss, /--doc-sidebar-width:\s*280px/);
   assert.match(customCss, /content:\s*'On this page'/);
-  assert.match(customCss, /\.table-of-contents code,[\s\S]*?border:\s*0\s*!important/);
+  assert.match(customCss, /\.table-of-contents code,[^{}]*\{[^}]*\bborder:\s*0\s*!important/);
 });
