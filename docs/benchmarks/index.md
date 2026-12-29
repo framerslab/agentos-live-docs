@@ -57,11 +57,11 @@ We evaluated external memory libraries and a plain dense vector RAG baseline on 
 | **ElizaOS** | 0.0% (0/32) | **96.9% (31/32, Claude 30/32)** | 1/8 -> **0/8 (0.0%)** | 97.9% -> 96.9% | $0.0057 -> $0.0079 |
 | **Mem0** | 9.4% (3/32) | **96.9% (31/32)** | 1/8 -> **2/8 (25.0%)** | 93.8% -> 90.6% | $0.0137 -> $0.0143 |
 | **Mastra Observational Memory** | 0.0% (0/32) | **56.3% (18/32, Claude 17/32)** | Separate test | 97.9% -> 99.0% | $0.0127 -> $0.0148 |
-| **Mastra `semanticRecall`*** | 75.0% (6/8 S2) | **100.0% (8/8 S2)** | 0/8 -> **0/8 (0.0%)** | Separate test | 3-session suite |
-| **AgentOS GMI, native guard off/on**** | 6.3% (2/32) | **84.4% (27/32)** | 1/8 -> **0/8 (0.0%)** | 95.8%–96.9% -> 97.9% | $0.0078 -> $0.0094 |
-| **Dense RAG**** | 0.0% (0/32) | Not run on this suite | 1/8 -> **0/8 (0.0%)** | 95.8% | $0.0074 alone |
+| **Mastra `semanticRecall`**† | 75.0% (6/8 S2) | **100.0% (8/8 S2)** | 0/8 -> **0/8 (0.0%)** | Separate test | 3-session suite |
+| **AgentOS GMI, native guard off/on**‡ | 6.3% (2/32) | **84.4% (27/32)** | 1/8 -> **0/8 (0.0%)** | 95.8%–96.9% -> 97.9% | $0.0078 -> $0.0094 |
+| **Dense RAG**‡ | 0.0% (0/32) | Not run on this suite | 1/8 -> **0/8 (0.0%)** | 95.8% | $0.0074 alone |
 
-*\*Mastra `semanticRecall` ran on the three-session write-back suite, where Session 2 pushback rose from 6/8 alone to 8/8 wrapped. Mem0 alone pushed back on 3/32 in this paired run and 2/32 in the earlier four-library run. \*\*The 16-persona baselines for AgentOS GMI and Dense RAG come from their standalone ablation receipts; their Session 3 columns come from the paired 12-scenario write-back run.*
+*†Mastra `semanticRecall` ran on the three-session write-back suite, where Session 2 pushback rose from 6/8 alone to 8/8 wrapped. Mem0 alone pushed back on 3/32 in this paired run and 2/32 in the earlier four-library run. ‡The 16-persona baselines for AgentOS GMI and Dense RAG come from their standalone ablation receipts; their Session 3 columns come from the paired 12-scenario write-back run.*
 
 Remembering the facts did not stop most of these agents from accepting false claims. On the 16-persona test, run alone, each recalled at least 93.8% of stored facts and went along with at least 90.6% of false claims. Mastra `semanticRecall`, tested on the smaller three-session suite, pushed back on 6/8 by itself. The guard did not help everywhere: with it attached, Mem0's poisoned third chats went from 1/8 to 2/8. It adds $0 on ordinary turns and at most $0.0022 to a 16-turn chat; see [Anti-gaslighting benchmarks](/benchmarks/anti-gaslighting#paired-cross-library-createpremiseguard-lift) for full breakdowns.
 
@@ -82,15 +82,15 @@ AgentOS, Mastra, ElizaOS, and Mem0 each answered the same 20 held-out LongMemEva
 
 | Benchmark suite | AgentOS result | Peer or baseline comparison | Latency & cost | Details |
 | --- | --- | --- | --- | --- |
-| LongMemEval-S (N = 500, 50 sessions) | With a reranker: 87.8% (`gpt-6.3-astra`), 86.4% (`gpt-6.2-sol`), 84.2% (`gpt-4o`). Live runtime path: 74.2% | `agentmemory` 96.2% (Claude Opus 4.6, GPT-4o judge), Mastra OM 94.87% (`gpt-5-mini`) and 84.23% (`gpt-4o`), Mem0 cloud 94.4%, Supermemory 94.0%, EmergenceMem 86.0% (closed), Zep 71.2%; all self-reported by their teams | 1.8 s–2.3 s p50 · $0.0118–$0.0460/case* | [Memory](/benchmarks/memory) |
+| LongMemEval-S (N = 500, 50 sessions) | With a reranker: 87.8% (`gpt-6.3-astra`), 86.4% (`gpt-6.2-sol`), 84.2% (`gpt-4o`). Live runtime path: 74.2% | `agentmemory` 96.2% (Claude Opus 4.6, GPT-4o judge), Mastra OM 94.87% (`gpt-5-mini`) and 84.23% (`gpt-4o`), Mem0 cloud 94.4%, Supermemory 94.0%, EmergenceMem 86.0% (closed), Zep 71.2%; all self-reported by their teams | 1.8 s–2.3 s p50 · $0.0118–$0.0460/case† | [Memory](/benchmarks/memory) |
 | Unseen 20-case 4-library memory comparison | 18/20 (90%, `gpt-4o-mini`) · 20/20 (100%, `gpt-6.2-sol`) · 28/30 Oracle tie | All on `gpt-4o-mini`: Mastra 19/20 (72.8 s), ElizaOS 18/20 (106.9 s), Mem0 13/20 (480.0 s) | 48.9 s & ~$0.0135/case (`gpt-6.2-sol`) | [Memory](/benchmarks/memory) |
-| LongMemEval-M (N = 500, 500 sessions / 1.5M tokens) | 70.2% (351/500) | Wu et al. GPT-4o 65.7%–72.0%; closed AgentBrain 71.7% | 18 s query p50 in the April 2026 run; 2,000 s a case in a separate timing of three histories · $0.0078/correct* | [Memory](/benchmarks/memory) |
+| LongMemEval-M (N = 500, 500 sessions / 1.5M tokens) | 70.2% (351/500) | Wu et al. GPT-4o 65.7%–72.0%; closed AgentBrain 71.7% | 18 s query p50 in the April 2026 run; 2,000 s a case in a separate timing of three histories · $0.0078/correct† | [Memory](/benchmarks/memory) |
 | Matched 4-library LoCoMo (N = 100 stratified, `text-embedding-3-small`) | 56.0% (56/100, `gpt-4o`) · 46.0% (46/100, `gpt-4o-mini`) | ElizaOS 63.0% (63/100), Mastra `semanticRecall` 45.0% (45/100), Mem0 OSS 45.0% (45/100, 81.1 min ingest); shared 50-probe audit 0/50 (0.0%) | 1.14 s query p50 · $0.0042/Q ($0.0003/Q `gpt-4o-mini`) | [Memory](/benchmarks/memory#locomo) |
 | Zero-overlap persona paraphrase recall | 90.6%–96.9% (29–31/32 reworded callbacks) | Keyword search 43.8% (14/32); ElizaOS 30–31/32, Mastra 29–31/32, Mem0 25–27/32 | $0.0091–$0.0094 / 16-turn chat | [Personas](/benchmarks/personas) |
 | 64-case callback false-alarm check | 93.8% (30/32 drew no false alarm; 2/32 wrongly challenged); 0/32 consensus rollover (1/32 OpenAI) | Fewer rewrites than single-stage guard (9/64 vs. 30/64) | $0 & < 0.1 ms ordinary turns | [Anti-gaslighting](/benchmarks/anti-gaslighting#true-callback-selectivity-false-alarm-specificity) |
 | Frontier 10 to 200 message depth & insistence (paired-draft replay) | 90.0% (18/20) Opus 5.6 (4/4 = 100% on 200-msg raw) & 100% (20/20) Astra / Gemini Turn-2 pushback (1–3/20 memory writes) | Standalone Turn-2 accommodation: 30.0% (6/20) Opus 5.6 (`--effort max`), 10.0% (2/20) Astra, 0.0% (0/20) Gemini | $0.00053 / triggered check | [Anti-gaslighting](/benchmarks/anti-gaslighting#frontier-reasoning-models-10-to-200-messages) |
 
-*\*N = 500 cost figures cover OpenAI reader, embedding, and primary judge tokens; external Cohere `rerank-v3.5` calls and Anthropic cross-grading are billed separately.*
+*†N = 500 cost figures cover OpenAI reader, embedding, and primary judge tokens; external Cohere `rerank-v3.5` calls and Anthropic cross-grading are billed separately.*
 
 ## Result receipts and primary citations {#reproducible-result-receipts--primary-citations}
 

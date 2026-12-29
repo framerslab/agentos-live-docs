@@ -99,6 +99,21 @@ function ensureDir(filePath) {
   mkdirSync(dirname(filePath), { recursive: true });
 }
 
+function parseYamlScalar(raw) {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) {
+    try {
+      return JSON.parse(trimmed);
+    } catch {
+      return trimmed.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+    }
+  }
+  if (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2) {
+    return trimmed.slice(1, -1).replace(/''/g, "'");
+  }
+  return trimmed;
+}
+
 function injectFrontmatter(content, title, position, sourceType = null) {
   // Extract existing frontmatter if present (yaml block between --- fences)
   const fmMatch = content.match(/^---\n([\s\S]*?)\n---\n*/);
@@ -109,14 +124,12 @@ function injectFrontmatter(content, title, position, sourceType = null) {
   if (sourceType === 'live-doc' && existing) {
     const titleMatch = existing.match(/^title:[ \t]*(.+)$/m);
     if (titleMatch) {
-      const rawTitle = titleMatch[1].trim();
-      resolvedTitle = rawTitle.replace(/^["']([\s\S]*)["']$/, '$1');
+      resolvedTitle = parseYamlScalar(titleMatch[1]);
     }
     const sidebarLabelMatch = existing.match(/^sidebar_label:[ \t]*(.+)$/m);
     if (sidebarLabelMatch) {
-      const rawLabel = sidebarLabelMatch[1].trim();
-      const cleanLabel = rawLabel.replace(/^["']([\s\S]*)["']$/, '$1');
-      preservedSidebarLabelLine = `sidebar_label: "${cleanLabel}"`;
+      const cleanLabel = parseYamlScalar(sidebarLabelMatch[1]);
+      preservedSidebarLabelLine = `sidebar_label: ${JSON.stringify(cleanLabel)}`;
     }
   }
 
@@ -150,7 +163,7 @@ function injectFrontmatter(content, title, position, sourceType = null) {
   // this, Docusaurus renders unlisted pages full-width with no sidebar at
   // all, which breaks layout consistency across the site.
   const frontmatterBody = [
-    `title: "${resolvedTitle}"`,
+    `title: ${JSON.stringify(resolvedTitle)}`,
     ...(preservedSidebarLabelLine ? [preservedSidebarLabelLine] : []),
     `sidebar_position: ${position}`,
     `displayed_sidebar: guideSidebar`,

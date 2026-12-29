@@ -432,7 +432,7 @@ article h3 {
 
 .navbar .dropdown:hover > .navbar__link::after,
 .navbar .dropdown--show > .navbar__link::after,
-.navbar .dropdown:focus-within > .navbar__link::after {
+.navbar .dropdown > .navbar__link[aria-expanded='true']::after {
   content: '\2212' !important;
   color: var(--ao-accent) !important;
 }
@@ -729,15 +729,55 @@ article h3 {
 }
 
 @media (max-width: 480px) {
+  .navbar__inner {
+    padding: 0 10px !important;
+    gap: 5px !important;
+  }
+
   .navbar__inner .header-github-link {
     display: none !important;
+  }
+
+  .navbar__inner .navbar__logo,
+  .navbar__inner .navbar__logo img {
+    width: 128px !important;
+    height: 32px !important;
+  }
+
+  .navbar__inner .navbar__title {
+    margin-left: -37px !important;
+    font-size: 15px !important;
+  }
+
+  .navbar__inner [class*="navbarSearchContainer"],
+  .navbar__inner .navbar__search,
+  .navbar__inner [class*="searchBar"],
+  .navbar__inner [class*="searchBarContainer"] {
+    min-width: 0 !important;
+    flex-shrink: 1 !important;
   }
 
   .navbar__inner .navbar__search-input,
   .navbar__inner [class*="searchBar"] input,
   .navbar__inner .DocSearch-Button {
-    width: clamp(96px, 28vw, 120px) !important;
-    max-width: clamp(96px, 28vw, 120px) !important;
+    width: clamp(84px, 24vw, 114px) !important;
+    max-width: clamp(84px, 24vw, 114px) !important;
+    min-width: 0 !important;
+    padding-left: 26px !important;
+    padding-right: 6px !important;
+  }
+
+  .navbar__inner [class*="toggle_"],
+  .navbar__inner [class*="toggleButton"] {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+  }
+
+  .navbar__toggle {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
   }
 }
 
@@ -749,22 +789,35 @@ article h3 {
 
   .navbar__inner .navbar__logo,
   .navbar__inner .navbar__logo img {
-    width: 132px !important;
-    height: 33px !important;
+    width: 116px !important;
+    height: 29px !important;
   }
 
   .navbar__inner .navbar__title {
-    margin-left: -38px !important;
-    font-size: 15px !important;
+    margin-left: -33px !important;
+    font-size: 14px !important;
   }
 
   .navbar__inner .navbar__search-input,
   .navbar__inner [class*="searchBar"] input,
   .navbar__inner .DocSearch-Button {
-    width: 88px !important;
-    max-width: 88px !important;
-    padding-left: 24px !important;
-    padding-right: 6px !important;
+    width: 74px !important;
+    max-width: 74px !important;
+    padding-left: 23px !important;
+    padding-right: 5px !important;
+  }
+
+  .navbar__inner [class*="toggle_"],
+  .navbar__inner [class*="toggleButton"] {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+  }
+
+  .navbar__toggle {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
   }
 }
 
