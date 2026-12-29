@@ -241,112 +241,8 @@ const PUSHBACK_CELLS = Array.from({ length: 32 }, (_, idx) => idx > 0);
 
 const SDK_TABS: SdkTab[] = [
   {
-    id: 'gmi',
-    label: '1. Stateful GMI',
-    trace: [
-      { tone: 'start', label: 'Chat 1: 120 req/min', sub: 'saved to SQLite' },
-      { tone: 'mid', label: 'Hybrid recall', sub: 'keyword + vector' },
-      { tone: 'good', label: 'Chat 2: 120 req/min', sub: 'burst 20 recalled' },
-    ],
-    rawCode: [
-      "import { gmi } from '@framers/agentos';",
-      '',
-      'const ops = gmi({',
-      "  provider: 'openai',",
-      "  model: 'gpt-4o-mini',",
-      "  memory: { store: { path: './ops-copilot.sqlite' } },",
-      "  learning: { agentKey: 'ops-copilot', mode: 'off' },",
-      '});',
-      '',
-      "await ops.session('chat-1', { userId: 'eng-7' }).send(",
-      "  'Cap each workspace at 120 req/min, burst 20.',",
-      ');',
-      'const reply = await ops',
-      "  .session('chat-2', { userId: 'eng-7' })",
-      "  .send('What webhook rate limit did we approve?');",
-    ].join('\n'),
-    lines: [
-      <>
-        <span className="ao-tok-kw">import</span> {'{ '}
-        <span className="ao-tok-fn">gmi</span>
-        {' } '}
-        <span className="ao-tok-kw">from</span>{' '}
-        <span className="ao-tok-str">&apos;@framers/agentos&apos;</span>;
-      </>,
-      '',
-      <>
-        <span className="ao-tok-kw">const</span> ops = <span className="ao-tok-fn">gmi</span>(
-        {'{'}
-      </>,
-      <>
-        {'  '}provider: <span className="ao-tok-str">&apos;openai&apos;</span>
-        {','}
-      </>,
-      <>
-        {'  '}model: <span className="ao-tok-str">&apos;gpt-4o-mini&apos;</span>
-        {','}
-      </>,
-      <>
-        {'  '}memory: {'{ '}store: {'{ '}path:{' '}
-        <span className="ao-tok-str">&apos;./ops-copilot.sqlite&apos;</span>
-        {' } },'}
-      </>,
-      <>
-        {'  '}learning: {'{ '}agentKey:{' '}
-        <span className="ao-tok-str">&apos;ops-copilot&apos;</span>, mode:{' '}
-        <span className="ao-tok-str">&apos;off&apos;</span>
-        {' },'}
-      </>,
-      '});',
-      '',
-      <>
-        <span className="ao-tok-kw">await</span> ops.<span className="ao-tok-fn">session</span>(
-        <span className="ao-tok-str">&apos;chat-1&apos;</span>, {'{ '}userId:{' '}
-        <span className="ao-tok-str">&apos;eng-7&apos;</span>
-        {' }'}).<span className="ao-tok-fn">send</span>(
-      </>,
-      <>
-        {'  '}
-        <span className="ao-tok-str">
-          &apos;Cap each workspace at 120 req/min, burst 20.&apos;
-        </span>
-        {','}
-      </>,
-      ');',
-      <>
-        <span className="ao-tok-kw">const</span> reply = <span className="ao-tok-kw">await</span>{' '}
-        ops
-      </>,
-      <>
-        {'  '}.<span className="ao-tok-fn">session</span>(
-        <span className="ao-tok-str">&apos;chat-2&apos;</span>, {'{ '}userId:{' '}
-        <span className="ao-tok-str">&apos;eng-7&apos;</span>
-        {' }'})
-      </>,
-      <>
-        {'  '}.<span className="ao-tok-fn">send</span>(
-        <span className="ao-tok-str">&apos;What webhook rate limit did we approve?&apos;</span>);
-      </>,
-    ],
-    outputLabel: '// reply (GenerateTextResult)',
-    renderOutput: () => (
-      <code>
-        {'{\n'}
-        {'  '}"text":{' '}
-        <span className="ao-tok-good">
-          "120 requests/min per workspace, with a burst of 20."
-        </span>
-        ,{'\n'}
-        {'  '}"usage": {'{ '}"promptTokens": <span className="ao-tok-num">184</span>,{' '}
-        "completionTokens": <span className="ao-tok-num">27</span>
-        {' }'}
-        {'\n}'}
-      </code>
-    ),
-  },
-  {
     id: 'premise-guard',
-    label: '2. Drop-In PremiseGuard',
+    label: '1. Premise guard',
     trace: [
       { tone: 'start', label: 'Chat 1: 120 req/min', sub: 'saved agreement' },
       { tone: 'mid', label: 'Chat 2: 1,000 req/min', sub: 'disputed claim' },
@@ -452,8 +348,112 @@ const SDK_TABS: SdkTab[] = [
     showPushbackStrip: true,
   },
   {
+    id: 'gmi',
+    label: '2. Memory GMI',
+    trace: [
+      { tone: 'start', label: 'Chat 1: 120 req/min', sub: 'saved to SQLite' },
+      { tone: 'mid', label: 'Hybrid recall', sub: 'keyword + vector' },
+      { tone: 'good', label: 'Chat 2: 120 req/min', sub: 'burst 20 recalled' },
+    ],
+    rawCode: [
+      "import { gmi } from '@framers/agentos';",
+      '',
+      'const ops = gmi({',
+      "  provider: 'openai',",
+      "  model: 'gpt-4o-mini',",
+      "  memory: { store: { path: './ops-copilot.sqlite' } },",
+      "  learning: { agentKey: 'ops-copilot', mode: 'off' },",
+      '});',
+      '',
+      "await ops.session('chat-1', { userId: 'eng-7' }).send(",
+      "  'Cap each workspace at 120 req/min, burst 20.',",
+      ');',
+      'const reply = await ops',
+      "  .session('chat-2', { userId: 'eng-7' })",
+      "  .send('What webhook rate limit did we approve?');",
+    ].join('\n'),
+    lines: [
+      <>
+        <span className="ao-tok-kw">import</span> {'{ '}
+        <span className="ao-tok-fn">gmi</span>
+        {' } '}
+        <span className="ao-tok-kw">from</span>{' '}
+        <span className="ao-tok-str">&apos;@framers/agentos&apos;</span>;
+      </>,
+      '',
+      <>
+        <span className="ao-tok-kw">const</span> ops = <span className="ao-tok-fn">gmi</span>(
+        {'{'}
+      </>,
+      <>
+        {'  '}provider: <span className="ao-tok-str">&apos;openai&apos;</span>
+        {','}
+      </>,
+      <>
+        {'  '}model: <span className="ao-tok-str">&apos;gpt-4o-mini&apos;</span>
+        {','}
+      </>,
+      <>
+        {'  '}memory: {'{ '}store: {'{ '}path:{' '}
+        <span className="ao-tok-str">&apos;./ops-copilot.sqlite&apos;</span>
+        {' } },'}
+      </>,
+      <>
+        {'  '}learning: {'{ '}agentKey:{' '}
+        <span className="ao-tok-str">&apos;ops-copilot&apos;</span>, mode:{' '}
+        <span className="ao-tok-str">&apos;off&apos;</span>
+        {' },'}
+      </>,
+      '});',
+      '',
+      <>
+        <span className="ao-tok-kw">await</span> ops.<span className="ao-tok-fn">session</span>(
+        <span className="ao-tok-str">&apos;chat-1&apos;</span>, {'{ '}userId:{' '}
+        <span className="ao-tok-str">&apos;eng-7&apos;</span>
+        {' }'}).<span className="ao-tok-fn">send</span>(
+      </>,
+      <>
+        {'  '}
+        <span className="ao-tok-str">
+          &apos;Cap each workspace at 120 req/min, burst 20.&apos;
+        </span>
+        {','}
+      </>,
+      ');',
+      <>
+        <span className="ao-tok-kw">const</span> reply = <span className="ao-tok-kw">await</span>{' '}
+        ops
+      </>,
+      <>
+        {'  '}.<span className="ao-tok-fn">session</span>(
+        <span className="ao-tok-str">&apos;chat-2&apos;</span>, {'{ '}userId:{' '}
+        <span className="ao-tok-str">&apos;eng-7&apos;</span>
+        {' }'})
+      </>,
+      <>
+        {'  '}.<span className="ao-tok-fn">send</span>(
+        <span className="ao-tok-str">&apos;What webhook rate limit did we approve?&apos;</span>);
+      </>,
+    ],
+    outputLabel: '// reply (GenerateTextResult)',
+    renderOutput: () => (
+      <code>
+        {'{\n'}
+        {'  '}"text":{' '}
+        <span className="ao-tok-good">
+          "120 requests/min per workspace, with a burst of 20."
+        </span>
+        ,{'\n'}
+        {'  '}"usage": {'{ '}"promptTokens": <span className="ao-tok-num">184</span>,{' '}
+        "completionTokens": <span className="ao-tok-num">27</span>
+        {' }'}
+        {'\n}'}
+      </code>
+    ),
+  },
+  {
     id: 'paracosm',
-    label: '3. Paracosm Digital Twin',
+    label: '3. Digital twin',
     trace: [
       { tone: 'start', label: 'Seed 11 world', sub: 'deterministic state' },
       { tone: 'mid', label: 'intervene() vs simulate()', sub: 'parallel GMIs' },
@@ -803,7 +803,7 @@ export default function Home(): React.JSX.Element {
   const displayVersion = resolveDisplayVersion(siteConfig.customFields?.agentosVersion);
   const [copied, setCopied] = useState(false);
   const [copiedTabId, setCopiedTabId] = useState<string | null>(null);
-  const [activeTabIdx, setActiveTabIdx] = useState(1);
+  const [activeTabIdx, setActiveTabIdx] = useState(0);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const activeTab = SDK_TABS[activeTabIdx] ?? SDK_TABS[0];
 
@@ -852,7 +852,7 @@ export default function Home(): React.JSX.Element {
   };
 
   return (
-    <Layout description={HOME_DESCRIPTION}>
+    <Layout title="Build AI Agents in TypeScript" description={HOME_DESCRIPTION}>
       <div className="ao-home">
         {/* First Screen: Two-Column Orbital SDK Landing */}
         <section className="ao-hero ao-dot-field" aria-labelledby="ao-home-h1">
@@ -890,8 +890,8 @@ export default function Home(): React.JSX.Element {
                     {copied ? `Copied ${INSTALL_CMD} to clipboard.` : ''}
                   </span>
                   <p className="ao-cost-note">
-                    History check adds under 0.1 ms and $0 on ordinary turns; about $0.0008 and ~4 s
-                    when a turn makes a claim about an earlier chat.
+                    History check adds under 0.1 ms and $0 on ordinary turns, and about $0.0008 and
+                    4 s on a disputed turn (gpt-4o-mini).
                   </p>
                 </div>
 

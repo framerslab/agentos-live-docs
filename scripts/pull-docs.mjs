@@ -99,10 +99,26 @@ function ensureDir(filePath) {
   mkdirSync(dirname(filePath), { recursive: true });
 }
 
-function injectFrontmatter(content, title, position) {
+function injectFrontmatter(content, title, position, sourceType = null) {
   // Extract existing frontmatter if present (yaml block between --- fences)
   const fmMatch = content.match(/^---\n([\s\S]*?)\n---\n*/);
   const existing = fmMatch ? fmMatch[1] : '';
+
+  let resolvedTitle = title;
+  let preservedSidebarLabelLine = null;
+  if (sourceType === 'live-doc' && existing) {
+    const titleMatch = existing.match(/^title:[ \t]*(.+)$/m);
+    if (titleMatch) {
+      const rawTitle = titleMatch[1].trim();
+      resolvedTitle = rawTitle.replace(/^["']([\s\S]*)["']$/, '$1');
+    }
+    const sidebarLabelMatch = existing.match(/^sidebar_label:[ \t]*(.+)$/m);
+    if (sidebarLabelMatch) {
+      const rawLabel = sidebarLabelMatch[1].trim();
+      const cleanLabel = rawLabel.replace(/^["']([\s\S]*)["']$/, '$1');
+      preservedSidebarLabelLine = `sidebar_label: "${cleanLabel}"`;
+    }
+  }
 
   // Preserve SEO-relevant frontmatter fields the canonical doc set carries:
   // description (meta-description for search engines + Docusaurus social cards),
@@ -134,7 +150,8 @@ function injectFrontmatter(content, title, position) {
   // this, Docusaurus renders unlisted pages full-width with no sidebar at
   // all, which breaks layout consistency across the site.
   const frontmatterBody = [
-    `title: "${title}"`,
+    `title: "${resolvedTitle}"`,
+    ...(preservedSidebarLabelLine ? [preservedSidebarLabelLine] : []),
     `sidebar_position: ${position}`,
     `displayed_sidebar: guideSidebar`,
     ...preservedSeoLines,
@@ -151,11 +168,11 @@ function stripBadgeHtml(content) {
     .replace(/\[!\[GitHub\]\(https:\/\/img\.shields\.io[^\]]*\)\]\([^)]*\)/g, '');
 }
 
-function processMarkdown(content, title, position, sourceRepo = null) {
+function processMarkdown(content, title, position, sourceRepo = null, sourceType = null) {
   let result = content;
   result = stripBadgeHtml(result);
   result = rewriteMarkdownLinks(result, { linkRewrites, exactLinkRewrites, curatedLinkRewrites, sourceRepo });
-  result = injectFrontmatter(result, title, position);
+  result = injectFrontmatter(result, title, position, sourceType);
   return result;
 }
 
@@ -270,7 +287,7 @@ This extension has no README to publish. Its source is in [agentos-extensions](h
     });
   }
 
-  syncManagedFile(destPath, processMarkdown(content, title, position, sourceRepoFor(sourcePath)));
+  syncManagedFile(destPath, processMarkdown(content, title, position, sourceRepoFor(sourcePath), sourceType));
   copied++;
 }
 
