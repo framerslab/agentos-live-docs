@@ -1,9 +1,9 @@
 ---
-title: "AI agent memory and guardrail benchmarks"
+title: "AI Agent Memory, Persona & Anti-Gaslighting Benchmarks"
 sidebar_label: "Overview"
 sidebar_position: 1
 displayed_sidebar: guideSidebar
-description: "What AI agents remember, and whether they challenge false claims about past chats: AgentOS beside Mastra, ElizaOS and Mem0, with every result file published."
+description: "Open-source benchmarks comparing AgentOS, Mastra, ElizaOS, and Mem0 across LongMemEval, LoCoMo, zero-overlap persona recall, and false-premise guardrails."
 keywords:
   - agentos benchmarks
   - premise contradiction guardrail benchmark
@@ -11,6 +11,7 @@ keywords:
   - anti-gaslighting ai benchmark
   - persistent ai persona benchmark
   - longmemeval benchmark
+  - locomo benchmark
   - gmi cognitive memory
 ---
 

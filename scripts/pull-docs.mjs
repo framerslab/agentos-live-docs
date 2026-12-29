@@ -114,13 +114,49 @@ function parseYamlScalar(raw) {
   return trimmed;
 }
 
-function injectFrontmatter(content, title, position, sourceType = null) {
+/**
+ * High-impression routes whose canonical markdown lives in packages/agentos.
+ * Applying SEO title and description overrides during pull-docs sync keeps
+ * left-rail sidebar labels concise while upgrading <title> and meta
+ * description on docs.agentos.sh without hand-editing generated files.
+ */
+const SEO_ROUTE_OVERRIDES = {
+  'getting-started/index.md': {
+    title: 'Getting Started with AgentOS: TypeScript AI Agent Quickstart',
+    sidebarLabel: 'Getting Started Guide',
+    description:
+      'Install @framers/agentos and run a TypeScript AI agent in minutes, from one-line generateText() calls to stateful GMI sessions, tools, and multi-agent teams.',
+  },
+  'text/index.md': {
+    title: 'Text Processing, BM25, Hybrid Search & Reranking in TypeScript',
+    sidebarLabel: 'Text Processing & Search',
+    description:
+      'Tokenizers, stop words, stemmers, BM25 lexical search, Reciprocal Rank Fusion (RRF) hybrid retrieval, semantic chunking, and cross-encoder reranking in AgentOS.',
+  },
+  'architecture/system-architecture.md': {
+    title: 'AgentOS System Architecture: GMI Engine, Memory, RAG & Guardrails',
+    sidebarLabel: 'System Architecture',
+    description:
+      'Seven-layer TypeScript AI agent runtime architecture covering high-level APIs, GMI cognitive state, Ebbinghaus memory, GraphRAG, streaming guardrails, and voice.',
+  },
+  'architecture/tool-calling-and-loading.md': {
+    title: 'AI Agent Tool Calling, JSON Schema Validation & Lazy Tool Loading',
+    sidebarLabel: 'Tool Calling & Lazy Loading',
+    description:
+      'Register TypeScript tools with JSON Schema or Zod validation, parallel execution, permission tiers, capability discovery, and on-demand lazy tool loading in AgentOS.',
+  },
+};
+
+function injectFrontmatter(content, title, position, sourceType = null, dest = null) {
   // Extract existing frontmatter if present (yaml block between --- fences)
   const fmMatch = content.match(/^---\n([\s\S]*?)\n---\n*/);
   const existing = fmMatch ? fmMatch[1] : '';
+  const routeSeo = dest ? SEO_ROUTE_OVERRIDES[dest] : undefined;
 
-  let resolvedTitle = title;
-  let preservedSidebarLabelLine = null;
+  let resolvedTitle = routeSeo?.title ?? title;
+  let preservedSidebarLabelLine = routeSeo?.sidebarLabel
+    ? `sidebar_label: ${JSON.stringify(routeSeo.sidebarLabel)}`
+    : null;
   if (sourceType === 'live-doc' && existing) {
     const titleMatch = existing.match(/^title:[ \t]*(.+)$/m);
     if (titleMatch) {
@@ -140,6 +176,10 @@ function injectFrontmatter(content, title, position, sourceType = null) {
   const seoFieldNames = ['description', 'keywords', 'image', 'tags'];
   const preservedSeoLines = [];
   for (const fieldName of seoFieldNames) {
+    if (fieldName === 'description' && routeSeo?.description) {
+      preservedSeoLines.push(`description: ${JSON.stringify(routeSeo.description)}`);
+      continue;
+    }
     // Match key followed by `:` and the rest of that line plus any continuation
     // lines (indented or array bullets) until the next top-level key. The
     // negative lookahead at the end stops at a sibling key like `title:` or
@@ -181,11 +221,11 @@ function stripBadgeHtml(content) {
     .replace(/\[!\[GitHub\]\(https:\/\/img\.shields\.io[^\]]*\)\]\([^)]*\)/g, '');
 }
 
-function processMarkdown(content, title, position, sourceRepo = null, sourceType = null) {
+function processMarkdown(content, title, position, sourceRepo = null, sourceType = null, dest = null) {
   let result = content;
   result = stripBadgeHtml(result);
   result = rewriteMarkdownLinks(result, { linkRewrites, exactLinkRewrites, curatedLinkRewrites, sourceRepo });
-  result = injectFrontmatter(result, title, position, sourceType);
+  result = injectFrontmatter(result, title, position, sourceType, dest);
   return result;
 }
 
@@ -300,7 +340,7 @@ This extension has no README to publish. Its source is in [agentos-extensions](h
     });
   }
 
-  syncManagedFile(destPath, processMarkdown(content, title, position, sourceRepoFor(sourcePath), sourceType));
+  syncManagedFile(destPath, processMarkdown(content, title, position, sourceRepoFor(sourcePath), sourceType, dest));
   copied++;
 }
 

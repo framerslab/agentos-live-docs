@@ -1,8 +1,9 @@
 ---
-title: 'AgentOS'
+title: "AgentOS Runtime Overview: Cognitive Memory, GMIs & Guardrails"
+sidebar_label: "Overview"
 sidebar_position: 0
 slug: /documentation
-description: "AgentOS is an open-source TypeScript runtime for AI agents with lasting memory, a guard against false claims about past chats, and tools they write themselves."
+description: "Open-source TypeScript runtime for AI agents with persistent GMI cognitive memory, streaming anti-gaslighting guardrails, multi-agent teams, and voice."
 keywords: [agentos, typescript ai agent framework, ai agent runtime, cognitive memory, premise contradiction guardrail, anti-sycophancy guardrail, hexaco personality, longmemeval, runtime tool forging, open source agent sdk]
 ---
 
@@ -83,5 +84,5 @@ The reference scenario ships as Mars Genesis, a 100-colonist Mars settlement run
 ---
 
 :::info Talk to us
-**[Wilds AI Discord](https://wilds.ai/discord)** for questions, feedback, community. **[Contact AgentOS](https://agentos.sh/en/contact)** for partnerships, security disclosures, enterprise inquiries.
+**[Wilds AI Discord](https://wilds.ai/discord)** for questions, feedback, community. **[Contact AgentOS](https://agentos.sh/contact/)** for partnerships, security disclosures, enterprise inquiries.
 :::

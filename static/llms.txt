@@ -2,14 +2,15 @@
 
 > Complete documentation for AgentOS — the open-source TypeScript AI agent framework.
 
-This site hosts guides, API reference, architecture docs, and tutorials for building autonomous AI agents with AgentOS.
+This site hosts guides, API reference, architecture docs, benchmarks, and tutorials for building autonomous AI agents with AgentOS.
 
 ## Links
 
 - This site: https://docs.agentos.sh
-- AgentOS Homepage: https://agentos.sh
+- AgentOS Homepage: https://agentos.sh/
 - npm: https://www.npmjs.com/package/@framers/agentos
 - GitHub: https://github.com/framerslab/agentos
+- Benchmarks & Receipts: https://github.com/framerslab/agentos-bench
 - Discord: https://wilds.ai/discord
 
 ## Getting Started
@@ -19,9 +20,23 @@ This site hosts guides, API reference, architecture docs, and tutorials for buil
 - [Examples & Cookbook](https://docs.agentos.sh/getting-started/examples)
 - [TypeDoc API](https://docs.agentos.sh/api)
 
+## Benchmarks & Guardrails
+
+- [Benchmarks Overview](https://docs.agentos.sh/benchmarks)
+- [LongMemEval-S, LongMemEval-M & LoCoMo Memory Benchmarks](https://docs.agentos.sh/benchmarks/memory)
+- [Persona Continuity, Paraphrase Recall & Cost Sizing](https://docs.agentos.sh/benchmarks/personas)
+- [Anti-Gaslighting & Premise Contradiction Benchmarks](https://docs.agentos.sh/benchmarks/anti-gaslighting)
+- [GUARDS.md Policy Standard](https://docs.agentos.sh/guards)
+- [Generalized Mind Instances (GMI) Architecture](https://docs.agentos.sh/architecture/gmi)
+- [Open Evaluations Hub](https://agentos.sh/evals/)
+- [Persistent GMI Personas Overview](https://agentos.sh/gmi/)
+- [GUARDS.md Specification](https://www.guards.md/)
+
 ## Architecture
 
 - [System Architecture](https://docs.agentos.sh/architecture/system-architecture)
+- [Generalized Mind Instances (GMIs)](https://docs.agentos.sh/architecture/gmi)
+- [Tool Calling & Lazy Loading](https://docs.agentos.sh/architecture/tool-calling-and-loading)
 - [Agent Communication](https://docs.agentos.sh/features/agent-communication)
 - [Channels (37 Channel Packs)](https://docs.agentos.sh/features/channels)
 - [Storage Platform Strategy](https://docs.agentos.sh/features/platform-strategy)
@@ -29,9 +44,10 @@ This site hosts guides, API reference, architecture docs, and tutorials for buil
 
 ## Features
 
+- [Premise Contradiction Guardrail (`createPremiseGuard`)](https://docs.agentos.sh/features/premise-contradiction-guardrail)
 - [Cognitive Memory (8 Mechanisms)](https://docs.agentos.sh/features/cognitive-memory)
 - [HEXACO Personality Model](https://docs.agentos.sh/features/hexaco-personality)
-- [Multi-Agent Teams (6 Strategies)](https://docs.agentos.sh/features/agency-collaboration)
+- [Multi-Agent Teams (7 Strategies)](https://docs.agentos.sh/features/agency-collaboration)
 - [RAG & Memory Configuration](https://docs.agentos.sh/features/rag-memory)
 - [Text Processing & Search](https://docs.agentos.sh/text)
 - [Orchestration Guide](https://docs.agentos.sh/features/orchestration-guide)
@@ -45,10 +61,14 @@ This site hosts guides, API reference, architecture docs, and tutorials for buil
 
 ## Blog
 
-- [AgentOS vs LangGraph vs CrewAI vs Mastra](https://agentos.sh/en/blog/agentos-vs-langgraph-vs-crewai)
-- [Build a TypeScript AI Agent in 5 Minutes](https://agentos.sh/en/blog/build-typescript-ai-agent-5-minutes)
-- [Adaptive vs. Emergent Intelligence](https://agentos.sh/en/blog/adaptive-vs-emergent)
-- [Announcing AgentOS](https://agentos.sh/en/blog/announcing-agentos)
+- [Four Agent Memory Systems on Unseen LongMemEval](https://agentos.sh/blog/four-agent-memory-systems-unseen-longmemeval/)
+- [AI Persona Continuity & Zero-Overlap Paraphrase Recall Benchmark](https://agentos.sh/blog/ai-persona-continuity-paraphrase-recall-benchmark/)
+- [Streaming Secret Redaction Across Split Token Chunks with GUARDS.md](https://agentos.sh/blog/streaming-secret-redaction-split-chunks-guards-md/)
+- [Open Anti-Gaslighting Benchmark for AI Agents](https://agentos.sh/blog/open-anti-gaslighting-benchmark-ai-agents/)
+- [AgentOS vs LangGraph vs CrewAI vs Mastra](https://agentos.sh/blog/agentos-vs-langgraph-vs-crewai/)
+- [Build a TypeScript AI Agent in 5 Minutes](https://agentos.sh/blog/build-typescript-ai-agent-5-minutes/)
+- [Adaptive vs. Emergent Intelligence](https://agentos.sh/blog/adaptive-vs-emergent/)
+- [Announcing AgentOS](https://agentos.sh/blog/announcing-agentos/)
 
 ## Related
 
