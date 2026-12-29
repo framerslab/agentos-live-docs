@@ -134,8 +134,7 @@ function validateRootSvgDimensions(svg, base) {
 }
 
 const REQUIRED_COMPARISON_DISCLOSURE_TOKENS = [
-  '500-question',
-  'LongMemEval-S',
+  'LongMemEval-S (N = 500)',
   '87.8%',
   '96.2%',
   '94.87%',
@@ -166,7 +165,7 @@ test('root svg validator rejects matching child dimensions when root svg dimensi
 test('comparison disclosure validator fails when the N=500 LongMemEval-S rendered text line is removed', () => {
   const raw = readFileSync(resolve(EVALS, 'comparison.svg'), 'utf8');
   assert.equal(hasRequiredComparisonRenderedTokens(raw), true);
-  const stripped = raw.replace(/500-question/g, 'removed-slice');
+  const stripped = raw.replace(/LongMemEval-S \(N = 500\)/g, 'removed-slice');
   assert.equal(hasRequiredComparisonRenderedTokens(stripped), false);
 });
 
@@ -213,12 +212,12 @@ for (const base of ['comparison', 'agentos-flagship-comparison']) {
     const file = `${base}${suffix}.svg`;
     test(`${file} renders 0% width plus paired 2px origin ticks for zero scores and keeps all 5 rows + N=500 disclosure in rendered text`, () => {
       const raw = readFileSync(resolve(EVALS, file), 'utf8');
-      const zeroBarYs = [...raw.matchAll(/<rect x="204" y="(\d+)" width="0"[^>]*\/>/g)].map((m) =>
-        Number(m[1]),
-      );
-      const zeroTickYs = [...raw.matchAll(/<rect x="204" y="(\d+)" width="2"[^>]*\/>/g)].map((m) =>
-        Number(m[1]),
-      );
+      const zeroBarYs = [
+        ...raw.matchAll(/<rect x="204" y="([0-9.]+)" width="0"[^>]*\/>/g),
+      ].map((m) => Number(m[1]));
+      const zeroTickYs = [
+        ...raw.matchAll(/<rect x="204" y="([0-9.]+)" width="2"[^>]*\/>/g),
+      ].map((m) => Number(m[1]));
       assert.equal(zeroBarYs.length, 6, `${file} has 6 zero-width bars (2x 0/32 + 4x 0/8)`);
       assert.deepEqual(
         zeroTickYs,
