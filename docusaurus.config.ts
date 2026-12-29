@@ -1,5 +1,6 @@
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import { execSync } from 'child_process';
 import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
 import { landingCountsPlugin, remarkCookbookCounts } from './plugins/landing-counts.js';
@@ -80,24 +81,37 @@ const landingCounts = {
   examplesPage: resolve(__dirname, 'docs/getting-started/examples.md'),
 };
 
-const PUBLISHED_NPM_FLOOR = '0.24.18';
-
 function parseSemverTuple(raw: string): [number, number, number] | null {
   const match = raw.trim().replace(/^v/i, '').match(/^(\d+)\.(\d+)\.(\d+)/);
   if (!match) return null;
   return [Number(match[1]), Number(match[2]), Number(match[3])];
 }
 
-function isAtLeastFloor(candidate: string, floor: string): boolean {
+function isStrictlyNewer(candidate: string, baseline: string): boolean {
   const a = parseSemverTuple(candidate);
-  const b = parseSemverTuple(floor);
+  const b = parseSemverTuple(baseline);
   if (!a || !b) return false;
   if (a[0] !== b[0]) return a[0] > b[0];
   if (a[1] !== b[1]) return a[1] > b[1];
-  return a[2] >= b[2];
+  return a[2] > b[2];
 }
 
-function readAgentosVersion(): string {
+function readPublishedNpmVersion(): string | null {
+  try {
+    const out = execSync('npm view @framers/agentos version', {
+      encoding: 'utf8',
+      stdio: 'pipe',
+      timeout: 4000,
+    })
+      .trim()
+      .replace(/^v/i, '');
+    return parseSemverTuple(out) ? out : null;
+  } catch {
+    return null;
+  }
+}
+
+function readWorkspaceAgentosVersion(): string | null {
   for (const candidate of [
     resolve(__dirname, '../../packages/agentos/package.json'),
     resolve(__dirname, '../packages/agentos/package.json'),
@@ -105,14 +119,24 @@ function readAgentosVersion(): string {
     try {
       if (!existsSync(candidate)) continue;
       const pkg = JSON.parse(readFileSync(candidate, 'utf8')) as { version?: unknown };
-      if (typeof pkg.version === 'string' && isAtLeastFloor(pkg.version, PUBLISHED_NPM_FLOOR)) {
-        return pkg.version.trim().replace(/^v/i, '');
+      if (typeof pkg.version === 'string') {
+        const cleaned = pkg.version.trim().replace(/^v/i, '');
+        if (parseSemverTuple(cleaned)) return cleaned;
       }
     } catch {
-      // Fall through to next candidate or published floor
+      // Continue to next candidate
     }
   }
-  return PUBLISHED_NPM_FLOOR;
+  return null;
+}
+
+function readAgentosVersion(): string | null {
+  const npmVersion = readPublishedNpmVersion();
+  const workspaceVersion = readWorkspaceAgentosVersion();
+  if (npmVersion && workspaceVersion && isStrictlyNewer(workspaceVersion, npmVersion)) {
+    return workspaceVersion;
+  }
+  return npmVersion;
 }
 
 const agentosVersion = readAgentosVersion();
@@ -661,7 +685,7 @@ const config = (): Config => ({
               {
                 to: '/api/',
                 position: 'left' as const,
-                label: 'API Reference',
+                label: 'API',
               },
             ]
           : []),

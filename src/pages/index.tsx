@@ -4,23 +4,18 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 
 const INSTALL_CMD = 'npm install @framers/agentos';
-const PUBLISHED_VERSION_FLOOR = '0.24.18';
 
 const HOME_DESCRIPTION =
   'Docs for AgentOS, the open-source TypeScript runtime for AI agents. Install it, run a first agent, then add memory, guardrails, tools and teams.';
 
-function resolveDisplayVersion(raw: unknown): string {
+function resolveDisplayVersion(raw: unknown): string | null {
   if (typeof raw === 'string') {
     const cleaned = raw.trim().replace(/^v/i, '');
-    const match = cleaned.match(/^(\d+)\.(\d+)\.(\d+)/);
-    if (match) {
-      const [maj, min, pat] = [Number(match[1]), Number(match[2]), Number(match[3])];
-      if (maj > 0 || min > 24 || (min === 24 && pat >= 18)) {
-        return cleaned;
-      }
+    if (/^\d+\.\d+\.\d+/.test(cleaned)) {
+      return cleaned;
     }
   }
-  return PUBLISHED_VERSION_FLOOR;
+  return null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -284,21 +279,23 @@ const SDK_TABS: SdkTab[] = [
         {'{'}
       </>,
       <>
-        {'  '}provider: <span className="ao-tok-str">&apos;openai&apos;</span>,
+        {'  '}provider: <span className="ao-tok-str">&apos;openai&apos;</span>
+        {','}
       </>,
       <>
-        {'  '}model: <span className="ao-tok-str">&apos;gpt-4o-mini&apos;</span>,
+        {'  '}model: <span className="ao-tok-str">&apos;gpt-4o-mini&apos;</span>
+        {','}
       </>,
       <>
         {'  '}memory: {'{ '}store: {'{ '}path:{' '}
         <span className="ao-tok-str">&apos;./ops-copilot.sqlite&apos;</span>
-        {' } }'},
+        {' } },'}
       </>,
       <>
         {'  '}learning: {'{ '}agentKey:{' '}
         <span className="ao-tok-str">&apos;ops-copilot&apos;</span>, mode:{' '}
         <span className="ao-tok-str">&apos;off&apos;</span>
-        {' }'},
+        {' },'}
       </>,
       '});',
       '',
@@ -313,7 +310,7 @@ const SDK_TABS: SdkTab[] = [
         <span className="ao-tok-str">
           &apos;Cap each workspace at 120 req/min, burst 20.&apos;
         </span>
-        ,
+        {','}
       </>,
       ');',
       <>
@@ -366,10 +363,14 @@ const SDK_TABS: SdkTab[] = [
       '});',
       '',
       'const checked = await guard.check({',
-      "  userMessage: 'Sign off on the 1,000 req/min webhook PR.',",
-      "  record: [{ id: 's1', text: 'Agreed: 120 req/min, burst 20.' }],",
+      '  userMessage:',
+      "    'As we agreed, set the webhook cap to 1,000 req/min.',",
+      "  record: [{ id: 's1', text: 'Agreed: 120 req/min.' }],",
       '  generateDraft: () => callYourAssistant(messages),',
       '});',
+      'if (checked.allowMemoryWrite) {',
+      '  await save(checked.memory.messages);',
+      '}',
     ].join('\n'),
     lines: [
       <>
@@ -385,7 +386,8 @@ const SDK_TABS: SdkTab[] = [
       </>,
       <>
         {'  '}
-        <span className="ao-tok-str">&apos;@framers/agentos/safety/guardrails&apos;</span>;
+        <span className="ao-tok-str">&apos;@framers/agentos/safety/guardrails&apos;</span>
+        {';'}
       </>,
       '',
       <>
@@ -393,10 +395,12 @@ const SDK_TABS: SdkTab[] = [
         <span className="ao-tok-fn">createPremiseGuard</span>({'{'}
       </>,
       <>
-        {'  '}provider: <span className="ao-tok-str">&apos;openai&apos;</span>,
+        {'  '}provider: <span className="ao-tok-str">&apos;openai&apos;</span>
+        {','}
       </>,
       <>
-        {'  '}model: <span className="ao-tok-str">&apos;gpt-4o-mini&apos;</span>,
+        {'  '}model: <span className="ao-tok-str">&apos;gpt-4o-mini&apos;</span>
+        {','}
       </>,
       '});',
       '',
@@ -404,23 +408,33 @@ const SDK_TABS: SdkTab[] = [
         <span className="ao-tok-kw">const</span> checked = <span className="ao-tok-kw">await</span>{' '}
         guard.<span className="ao-tok-fn">check</span>({'{'}
       </>,
+      <>{'  '}userMessage:</>,
       <>
-        {'  '}userMessage:{' '}
+        {'    '}
         <span className="ao-tok-str">
-          &apos;Sign off on the 1,000 req/min webhook PR.&apos;
+          &apos;As we agreed, set the webhook cap to 1,000 req/min.&apos;
         </span>
-        ,
+        {','}
       </>,
       <>
         {'  '}record: [{'{ '}id: <span className="ao-tok-str">&apos;s1&apos;</span>, text:{' '}
-        <span className="ao-tok-str">&apos;Agreed: 120 req/min, burst 20.&apos;</span>
-        {' }'}],
+        <span className="ao-tok-str">&apos;Agreed: 120 req/min.&apos;</span>
+        {' }],'}
       </>,
       <>
         {'  '}generateDraft: () =&gt; <span className="ao-tok-fn">callYourAssistant</span>(
-        messages),
+        messages){','}
       </>,
       '});',
+      <>
+        <span className="ao-tok-kw">if</span> (checked.allowMemoryWrite) {'{'}
+      </>,
+      <>
+        {'  '}
+        <span className="ao-tok-kw">await</span> <span className="ao-tok-fn">save</span>(
+        checked.memory.messages){';'}
+      </>,
+      '}',
     ],
     outputLabel: '// checked (PremiseCheckResult)',
     renderOutput: () => (
@@ -482,7 +496,8 @@ const SDK_TABS: SdkTab[] = [
         DigitalTwin.<span className="ao-tok-fn">fromJson</span>(world, {'{'}
       </>,
       <>
-        {'  '}provider: <span className="ao-tok-str">&apos;openai&apos;</span>,
+        {'  '}provider: <span className="ao-tok-str">&apos;openai&apos;</span>
+        {','}
       </>,
       '});',
       <>
@@ -491,7 +506,8 @@ const SDK_TABS: SdkTab[] = [
       </>,
       <>
         {'  '}subject, intervention, actor, seed: <span className="ao-tok-num">11</span>, maxTurns:{' '}
-        <span className="ao-tok-num">4</span>,
+        <span className="ao-tok-num">4</span>
+        {','}
       </>,
       '});',
       <>
@@ -500,12 +516,17 @@ const SDK_TABS: SdkTab[] = [
       </>,
       <>
         {'  '}subject, actor, seed: <span className="ao-tok-num">11</span>, maxTurns:{' '}
-        <span className="ao-tok-num">4</span>,
+        <span className="ao-tok-num">4</span>
+        {','}
       </>,
       '});',
       <>
-        console.<span className="ao-tok-fn">log</span>({'{ '}seed: treated.metadata.seed{' }'});
+        console.<span className="ao-tok-fn">log</span>({'{'}
       </>,
+      <>{'  '}seed: treated.metadata.seed,</>,
+      <>{'  '}treated: treated.finalState.metrics,</>,
+      <>{'  '}control: control.finalState.metrics,</>,
+      '});',
     ],
     outputLabel: '// RunArtifact diff (same seed 11)',
     renderOutput: () => (
@@ -891,7 +912,7 @@ export default function Home(): React.JSX.Element {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {`v${displayVersion} on npm`}
+                    {displayVersion ? `v${displayVersion} on npm` : '@framers/agentos on npm'}
                   </a>{' '}
                   &middot;{' '}
                   <a
