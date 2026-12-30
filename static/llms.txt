@@ -22,10 +22,10 @@ This site hosts guides, API reference, architecture docs, benchmarks, and tutori
 
 ## Benchmarks & Guardrails
 
-- [Benchmarks Overview](https://docs.agentos.sh/benchmarks)
-- [LongMemEval-S, LongMemEval-M & LoCoMo Memory Benchmarks](https://docs.agentos.sh/benchmarks/memory)
-- [Persona Continuity, Paraphrase Recall & Cost Sizing](https://docs.agentos.sh/benchmarks/personas)
-- [Anti-Gaslighting & Premise Contradiction Benchmarks](https://docs.agentos.sh/benchmarks/anti-gaslighting)
+- [Benchmarks Overview](https://docs.agentos.sh/benchmarks) — Open-source memory, persona, and anti-gaslighting benchmarks beside Mastra, ElizaOS, and Mem0
+- [LongMemEval-S, LongMemEval-M & LoCoMo Memory Benchmarks](https://docs.agentos.sh/benchmarks/memory) — 87.8% LongMemEval-S (N = 500), 70.2% LongMemEval-M (1.5M tokens), and 62/100 LoCoMo (N = 100, 23.2s 10-chat ingest; 54/100 on gpt-4o-mini at $0.0004/Q) vs ElizaOS 60/100 (77.7s), Mem0 OSS 44/100 (88.6m), and Mastra 43/100 (10.2m)
+- [Persona Continuity, Paraphrase Recall & Cost Sizing](https://docs.agentos.sh/benchmarks/personas) — 96.9% zero-overlap paraphrase recall, 5 open-source evaluation rubrics, and $10-$500/mo production budget sizing
+- [Anti-Gaslighting & Premise Contradiction Benchmarks](https://docs.agentos.sh/benchmarks/anti-gaslighting) — Default-ON `PremiseContradictionGuardrail` and cross-library `createPremiseGuard()` evaluations
 - [GUARDS.md Policy Standard](https://docs.agentos.sh/guards)
 - [Generalized Mind Instances (GMI) Architecture](https://docs.agentos.sh/architecture/gmi)
 - [Open Evaluations Hub](https://agentos.sh/evals/)
