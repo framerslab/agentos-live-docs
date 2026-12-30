@@ -170,6 +170,35 @@ const config = (): Config => ({
     {
       tagName: 'link',
       attributes: {
+        rel: 'preload',
+        href: '/fonts/inter-latin-wght-normal.woff2',
+        as: 'font',
+        type: 'font/woff2',
+        crossorigin: 'anonymous',
+      },
+    },
+    {
+      tagName: 'link',
+      attributes: {
+        rel: 'preload',
+        href: '/fonts/jetbrains-mono-latin-wght-normal.woff2',
+        as: 'font',
+        type: 'font/woff2',
+        crossorigin: 'anonymous',
+      },
+    },
+    {
+      tagName: 'link',
+      attributes: {
+        rel: 'icon',
+        type: 'image/png',
+        sizes: '256x256',
+        href: '/img/agentos-icon.png',
+      },
+    },
+    {
+      tagName: 'link',
+      attributes: {
         rel: 'icon',
         type: 'image/png',
         sizes: '32x32',
@@ -230,7 +259,8 @@ const config = (): Config => ({
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'WebSite',
-        name: 'AgentOS Documentation',
+        name: 'AgentOS Docs',
+        alternateName: ['AgentOS Documentation', 'AgentOS SDK Docs'],
         url: 'https://docs.agentos.sh',
         description:
           'Official documentation for AgentOS, an open-source TypeScript AI agent runtime.',
@@ -273,7 +303,7 @@ const config = (): Config => ({
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Cross-platform',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        url: 'https://agentos.sh/en',
+        url: 'https://agentos.sh/',
         downloadUrl: 'https://www.npmjs.com/package/@framers/agentos',
         codeRepository: 'https://github.com/framerslab/agentos',
       }),
@@ -287,7 +317,7 @@ const config = (): Config => ({
       attributes: {
         src: '/consent/consent.js',
         defer: 'defer',
-        'data-policy': 'https://agentos.sh/en/legal/cookies/',
+        'data-policy': 'https://agentos.sh/legal/cookies/',
         'data-site': 'docs.agentos.sh',
         ...(process.env.GA_MEASUREMENT_ID ? { 'data-ga': process.env.GA_MEASUREMENT_ID } : {}),
         ...(process.env.CLARITY_PROJECT_ID ? { 'data-clarity': process.env.CLARITY_PROJECT_ID } : {}),
@@ -444,35 +474,40 @@ const config = (): Config => ({
           { from: '/skills/overview', to: '/skills' },
           // Blog consolidation (Track G, 2026-04-30): docs.agentos.sh/blog/*
           // is retired in favor of a single canonical blog at
-          // agentos.sh/en/blog/<slug>. Each docs blog URL redirects to its
+          // agentos.sh/blog/<slug>/. Each docs blog URL redirects to its
           // agentos.sh equivalent where the content has been ported, or to
           // the agentos.sh blog index when the post is engineering-only and
           // hasn't been ported yet (those are queued for a follow-up port).
           // Cross-site duplicate slugs (4 posts), agentos.sh canonical:
-          { from: '/blog/2025/11/10/announcing-agentos', to: 'https://agentos.sh/en/blog/announcing-agentos' },
-          { from: '/blog/2025/11/15/adaptive-vs-emergent', to: 'https://agentos.sh/en/blog/adaptive-vs-emergent' },
-          { from: '/blog/2026/02/20/agentos-vs-langgraph-vs-crewai', to: 'https://agentos.sh/en/blog/agentos-vs-langgraph-vs-crewai' },
+          { from: '/blog/2025/11/10/announcing-agentos', to: 'https://agentos.sh/blog/announcing-agentos/' },
+          { from: '/blog/2025/11/15/adaptive-vs-emergent', to: 'https://agentos.sh/blog/adaptive-vs-emergent/' },
+          { from: '/blog/2026/02/20/agentos-vs-langgraph-vs-crewai', to: 'https://agentos.sh/blog/agentos-vs-langgraph-vs-crewai/' },
           { from: '/blog/2026/03/31/cognitive-memory-beyond-rag', to: '/features/cognitive-memory' },
           // Engineering deep dives (13 posts), redirected to agentos.sh blog
           // index until each is ported. The original slugs stay reserved
           // for the eventual port (we'll point each line directly at
-          // /en/blog/<slug> once the post lives there).
-          { from: '/blog/2026/03/24/building-agentos-deep-dive', to: 'https://agentos.sh/en/blog' },
-          { from: '/blog/2026/04/10/cognitive-memory-architecture-deep-dive', to: 'https://agentos.sh/en/blog' },
-          { from: '/blog/2026/04/10/memory-archive-rehydration', to: 'https://agentos.sh/en/blog' },
-          { from: '/blog/2026/04/13/mars-genesis-vs-mirofish-multi-agent-simulation', to: 'https://agentos.sh/en/blog/inside-mars-genesis-ai-colony-simulation' },
-          { from: '/blog/2026/04/24/memory-benchmark-transparency-audit', to: 'https://agentos.sh/en/blog/memory-benchmark-transparency-audit' },
-          { from: '/blog/2026/04/26/agentos-ingest-router-executors', to: 'https://agentos.sh/en/blog' },
-          { from: '/blog/2026/04/26/longmemeval-m-30-to-57', to: 'https://agentos.sh/en/blog' },
-          { from: '/blog/2026/04/26/longmemeval-m-first-published-number', to: 'https://agentos.sh/en/blog' },
-          { from: '/blog/2026/04/26/two-negative-results-stage-l-stage-i', to: 'https://agentos.sh/en/blog' },
-          { from: '/blog/2026/04/27/longmemeval-s-83-with-semantic-embedder', to: 'https://agentos.sh/en/blog' },
-          { from: '/blog/2026/04/28/reader-router-pareto-win', to: 'https://agentos.sh/en/blog' },
-          { from: '/blog/2026/04/29/longmemeval-m-57-with-sem-embed', to: 'https://agentos.sh/en/blog' },
-          { from: '/blog/2026/04/29/longmemeval-m-70-with-topk5', to: 'https://agentos.sh/en/blog' },
+          // /blog/<slug>/ once the post lives there).
+          { from: '/blog/2026/03/24/building-agentos-deep-dive', to: 'https://agentos.sh/blog/' },
+          { from: '/blog/2026/04/10/cognitive-memory-architecture-deep-dive', to: 'https://agentos.sh/blog/' },
+          { from: '/blog/2026/04/10/memory-archive-rehydration', to: 'https://agentos.sh/blog/' },
+          { from: '/blog/2026/04/13/mars-genesis-vs-mirofish-multi-agent-simulation', to: 'https://agentos.sh/blog/inside-mars-genesis-ai-colony-simulation/' },
+          { from: '/blog/2026/04/24/memory-benchmark-transparency-audit', to: 'https://agentos.sh/blog/memory-benchmark-transparency-audit/' },
+          { from: '/blog/2026/04/26/agentos-ingest-router-executors', to: 'https://agentos.sh/blog/' },
+          { from: '/blog/2026/04/26/longmemeval-m-30-to-57', to: 'https://agentos.sh/blog/' },
+          { from: '/blog/2026/04/26/longmemeval-m-first-published-number', to: 'https://agentos.sh/blog/' },
+          { from: '/blog/2026/04/26/two-negative-results-stage-l-stage-i', to: 'https://agentos.sh/blog/' },
+          { from: '/blog/2026/04/27/longmemeval-s-83-with-semantic-embedder', to: 'https://agentos.sh/blog/' },
+          { from: '/blog/2026/04/28/reader-router-pareto-win', to: 'https://agentos.sh/blog/' },
+          { from: '/blog/2026/04/29/longmemeval-m-57-with-sem-embed', to: 'https://agentos.sh/blog/' },
+          { from: '/blog/2026/04/29/longmemeval-m-70-with-topk5', to: 'https://agentos.sh/blog/' },
           // Blog index + listing pages.
-          { from: '/blog', to: 'https://agentos.sh/en/blog' },
-          { from: '/blog/archive', to: 'https://agentos.sh/en/blog' },
+          { from: '/blog', to: 'https://agentos.sh/blog/' },
+          { from: '/blog/archive', to: 'https://agentos.sh/blog/' },
+          // Root legal shortcuts so docs.agentos.sh/privacy and /cookies never 404.
+          { from: '/privacy', to: 'https://agentos.sh/legal/privacy/' },
+          { from: '/terms', to: 'https://agentos.sh/legal/terms/' },
+          { from: '/cookies', to: 'https://agentos.sh/legal/cookies/' },
+          { from: '/security', to: 'https://agentos.sh/legal/security/' },
           // 404 cleanup (2026-05-29): deleted/consolidated doc paths that
           // Google Search Console reported as "Not found (404)". Every target
           // was verified live (HTTP 200) before adding. Architecture pages
@@ -535,7 +570,7 @@ const config = (): Config => ({
           beforeDefaultRemarkPlugins: [[remarkCookbookCounts, landingCounts]],
         },
         // Blog plugin disabled: the canonical AgentOS blog is at
-        // agentos.sh/en/blog (Track G consolidation, 2026-04-30). Old
+        // agentos.sh/blog/ (Track G consolidation, 2026-04-30). Old
         // docs.agentos.sh/blog URLs redirect to the new home via
         // @docusaurus/plugin-client-redirects entries above.
         blog: false,
@@ -655,17 +690,17 @@ const config = (): Config => ({
           position: 'left',
           className: 'navbar-collapse-md',
           items: [
-            { href: 'https://agentos.sh/en', label: 'AgentOS.sh' },
+            { href: 'https://agentos.sh/', label: 'AgentOS.sh' },
             { href: 'https://guards.md/', label: 'GUARDS.md' },
             ...(!guidesOnly
               ? [
                   {
-                    href: 'https://agentos.sh/en/blog',
+                    href: 'https://agentos.sh/blog/',
                     label: 'Blog',
                   },
                 ]
               : []),
-            { href: 'https://agentos.sh/en/contact', label: 'Contact' },
+            { href: 'https://agentos.sh/contact/', label: 'Contact' },
             { href: 'https://wilds.ai/discord', label: 'Discord' },
           ],
         },
@@ -711,7 +746,7 @@ const config = (): Config => ({
           title: 'Ecosystem',
           items: [
             { label: 'Frame.dev', href: 'https://frame.dev' },
-            { label: 'AgentOS', href: 'https://agentos.sh/en' },
+            { label: 'AgentOS', href: 'https://agentos.sh/' },
             { label: 'Wilds.ai', href: 'https://wilds.ai' },
             { label: 'Wunderland CLI', href: 'https://wunderland.sh' },
           ],
@@ -730,10 +765,10 @@ const config = (): Config => ({
         {
           title: 'Legal',
           items: [
-            { label: 'Privacy Policy', href: 'https://agentos.sh/en/legal/privacy' },
-            { label: 'Terms of Service', href: 'https://agentos.sh/en/legal/terms' },
-            { label: 'Security', href: 'https://agentos.sh/en/legal/security' },
-            { label: 'Cookies', href: 'https://agentos.sh/en/legal/cookies' },
+            { label: 'Privacy Policy', href: 'https://agentos.sh/legal/privacy/' },
+            { label: 'Terms of Service', href: 'https://agentos.sh/legal/terms/' },
+            { label: 'Security', href: 'https://agentos.sh/legal/security/' },
+            { label: 'Cookies', href: 'https://agentos.sh/legal/cookies/' },
             {
               html: '<button type="button" class="footer__link-item footer__choices" data-analytics-choices>Analytics choices</button>',
             },

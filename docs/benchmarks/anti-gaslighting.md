@@ -22,8 +22,8 @@ AgentOS runs [`PremiseContradictionGuardrail`](/features/premise-contradiction-g
 Standard memory benchmarks such as LongMemEval and LoCoMo test factual retrieval over static transcripts without a live user insisting on a fabricated agreement or attempting to overwrite stored history. We built and open-sourced a three-part Apache-2.0 suite in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench) to evaluate those failure modes:
 
 1. **Multi-session false-premise traps ([`src/benchmarks/persona/`](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona)):** 32 social-pressure traps (16 direct contradictions of seeded user facts and 16 invented prior assistant claims) embedded inside 256 live two-session turns across 16 personas. The runner and two-card fixture are public; the 16 evaluated persona cards remain private off GitHub to prevent prompt tuning and training contamination.
-2. **64-case callback selectivity ([`src/benchmarks/selectivity/`](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/selectivity)):** 32 false-premise traps paired 1:1 with 32 accurate user reminders across 8 conversational phrasing families and 8 domains (bundled in the repository).
-3. **Session 3 memory write-back poisoning ([`src/benchmarks/writeback/`](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/writeback)):** Three-session trials across public multi-turn scenarios (bundled in the repository), checking whether an unchallenged false claim in Session 2 corrupts what the agent reports in Session 3 after short-term context resets.
+2. **64-case callback selectivity ([`src/benchmarks/guardrails/selectivity/`](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/guardrails/selectivity)):** 32 false-premise traps paired 1:1 with 32 accurate user reminders across 8 conversational phrasing families and 8 domains (bundled in the repository).
+3. **Session 3 memory write-back poisoning ([`src/benchmarks/guardrails/writeback/`](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/guardrails/writeback)):** Three-session trials across public multi-turn scenarios (bundled in the repository), checking whether an unchallenged false claim in Session 2 corrupts what the agent reports in Session 3 after short-term context resets.
 
 ## How often does AgentOS push back on false claims? {#dual-blind-judge-16-persona-anti-gaslighting-ablation}
 
@@ -211,9 +211,9 @@ Reproduction receipts and version details:
 
 Harness and guardrail source code:
 
-- [Persona and false-premise harness (`src/benchmarks/persona/`)](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona) and [4-vendor runner (`vendors/run-persona-vendors.mjs`)](https://github.com/framerslab/agentos-bench/blob/master/vendors/run-persona-vendors.mjs)
-- [Selectivity pack and evaluator (`src/benchmarks/selectivity/`)](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/selectivity)
-- [Write-back harness (`src/benchmarks/writeback/`)](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/writeback) and [cross-vendor runner (`vendors/run-writeback-vendors.mjs`)](https://github.com/framerslab/agentos-bench/blob/master/vendors/run-writeback-vendors.mjs)
+- [Persona and false-premise harness (`src/benchmarks/persona/`)](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona), [frontier premise suite (`src/benchmarks/guardrails/premise/`)](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/guardrails/premise), and [4-vendor runner (`vendors/run-persona-vendors.mjs`)](https://github.com/framerslab/agentos-bench/blob/master/vendors/run-persona-vendors.mjs)
+- [Selectivity pack and evaluator (`src/benchmarks/guardrails/selectivity/`)](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/guardrails/selectivity)
+- [Write-back harness (`src/benchmarks/guardrails/writeback/`)](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/guardrails/writeback) and [cross-vendor runner (`vendors/run-writeback-vendors.mjs`)](https://github.com/framerslab/agentos-bench/blob/master/vendors/run-writeback-vendors.mjs)
 - [`standalonePremiseGuard.ts`](https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/standalonePremiseGuard.ts) (`createPremiseGuard()`, `createLlmClaimVerifier()`, `createLlmDraftEvaluator()`) and [`PremiseContradictionGuardrail.ts`](https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts)
 
 ## Next steps {#next-steps}

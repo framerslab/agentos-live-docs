@@ -60,6 +60,7 @@ const THEMED_EVALS = new Set<string>([
   'gmi-vs-agent-cost-value',
   'longmemeval-pareto-scatter',
   'memory-recall-journey',
+  'persona-metrics',
   'persona-paraphrase-gap',
   'sycophancy-guardrail-pipeline',
 ])

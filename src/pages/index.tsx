@@ -1087,7 +1087,7 @@ export default function Home(): React.JSX.Element {
                 <a href="https://wilds.ai/discord" target="_blank" rel="noopener noreferrer">
                   Discord
                 </a>
-                <a href="https://agentos.sh/en/contact" target="_blank" rel="noopener noreferrer">
+                <a href="https://agentos.sh/contact/" target="_blank" rel="noopener noreferrer">
                   Contact
                 </a>
                 <a
