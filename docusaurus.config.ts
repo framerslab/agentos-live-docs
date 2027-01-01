@@ -691,7 +691,7 @@ const config = (): Config => ({
           className: 'navbar-collapse-md',
           items: [
             { href: 'https://agentos.sh/', label: 'AgentOS.sh' },
-            { href: 'https://guards.md/', label: 'GUARDS.md' },
+            { href: 'https://www.guards.md/', label: 'GUARDS.md' },
             ...(!guidesOnly
               ? [
                   {
@@ -747,6 +747,7 @@ const config = (): Config => ({
           items: [
             { label: 'Frame.dev', href: 'https://frame.dev' },
             { label: 'AgentOS', href: 'https://agentos.sh/' },
+            { label: 'GUARDS.md', href: 'https://www.guards.md/' },
             { label: 'Wilds.ai', href: 'https://wilds.ai' },
             { label: 'Wunderland CLI', href: 'https://wunderland.sh' },
           ],

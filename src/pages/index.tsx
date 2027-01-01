@@ -718,10 +718,10 @@ const TASK_GROUPS: TaskGroup[] = [
           'Four-tier PII scrubbing and split-chunk secret redaction across 256-character windows.',
       },
       {
-        title: 'GUARDS.md Standard',
+        title: 'GUARDS.md',
         to: '/guards',
         description:
-          'Repository-level guardrail rules and two-phase streaming safety evaluation.',
+          'The file that lists what an AI agent may not open, and how AgentOS reads it.',
       },
     ],
   },
