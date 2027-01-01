@@ -49,7 +49,7 @@ On `AgentOS.create({ emergent: true })`, generated tool code executes in `node:v
 
 ## Head-to-head benchmarks
 
-All harnesses, vendor adapters, and JSON receipts ship under Apache-2.0 in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench) (see [Benchmarks Overview](/benchmarks) and [`agentos.sh/evals`](https://agentos.sh/evals)).
+All harnesses, vendor adapters, and JSON receipts ship under Apache-2.0 in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench) (see [Benchmarks Overview](/benchmarks), [`agentos.sh/evals`](https://agentos.sh/evals), and [What is Hybrid Recall](#what-is-hybrid-recall) below for the retrieval configuration behind these runs).
 
 | Benchmark / Metric | **AgentOS** | **Mastra** | **ElizaOS** | **Mem0 OSS** | **`agentmemory` (`rohitg00`)** | **Dense Vector RAG** |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -90,6 +90,34 @@ When cognitive memory is attached, `CognitivePipeline.recallAndRead()` selects a
 | 2 | `MemoryRouter` | `canonical-hybrid` · `observational-memory-v10` · `v11` |
 | 3 | `selectReader()` | Category table lookup (`0` extra LLM calls) |
 | 4 | `ReadRouter` | `raw-chunks` · `fact-extraction` · `hyde` · `graph-traversal` |
+
+### What is Hybrid Recall (Architecture, Defaults & Configuration) {#what-is-hybrid-recall}
+
+1. **Why Hybrid Recall exists:** Pure dense vector search matches paraphrased meaning (`30–31 / 32` on multi-session paraphrase probes) while blurring exact IDs, dates, ticket numbers, and error codes; pure `FTS5` / `BM25` lexical search catches exact tokens while missing paraphrases (`14 / 32`). Hybrid Recall runs **3 parallel retrieval legs** from **1 query embedding** (`$0` external vendor calls) — **Dense semantic** (cosine similarity + 6-signal cognitive priority score), **Lexical exact-words** (`SQLite FTS5` / `PostgreSQL tsvector` via `@framers/sql-storage-adapter`, or an in-process lexical index without a SQL store, plus an exact-words reserve on memory questions), and **Recency** (plus an optional Layer-2 [`graphRag: true`](/features/stacked-graphrag) leg) — fused via **Reciprocal Rank Fusion (`RRF`)**, optionally re-ordered by the in-process **`$0` local MiniLM-L6 ONNX cross-encoder worker pool** (`0.7 × normalized fused + 0.3 × cross-encoder`), and expanded with **`±1` adjacent turn neighbors** (`neighborExpansion: {}`) inside a `6,400`-token (`<= 20%` model context) budget.
+2. **Is it on by default?** No — `gmi({ memory: true })` and `gmi({ cognition: 'full' })` default to `retrieval: 'dense'`, `rerank: 'none'`, and `neighborExpansion: undefined`. Enable Hybrid Recall explicitly on `memory.recall`:
+
+```typescript
+import { gmi } from '@framers/agentos';
+
+const assistant = gmi({
+  model: 'openai:gpt-4o',
+  learning: { agentKey: 'support-assistant' },
+  memory: {
+    store: { path: './support-assistant.sqlite' }, // omit store + learning for in-process memory
+    recall: {
+      retrieval: 'hybrid',
+      neighborExpansion: {}, // ±1 adjacent turn neighbors (prevTraceId / nextTraceId)
+      rerank: {
+        kind: 'local',
+        model: 'Xenova/ms-marco-MiniLM-L-6-v2',
+        // Replace with the 40-char lowercase Hugging Face commit SHA of your pinned cross-encoder weights:
+        revision: 'c5a4f92e1a1b5b8c2a6b9e7a2f6e1c5a4f92e1a1',
+        workerPoolSize: 2,
+      },
+    },
+  },
+});
+```
 
 ## Academic & theoretical foundations
 

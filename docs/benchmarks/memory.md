@@ -24,6 +24,34 @@ We test whether an AI agent can find the right fact in a long history of past ch
 - **500-session LongMemEval-M (1.5M tokens):** AgentOS scores **70.2%**, and the benchmark paper's best `gpt-4o` setup scores **72.0%**. In a separate test on three timed histories, limiting the entity-graph walk made recall **4.65x** faster than our own earlier version.
 - **LoCoMo with five systems.** The strict scores on `@framers/agentos@0.27.7` were AgentOS 68/100, Mastra 68/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. The differences among the top four were within the run’s noise (`p = 1.000` between AgentOS and Mastra). AgentOS loaded all 10 conversations in 21.7 s (vs. 518.0 s on Mastra).
 
+## What is Hybrid Recall (Architecture, Defaults & Configuration) {#what-is-hybrid-recall}
+
+1. **Why Hybrid Recall exists:** Pure dense vector retrieval matches paraphrased questions (`30–31 / 32` on multi-session paraphrase probes) while blurring exact IDs, dates, ticket numbers, and codes; pure `FTS5` / `BM25` lexical search catches exact tokens while scoring `14 / 32` on paraphrases. Hybrid Recall runs **3 parallel legs** from **1 query embedding** (`$0` external vendor calls) — **Dense semantic** (cosine similarity + 6-signal cognitive score), **Lexical exact-words** (`SQLite FTS5` / `PostgreSQL tsvector` via `@framers/sql-storage-adapter`, or an in-process lexical index when running without a SQL store, plus an exact-words reserve slot on memory questions), and **Recency** (plus an optional Layer-2 [`graphRag: true`](/features/stacked-graphrag) leg) — fused via **Reciprocal Rank Fusion (`RRF`)**, optionally re-ordered by the in-process **`$0` local MiniLM-L6 ONNX cross-encoder worker pool** (`0.7 × normalized fused + 0.3 × cross-encoder`), and expanded with **`±1` adjacent turn neighbors** (`neighborExpansion: {}`) inside a `6,400`-token (`<= 20%` context) budget.
+2. **Is it on by default?** No — `gmi({ memory: true })` and `gmi({ cognition: 'full' })` default to `retrieval: 'dense'`, `rerank: 'none'`, and `neighborExpansion: undefined`. Enable the exact Hybrid Recall configuration benchmarked below through `memory.recall`:
+
+```typescript
+import { gmi } from '@framers/agentos';
+
+const assistant = gmi({
+  model: 'openai:gpt-4o',
+  learning: { agentKey: 'support-assistant' },
+  memory: {
+    store: { path: './support-assistant.sqlite' }, // omit store + learning for in-process memory
+    recall: {
+      retrieval: 'hybrid',
+      neighborExpansion: {}, // ±1 adjacent turn neighbors (prevTraceId / nextTraceId)
+      rerank: {
+        kind: 'local',
+        model: 'Xenova/ms-marco-MiniLM-L-6-v2',
+        // Replace with the 40-char lowercase Hugging Face commit SHA of your pinned cross-encoder weights:
+        revision: 'c5a4f92e1a1b5b8c2a6b9e7a2f6e1c5a4f92e1a1',
+        workerPoolSize: 2,
+      },
+    },
+  },
+});
+```
+
 ## 50-session recall across four libraries (20 shared cases) {#unseen-longmemeval-s-head-to-head-n--20-identical-unseen-cases}
 
 We gave all four libraries the same 20 previously unseen questions (seed 20261211, all tuning and pilot IDs excluded up front, `text-embedding-3-small` embeddings, blind `gpt-6.2-sol` judge). Each question had 50 sessions of conversation history. We tested factual recall with the contradiction guard turned off; to see how Mastra, ElizaOS, and Mem0 perform with and without [`createPremiseGuard()`](/features/premise-contradiction-guardrail), see [Cross-library premise guard results](/benchmarks/anti-gaslighting#paired-cross-library-createpremiseguard-lift).
