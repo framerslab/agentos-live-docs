@@ -66,6 +66,21 @@ const digitalTwinGuideNavItem = (label: string) =>
     ? { label, to: '/features/paracosm-digital-twin' }
     : { label, href: 'https://docs.agentos.sh/features/paracosm-digital-twin' };
 
+// Guides that agentos retires, each with the guide that took its place. The plugin refuses a redirect to a page that
+// does not exist and one from a page that does, so an address points at its guide while pull-docs still brings it and
+// at the replacement afterwards.
+const retiredGuide = (page: string, replacement: string, formerAddresses: string[]) => {
+  const served = existsSync(resolve(__dirname, `docs${page}.md`));
+  return {
+    from: served ? formerAddresses : [page, `/docs${page}`, ...formerAddresses],
+    to: served ? page : replacement,
+  };
+};
+const retiredGuides = [
+  retiredGuide('/features/planning-engine', '/features/mission-api', ['/docs/PLANNING_ENGINE', '/features/turn-planner']),
+  retiredGuide('/features/structured-output', '/features/structured-output-api', ['/docs/STRUCTURED_OUTPUT']),
+];
+
 async function buildConfig(): Promise<Config> {
   return config();
 }
@@ -425,6 +440,7 @@ const config = (): Config => ({
       '@docusaurus/plugin-client-redirects',
       {
         redirects: [
+          ...retiredGuides,
           // Legacy SCREAMING_CASE doc paths from before Docusaurus migration
           { from: '/docs/ARCHITECTURE', to: '/architecture/system-architecture' },
           { from: '/docs/AGENT_COMMUNICATION', to: '/features/agent-communication' },
@@ -454,7 +470,6 @@ const config = (): Config => ({
           { from: '/docs/EVALUATION_FRAMEWORK', to: '/features/evaluation-framework' },
           { from: '/docs/GUARDRAILS_USAGE', to: '/features/guardrails' },
           { from: '/docs/HUMAN_IN_THE_LOOP', to: '/features/human-in-the-loop' },
-          { from: '/docs/PLANNING_ENGINE', to: '/features/planning-engine' },
           { from: '/docs/PLATFORM_SUPPORT', to: '/architecture/platform-support' },
           { from: '/docs/RAG_MEMORY_CONFIGURATION', to: '/features/rag-memory' },
           // The self-building page was retired for the self-extension concept page (agentos #100).
@@ -463,7 +478,6 @@ const config = (): Config => ({
           { from: '/docs/RELEASING', to: '/getting-started/releasing' },
           { from: '/docs/RFC_EXTENSION_STANDARDS', to: '/extensions/extension-standards' },
           { from: '/docs/SQL_STORAGE_QUICKSTART', to: '/features/sql-storage' },
-          { from: '/docs/STRUCTURED_OUTPUT', to: '/features/structured-output' },
           // Renamed getting-started/getting-started → getting-started (index.md)
           { from: '/getting-started/getting-started', to: '/getting-started' },
           // Section overviews moved from /<section>/overview to /<section>
@@ -525,7 +539,6 @@ const config = (): Config => ({
           { from: '/architecture/tools', to: '/architecture/tool-calling-and-loading' },
           { from: '/extensions/built-in/tip-ingestion', to: '/extensions' },
           { from: '/features/browser-automation', to: '/extensions/built-in/web-browser' },
-          { from: '/features/turn-planner', to: '/features/planning-engine' },
           { from: '/features/skills', to: '/skills' },
           // Internal spec accidentally published pre-migration; redirect the
           // stale indexed URL to the public page covering the same material.
