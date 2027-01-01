@@ -751,7 +751,7 @@ const TASK_GROUPS: TaskGroup[] = [
         title: 'Benchmark Results',
         to: '/benchmarks',
         description:
-          'LongMemEval, LoCoMo, and 32-trap false-claim runs beside Mastra, ElizaOS, and Mem0.',
+          'LongMemEval, the five-system LoCoMo comparison, and 32-trap false-claim runs.',
       },
       {
         title: 'Paracosm & Digital Twin API',
