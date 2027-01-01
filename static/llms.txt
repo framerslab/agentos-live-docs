@@ -53,7 +53,7 @@ This site hosts guides, API reference, architecture docs, benchmarks, and tutori
 - [Text Processing & Search](https://docs.agentos.sh/text)
 - [Orchestration Guide](https://docs.agentos.sh/features/orchestration-guide)
 - [Workflow DSL](https://docs.agentos.sh/features/workflow-dsl)
-- [Planning Engine](https://docs.agentos.sh/features/planning-engine)
+- [mission() API](https://docs.agentos.sh/features/mission-api)
 - [Guardrails & Safety](https://docs.agentos.sh/features/guardrails)
 - [Human-in-the-Loop](https://docs.agentos.sh/features/human-in-the-loop)
 - [Image Generation](https://docs.agentos.sh/features/image-generation)
