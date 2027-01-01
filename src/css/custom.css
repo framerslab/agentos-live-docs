@@ -760,11 +760,22 @@ html:not(.plugin-pages) .footer > .container {
   }
 
   .navbar__inner .navbar__search,
-  .navbar__inner [class*="searchBar"],
+  .navbar__inner [class*="searchBar_"],
   .navbar__inner [class*="searchBarContainer"] {
     display: flex !important;
     align-items: center !important;
     margin-left: 0 !important;
+  }
+
+  /* Never let [class*="searchBar"] match searchBarLoadingRing and force the spinner visible */
+  .navbar__inner [class*="searchBarContainer"]:not([class*="searchIndexLoading"]) [class*="searchBarLoadingRing"] {
+    display: none !important;
+  }
+
+  .navbar__inner [class*="searchBarContainer"][class*="searchIndexLoading"] [class*="searchBarLoadingRing"] {
+    display: inline-block !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
   }
 
   .navbar__inner .navbar__search-input,
@@ -936,7 +947,7 @@ html:not(.plugin-pages) .footer > .container {
 
   .navbar__inner [class*="navbarSearchContainer"],
   .navbar__inner .navbar__search,
-  .navbar__inner [class*="searchBar"],
+  .navbar__inner [class*="searchBar_"],
   .navbar__inner [class*="searchBarContainer"] {
     min-width: 0 !important;
     flex-shrink: 1 !important;
@@ -2693,11 +2704,21 @@ tbody tr:hover {
 .navbar__search-input,
 [class*="searchBar"] input {
   border: 1px solid var(--ao-edge) !important;
-  background: var(--ao-panel) !important;
+  background-color: var(--ao-panel) !important;
   color: var(--ao-ink) !important;
   border-radius: 4px !important;
   font-size: 15px !important;
   transition: border-color 120ms ease;
+}
+
+/* Global guard: keep local-search loading ring hidden unless searchIndexLoading is active */
+[class*="searchBarContainer"]:not([class*="searchIndexLoading"]) [class*="searchBarLoadingRing"] {
+  display: none !important;
+}
+
+[class*="searchIndexLoading"] .navbar__search-input,
+[class*="searchIndexLoading"] [class*="searchBar"] input {
+  background-image: none !important;
 }
 
 .navbar__search-input::placeholder,

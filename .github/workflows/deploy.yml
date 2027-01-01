@@ -161,6 +161,10 @@ jobs:
         run: npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=8192
+          DOCUSAURUS_SSR_CONCURRENCY: '32'
+          # Pull requests build guides + local search + search manifest (~2 min) without compiling
+          # ~1,970 auto-generated TypeDoc member pages; master builds the full strict site + TypeDoc.
+          AGENTOS_DOCS_GUIDES_ONLY: ${{ github.event_name == 'pull_request' && '1' || '' }}
           # Google Analytics and Microsoft Clarity ids for static/consent/consent.js. They are repository
           # variables so no id is committed; the vendors load only after a visitor's yes.
           GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
