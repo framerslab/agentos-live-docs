@@ -46,7 +46,7 @@ Keyword search answers reliably when a user repeats a noun from an earlier sessi
 
 *†The 96 probes split into 64 user callbacks (32 lexical and 32 zero-overlap paraphrases, with 48 across the session break and 16 same-session) plus 32 persona-fact questions across the two sessions. The earlier single-stage run logged 60/64 user callbacks overall (at least 28/32 = 87.5% on paraphrases) without saving the lexical-versus-paraphrase split in its summary JSON.*
 
-In the single-judge (`gpt-6.2-sol`) 4-arm retrieval run, a plain `agent()` with dense vector search recalled 95.8% (92/96) of the questions, close to guarded GMI at 96.9% in that same run (though plain vector search rolled over on 32/32 false claims). For the plan of a controlled comparison between `gmi()` and `agent()` (study protocol only; no measured results published), see [GMI vs. `agent()` study plan](/benchmarks/gmi-vs-agent), and for false-premise resistance on these same 16 personas, see [Anti-gaslighting benchmarks](/benchmarks/anti-gaslighting).
+In the single-judge (`gpt-6.2-sol`) 4-arm retrieval run, a plain `agent()` with dense vector search recalled 95.8% (92/96) of the questions, close to guarded GMI at 96.9% in that same run (though plain vector search rolled over on 32/32 false claims). For the controlled 4-arm comparison between `gmi()` and `agent()` across 12 public three-session conversations (`gmi-vs-agent-eval.json`), see [GMI vs. `agent()` evaluations](/benchmarks/gmi-vs-agent), and for false-premise resistance on these same 16 personas, see [Anti-gaslighting benchmarks](/benchmarks/anti-gaslighting).
 
 ## What the five open-sourced persona rubrics evaluate {#five-open-sourced-persona-rubrics}
 

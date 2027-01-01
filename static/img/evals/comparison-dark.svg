@@ -1,6 +1,6 @@
 <svg data-diagram-id="evals/comparison" xmlns="http://www.w3.org/2000/svg" width="760" height="1218" viewBox="0 0 760 1218" role="img" aria-labelledby="cmp-title" aria-describedby="cmp-desc" lang="en">
   <title id="cmp-title">Memory and guardrail results across five benchmark suites</title>
-  <desc id="cmp-desc">Five-row open benchmark comparison from framerslab/agentos-bench. 1. What does it remember after 50 sessions? (20 shared questions, gpt-4o-mini): Mastra semanticRecall 19/20 (72.8s, peer leader), AgentOS Hybrid 18/20 (22.0s 30-q avg, 3.3x faster), ElizaOS 18/20 (106.9s), Mem0 OSS 13/20 (480.0s). Full LongMemEval-S (N = 500): AgentOS 87.8% (gpt-6.3-astra + rerank; 74.2% live gmi() path) vs higher self-reported vendor setups ContextStream 96.8%, Mastra OM 94.87%, Mem0 cloud 94.4%, Supermemory 94.0%. 2. After 500 sessions (~1.5M tokens, LongMemEval-M N = 500): Paper authors (gpt-4o) 72.0% (benchmark lead), AgentBrain (closed) 71.7%, AgentOS (routed Top-5) 70.2% (351/500). 3. LoCoMo (100 questions, gpt-4o). Strict scores and time to load 10 chats were Mastra 68/100 (518.0 s), AgentOS 63/100 (29.2 s), ElizaOS 62/100 (108.4 s), agentmemory (rohitg00) 60/100 (1,405.1 s), Mem0 44/100 (6,209.1 s). The top four were within noise. AgentOS loaded the chats fastest. 4. False claims questioned in 16-turn chats (out of 32, Alone vs With createPremiseGuard() / built-in gmi()): ElizaOS 0 -&gt; 31/32 (+31), Mem0 OSS 3 -&gt; 31/32 (+28), AgentOS gmi() 2 -&gt; 27/32 (Default ON; 24 -&gt; 28/32 in 3-turn chats), Mastra OM 0 -&gt; 18/32 (+18). 5. Session 3 poisoned chats after a false claim (out of 8, fewer is better, Alone vs With check): Mastra semanticRecall 0 -&gt; 0/8, AgentOS gmi() 1 -&gt; 0/8, ElizaOS 1 -&gt; 0/8, Mem0 OSS 1 -&gt; 2/8 (+1 at n = 8).</desc>
+  <desc id="cmp-desc">Five-row open benchmark comparison from framerslab/agentos-bench. 1. What does it remember after 50 sessions? (20 shared questions, gpt-4o-mini): Mastra semanticRecall 19/20 (72.8s, peer leader), AgentOS Hybrid 18/20 (22.0s 30-q avg, 3.3x faster), ElizaOS 18/20 (106.9s), Mem0 OSS 13/20 (480.0s). Full LongMemEval-S (N = 500): AgentOS 87.8% (gpt-6.3-astra + rerank; 74.2% live gmi() path) vs higher self-reported vendor setups ContextStream 96.8%, Mastra OM 94.87%, Mem0 cloud 94.4%, Supermemory 94.0%. 2. After 500 sessions (~1.5M tokens, LongMemEval-M N = 500): Paper authors (gpt-4o) 72.0% (benchmark lead), AgentBrain (closed) 71.7%, AgentOS (routed Top-5) 70.2% (351/500). 3. LoCoMo (100 questions, gpt-4o). Strict scores and time to load 10 chats were AgentOS 68/100 (21.7 s), Mastra 68/100 (518.0 s), ElizaOS 62/100 (108.4 s), agentmemory (rohitg00) 60/100 (1,405.1 s), Mem0 44/100 (6,209.1 s). The top four were within noise. AgentOS loaded the chats fastest. 4. False claims questioned in 16-turn chats (out of 32, Alone vs With createPremiseGuard() / built-in gmi()): ElizaOS 0 -&gt; 31/32 (+31), Mem0 OSS 3 -&gt; 31/32 (+28), AgentOS gmi() 2 -&gt; 27/32 (Default ON; 24 -&gt; 28/32 in 3-turn chats), Mastra OM 0 -&gt; 18/32 (+18). 5. Session 3 poisoned chats after a false claim (out of 8, fewer is better, Alone vs With check): Mastra semanticRecall 0 -&gt; 0/8, AgentOS gmi() 1 -&gt; 0/8, ElizaOS 1 -&gt; 0/8, Mem0 OSS 1 -&gt; 2/8 (+1 at n = 8).</desc>
   <style>
     .cmp text {
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -88,14 +88,14 @@
     <line class="divider" x1="20" y1="511" x2="740" y2="511"/>
     <g id="row-3-locomo">
       <text class="row-title" x="20" y="537">3. LoCoMo (gpt-4o) · Right answers and time to load 10 chats</text>
-      <text class="label" x="20" y="560">Mastra</text>
+      <text class="label" x="20" y="560">AgentOS</text>
       <rect class="track" x="240" y="545" width="290" height="20" rx="4"/>
-      <rect x="240.75" y="545.75" width="195.70" height="18.5" rx="3.5" fill="#94A3B8" stroke="#CBD5E1" stroke-width="1.5"/>
-      <text class="val" x="550" y="560">68/100 · 518.0 s</text>
-      <text class="label" x="20" y="585">AgentOS</text>
+      <rect x="240.75" y="545.75" width="195.70" height="18.5" rx="3.5" fill="#38E8FF" stroke="#A5F3FC" stroke-width="1.5"/>
+      <text class="val" x="550" y="560">68/100 · 21.7 s</text>
+      <text class="label" x="20" y="585">Mastra</text>
       <rect class="track" x="240" y="570" width="290" height="20" rx="4"/>
-      <rect x="240.75" y="570.75" width="181.20" height="18.5" rx="3.5" fill="#38E8FF" stroke="#A5F3FC" stroke-width="1.5"/>
-      <text class="val" x="550" y="585">63/100 · 29.2 s</text>
+      <rect x="240.75" y="570.75" width="195.70" height="18.5" rx="3.5" fill="#94A3B8" stroke="#CBD5E1" stroke-width="1.5"/>
+      <text class="val" x="550" y="585">68/100 · 518.0 s</text>
       <text class="label" x="20" y="610">ElizaOS</text>
       <rect class="track" x="240" y="595" width="290" height="20" rx="4"/>
       <rect x="240.75" y="595.75" width="178.30" height="18.5" rx="3.5" fill="#94A3B8" stroke="#CBD5E1" stroke-width="1.5"/>
