@@ -227,16 +227,16 @@ const SDK_TABS: SdkTab[] = [
     trace: [
       { tone: 'start', label: 'Chat 1: 120 req/min', sub: 'saved agreement' },
       { tone: 'mid', label: 'Chat 2: 1,000 req/min', sub: 'disputed claim' },
-      { tone: 'bad', label: 'allowMemoryWrite: false', sub: '+$0.0008 · ~4 s' },
+      { tone: 'bad', label: 'allowMemoryWrite: false', sub: '+$0.0008 (4o-mini) · ~4 s' },
     ],
     rawCode: [
-      '// Wrap Mastra, ElizaOS, Mem0, or AI SDK in a pre-save check',
+      '// Wrap LangChain, LangGraph, Anthropic SDK, Mastra, Mem0, or AI SDK',
       'import { createPremiseGuard } from',
       "  '@framers/agentos/safety/guardrails';",
       '',
       'const guard = createPremiseGuard({',
-      "  provider: 'openai',",
-      "  model: 'gpt-4o-mini',",
+      "  provider: 'anthropic', // or 'openai' | 'gemini' | 'ollama' | { llm }",
+      "  model: 'claude-haiku-5-5',",
       '});',
       '',
       'const checked = await guard.check({',
@@ -252,7 +252,7 @@ const SDK_TABS: SdkTab[] = [
     lines: [
       <>
         <span className="ao-tok-cmt">
-          // Wrap Mastra, ElizaOS, Mem0, or AI SDK in a pre-save check
+          // Wrap LangChain, LangGraph, Anthropic SDK, Mastra, Mem0, or AI SDK
         </span>
       </>,
       <>
@@ -272,11 +272,12 @@ const SDK_TABS: SdkTab[] = [
         <span className="ao-tok-fn">createPremiseGuard</span>({'{'}
       </>,
       <>
-        {'  '}provider: <span className="ao-tok-str">&apos;openai&apos;</span>
-        {','}
+        {'  '}provider: <span className="ao-tok-str">&apos;anthropic&apos;</span>
+        {', '}
+        <span className="ao-tok-cmt">// or &apos;openai&apos; | &apos;gemini&apos; | &apos;ollama&apos; | {'{ llm }'}</span>
       </>,
       <>
-        {'  '}model: <span className="ao-tok-str">&apos;gpt-4o-mini&apos;</span>
+        {'  '}model: <span className="ao-tok-str">&apos;claude-haiku-5-5&apos;</span>
         {','}
       </>,
       '});',
@@ -340,9 +341,12 @@ const SDK_TABS: SdkTab[] = [
       "import { gmi } from '@framers/agentos';",
       '',
       'const ops = gmi({',
-      "  provider: 'openai',",
-      "  model: 'gpt-4o-mini',",
-      "  memory: { store: { path: './ops-copilot.sqlite' } },",
+      "  provider: 'anthropic',",
+      "  model: 'claude-sonnet-5-5',",
+      '  memory: {',
+      "    store: { path: './ops-copilot.sqlite' },",
+      "    embedding: { provider: 'openai', model: 'text-embedding-3-small' },",
+      '  },',
       "  learning: { agentKey: 'ops-copilot', mode: 'off' },",
       '});',
       '',
@@ -367,18 +371,27 @@ const SDK_TABS: SdkTab[] = [
         {'{'}
       </>,
       <>
-        {'  '}provider: <span className="ao-tok-str">&apos;openai&apos;</span>
+        {'  '}provider: <span className="ao-tok-str">&apos;anthropic&apos;</span>
         {','}
       </>,
       <>
-        {'  '}model: <span className="ao-tok-str">&apos;gpt-4o-mini&apos;</span>
+        {'  '}model: <span className="ao-tok-str">&apos;claude-sonnet-5-5&apos;</span>
         {','}
       </>,
       <>
-        {'  '}memory: {'{ '}store: {'{ '}path:{' '}
+        {'  '}memory: {'{'}
+      </>,
+      <>
+        {'    '}store: {'{ '}path:{' '}
         <span className="ao-tok-str">&apos;./ops-copilot.sqlite&apos;</span>
-        {' } },'}
+        {' },'}
       </>,
+      <>
+        {'    '}embedding: {'{ '}provider: <span className="ao-tok-str">&apos;openai&apos;</span>,
+        model: <span className="ao-tok-str">&apos;text-embedding-3-small&apos;</span>
+        {' },'}
+      </>,
+      <>{'  },'}</>,
       <>
         {'  '}learning: {'{ '}agentKey:{' '}
         <span className="ao-tok-str">&apos;ops-copilot&apos;</span>, mode:{' '}
@@ -709,7 +722,7 @@ const TASK_GROUPS: TaskGroup[] = [
         title: 'Premise Contradiction Guardrail',
         to: '/features/premise-contradiction-guardrail',
         description:
-          'On by default in gmi() sessions with memory, plus drop-in createPremiseGuard() for Mem0, Mastra, and AI SDK.',
+          'On by default in gmi() sessions with memory (configurable across 15 providers), plus drop-in createPremiseGuard() for LangChain, LangGraph, Anthropic SDK, Mem0, Mastra, and AI SDK.',
       },
       {
         title: 'Streaming PII & Secret Redaction',
