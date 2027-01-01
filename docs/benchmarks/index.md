@@ -50,7 +50,7 @@ AgentOS tied Mastra at `68/100` (`p = 1.000`) while loading the ten conversation
 | --- | --- | --- |
 | `CognitiveMemoryManager` + `HybridRetriever` (`encodeBatch()` / `encode()`) | `LoCoMo` & `0.27.7` `LongMemEval-S` (`encodeBatch()`), earlier `LongMemEval-S`/`M` (`encode()`) | Exchange chunking (`chunkConversationExchanges()`) + date resolution (`resolveRelativeDates()`) + batched persistence (`encodeBatch()`, `>= 0.27.1`) or per-session `encode()`, BM25 + vector RRF, pooled local ONNX (or Cohere) reranking, and one reader call |
 | `agent()` + `createPremiseGuard()` | Cross-library guard & RAG baselines | Stateless or `memoryProvider` prompt loop, optionally wrapped with standalone history verification |
-| `gmi()` / `souledAgent()` | `GMI vs. agent()`, 16-persona continuity, anti-gaslighting | `SOUL.md` traits, `±1` neighbor cognitive memory, PAD mood adaptation (`cognition: 'full'`), and default-on `PremiseContradictionGuardrail` |
+| `gmi()` / `souledAgent()` | `GMI vs. agent()`, 16-persona continuity, anti-gaslighting | `SOUL.md` traits, `±1` neighbor cognitive memory, 3-axis affect adaptation (`cognition: 'full'`), and default-on `PremiseContradictionGuardrail` |
 
 ## Cross-library guardrail results: alone vs. wrapped {#cross-library-guardrail-results-alone-vs-with-createpremiseguard}
 
