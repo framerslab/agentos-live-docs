@@ -1301,6 +1301,20 @@ html:not(.plugin-pages) .footer > .container {
   outline-offset: 2px;
 }
 
+@media (max-width: 480px) {
+  .ao-actions-row .ao-scroll-strip {
+    gap: 8px;
+  }
+
+  .ao-actions-row .ao-btn-primary,
+  .ao-actions-row .ao-btn-outline {
+    flex: 1 1 auto;
+    padding: 10px 12px;
+    font-size: 14px;
+    gap: 5px;
+  }
+}
+
 /* -- Trust facts line ----------------------------------------------------- */
 .ao-trust-line {
   margin: 0;
