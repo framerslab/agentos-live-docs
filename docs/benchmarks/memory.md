@@ -3,7 +3,7 @@ title: "LongMemEval-S, LongMemEval-M & LoCoMo Memory Benchmarks"
 sidebar_label: "Long-horizon memory"
 sidebar_position: 1.4
 displayed_sidebar: guideSidebar
-description: "LongMemEval-S (500 cases, 87.8%), LongMemEval-M (1.5M tokens) and LoCoMo with five systems. Compare accuracy, load time, answer time and cost."
+description: "Matched-reader LongMemEval-S (84.2% gpt-4o; 87.8% gpt-6.3-astra; 85.6% $0 ONNX in 4.80 s mean), LongMemEval-M (70.2%) and five-system LoCoMo."
 keywords:
   - longmemeval benchmark
   - longmemeval s and m
@@ -19,7 +19,7 @@ We test whether an AI agent can find the right fact in a long history of past ch
 
 ## Summary of memory results {#summary-of-long-horizon-memory-results}
 
-- **Full 500-question LongMemEval-S (50 sessions):** AgentOS scores **87.8%** (439/500) on `gpt-6.3-astra` with Cohere `rerank-v3.5` (82.6% on a second Claude judge), **85.6%** (428/500, 3.51 s end-to-end p50 including 50-session ingest, $0.0140/case) on `gpt-6.2-sol` with `$0` local `MiniLM-L6` ONNX reranking (`@framers/agentos@0.27.7`), and **74.2%** (371/500) on our live runtime path where the agent decides when to open its memory. At least seven projects self-report higher scores on the same 500 questions: ContextStream at **96.8%** (484/500, Claude Opus 5.5 generator, GPT-4o judge), Hindsight at **94.6%** (Gemini 3.1 Pro generator), Mem0 managed platform at **94.4%**, Supermemory at **94.0%**, Mastra Observational Memory at **93.6%** (468/500 per-question; **94.87%** unweighted 6-category mean on `gpt-5-mini`, and **84.8%** = 424/500 per-question / **84.23%** 6-category mean on `gpt-4o`), `rohitg00/agentmemory` at **92.6%** (463/500, Claude Sonnet 5.5 generator, GPT-4o judge; its own report marks the run as not comparable), and Honcho at **90.4%** (Claude Haiku 4.5 generator).
+- **Full 500-question LongMemEval-S (50 sessions):** On a matched `gpt-4o` reader, **EmergenceMem Internal** (closed SaaS) reports **86.0%**, **Mastra Observational Memory** self-reports **84.8%** (424/500 per-question; **84.23%** 6-category mean with a `gemini-flash` observer), **AgentOS Canonical Hybrid** scores **84.2%** (421/500), **EmergenceMem Simple Fast** scores **80.6%** (403/500), and **Zep / Graphiti** reports **71.2%**. In single-library AgentOS reader ablations, AgentOS scores **87.8%** (439/500) on `gpt-6.3-astra` with Cohere `rerank-v3.5` (82.6% on a second Claude judge), **86.4%** (432/500, 1.81 s query p50, $0.0118/case) on `gpt-6.2-sol` with Cohere `rerank-v3.5`, **85.6%** (428/500, **4.80 s mean** end-to-end latency = 4,801 ms including 50-session ingest, $0.0140/case) on `gpt-6.2-sol` with `$0` local `MiniLM-L6` ONNX reranking (`@framers/agentos@0.27.7`), and **74.2%** (371/500) on our live runtime path where the agent decides when to open its memory. Across different generator models, seven projects self-report higher scores on the same 500 questions: ContextStream at **96.8%** (484/500, Claude Opus 5.5 generator, GPT-4o judge), Hindsight at **94.6%** (Gemini 3.1 Pro generator), Mem0 managed platform at **94.4%**, Supermemory at **94.0%**, Mastra Observational Memory at **93.6%** (468/500 per-question; **94.87%** unweighted 6-category mean on `gpt-5-mini`), `rohitg00/agentmemory` at **92.6%** (463/500, Claude Sonnet 5.5 generator, GPT-4o judge; its own report marks the run as not comparable), and Honcho at **90.4%** (Claude Haiku 4.5 generator).
 - **50-session LongMemEval-S across four libraries (20 shared cases):** On 20 held-out 50-session conversations with `gpt-4o-mini` for all four libraries, **Mastra `semanticRecall`** led at **19/20**, **AgentOS Hybrid** and **ElizaOS** each scored **18/20**, and **Mem0** scored **13/20**.
 - **500-session LongMemEval-M (1.5M tokens):** AgentOS scores **70.2%**, and the benchmark paper's best `gpt-4o` setup scores **72.0%**. In a separate test on three timed histories, limiting the entity-graph walk made recall **4.65x** faster than our own earlier version.
 - **LoCoMo with five systems.** The strict scores on `@framers/agentos@0.27.7` were AgentOS 68/100, Mastra 68/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. The differences among the top four were within the run’s noise (`p = 1.000` between AgentOS and Mastra). AgentOS loaded all 10 conversations in 21.7 s (vs. 518.0 s on Mastra).
@@ -28,21 +28,30 @@ We test whether an AI agent can find the right fact in a long history of past ch
 
 We gave all four libraries the same 20 previously unseen questions (seed 20261211, all tuning and pilot IDs excluded up front, `text-embedding-3-small` embeddings, blind `gpt-6.2-sol` judge). Each question had 50 sessions of conversation history. We tested factual recall with the contradiction guard turned off; to see how Mastra, ElizaOS, and Mem0 perform with and without [`createPremiseGuard()`](/features/premise-contradiction-guardrail), see [Cross-library premise guard results](/benchmarks/anti-gaslighting#paired-cross-library-createpremiseguard-lift).
 
-![Unseen LongMemEval-S Accuracy vs. Cost and Latency Pareto scatter: AgentOS Hybrid (gpt-6.2-sol) scores 100% (20/20) at 48.9s/case and ~$0.0135/case with embeddings, shown alongside Mastra semanticRecall on gpt-4o-mini (95%, 72.8s, $0.0210), ElizaOS on gpt-4o-mini (90%, 106.9s, $0.0127), Mem0 on gpt-4o-mini (65%, 480s / 8 min, $0.0626), and the 115k-token Full-Context Ceiling on gpt-6.2-sol (95%, $0.21/case).](/img/evals/longmemeval-pareto-scatter.svg)
+![Unseen LongMemEval-S Accuracy vs. Cost and Latency Pareto scatter on matched gpt-4o-mini and text-embedding-3-small across 20 unseen 50-session questions: Mastra semanticRecall scores 95% (19/20) at 72.8s and $0.0210/case, AgentOS Hybrid scores 90% (18/20) with 22.0s mean and $0.0125/case on the 30-case gpt-4o-mini Oracle slice (28/30 = 93.3%), ElizaOS Memory Runtime scores 90% (18/20) at 106.9s and $0.0127/case, and Mem0 OSS scores 65% (13/20) at 480.0s (8 min) and $0.0626/case.](/img/evals/longmemeval-pareto-scatter.svg)
 
-| Library | Reader | Correct (n = 20) | Mean time | Cost / case |
+| Library (matched `gpt-4o-mini`) | Reader | Correct (n = 20) | Mean time | Cost / case |
 | --- | --- | ---: | ---: | ---: |
-| Mastra `semanticRecall` | `gpt-4o-mini` | 19/20 (95.0%) | 72.8 s | $0.0210 |
-| **AgentOS Hybrid** | `gpt-4o-mini` | **18/20 (90.0%)** | not timed† | unreported |
-| ElizaOS | `gpt-4o-mini` | 18/20 (90.0%) | 106.9 s | $0.0127 |
-| Mem0 | `gpt-4o-mini` | 13/20 (65.0%) | 480.0 s (8.0 min) | $0.0626 |
-| **AgentOS Hybrid (Cohere `rerank-v3.5`)** | `gpt-6.2-sol` | **20/20 (100.0%)** | **48.9 s** | **~$0.0135**‡ |
-| **AgentOS Hybrid (`$0` local ONNX, `0.27.7`)** | `gpt-6.2-sol` | **18/20 (90.0%)** / **19/20** | **5.3 s (4.5 s p50)** | **$0.0139** |
-| **AgentOS GMI + Entity Graph** | `gpt-6.2-sol` | **19/20 (95.0%)** | 156.7 s | $0.0127 |
-| **AgentOS Dense GMI** | `gpt-6.2-sol` | **18/20 (90.0%)** | 118.0 s | $0.0126 |
-| Full-context ceiling (~115K tokens) | `gpt-6.2-sol` | 19/20 (95.0%) | 2.5 s | $0.2105 |
+| **Mastra `semanticRecall`** | `gpt-4o-mini` | **19/20 (95.0%)** | 72.8 s | $0.0210 |
+| **AgentOS Hybrid** | `gpt-4o-mini` | 18/20 (90.0%) | **22.0 s**† | **$0.0125**† |
+| ElizaOS Memory Runtime | `gpt-4o-mini` | 18/20 (90.0%) | 106.9 s | $0.0127 |
+| Mem0 OSS | `gpt-4o-mini` | 13/20 (65.0%) | 480.0 s (8.0 min) | $0.0626 |
 
-*†Our 18/20 `gpt-4o-mini` count comes from the 20-case overlap of a 30-case unseen `gpt-4o-mini` Oracle comparison (28/30 = 93.3%, 22.0 s mean time, $0.0125/case, tying the 28/30 gold-context Oracle ceiling). For one question over fixed text, sending the full history in one prompt scored 19/20 in 2.5 s for $0.2105. ‡AgentOS Hybrid (`gpt-6.2-sol`) logged $0.0115/case in reader and judge tokens without encode embeddings; adding ~250 `text-embedding-3-small` calls (~$0.002/case) puts all-in spend near $0.0135/case.*
+*†AgentOS `gpt-4o-mini` timing (`22.0 s` mean, `$0.0125`/case) was recorded across the 30-case unseen `gpt-4o-mini` Oracle comparison (`28/30 = 93.3%`, tying the `28/30` gold-context Oracle ceiling) that contains these 20 shared questions (`3.3x` faster than Mastra, `4.9x` faster than ElizaOS, and `21.8x` faster than Mem0 OSS).*
+
+### AgentOS Reader-Model Ablations (Single Library, n = 20)
+
+AgentOS-only runs on `gpt-6.2-sol` over the same 20 unseen 50-session histories are reported separately so reader-model upgrades are not mixed with `gpt-4o-mini` peer libraries:
+
+| AgentOS configuration | Reader | Correct (n = 20) | Mean time | Cost / case |
+| --- | --- | ---: | ---: | ---: |
+| **AgentOS Hybrid (Cohere `rerank-v3.5`)** | `gpt-6.2-sol` | **20/20 (100.0%)** (17/20 Claude) | 48.9 s | ~$0.0135‡ |
+| **AgentOS Hybrid (`$0` local MiniLM-L6 ONNX, `0.27.7`)** | `gpt-6.2-sol` | **19/20 (95.0% `gpt-4o` judge)** / **18/20 (90.0% `gpt-6.2-sol` judge)** | **5.27 s** (5,267 ms) | $0.0139 |
+| **AgentOS GMI + Entity Graph** | `gpt-6.2-sol` | 19/20 (95.0%) | 156.7 s | $0.0127 |
+| **AgentOS Dense GMI** | `gpt-6.2-sol` | 18/20 (90.0%) | 118.0 s | $0.0126 |
+| Full-context ceiling (~115K tokens, all 50 sessions in prompt) | `gpt-6.2-sol` | 19/20 (95.0%) (17/20 Claude) | 2.5 s | $0.2105 |
+
+*‡AgentOS Hybrid (`gpt-6.2-sol`) logged $0.0115/case in reader and judge tokens without encode embeddings; adding ~250 `text-embedding-3-small` calls (~$0.002/case) puts all-in spend near $0.0135/case. For one question over fixed text, sending all 50 sessions (~115K tokens) in one `gpt-6.2-sol` prompt scored 19/20 in 2.5 s for $0.2105.*
 
 ![Recall and accuracy by memory setup: Bounding the Layer 1 entity spreading-activation walk cuts 500-session LongMemEval-M latency from 9,302s to 2,000s per case (4.65x faster than our earlier version, 0 errors, three timed histories); on unseen LongMemEval-S, Dense GMI scores 90.0% (18/20) and Hybrid + Rerank reaches 93.3% (28/30), tying the Oracle Gold Ceiling.](/img/evals/memory-recall-journey.svg)
 
@@ -56,28 +65,46 @@ We gave all four libraries the same 20 previously unseen questions (seed 2026121
 
 ## Full 500-question LongMemEval-S (50 sessions, 115K tokens) {#full-n--500-longmemeval-s-115k-tokens-50-sessions-per-haystack}
 
-Dataset: `data/longmemeval/longmemeval_s.json` (N = 500). AgentOS and EmergenceMem Simple Fast rows were graded by `gpt-4o-2024-08-06` in `agentos-bench`; vendor rows show each team's self-reported score with its generator and judge setup noted:
+Dataset: `data/longmemeval/longmemeval_s.json` (N = 500). To avoid ranking different generator models on a single axis, we separate the matched `gpt-4o` cross-system comparison from AgentOS single-library reader ablations and multi-model third-party self-reports.
 
-| System | Accuracy | $/correct ($/case) | p50 latency | Source |
+### Matched `gpt-4o` cross-system comparison (N = 500)
+
+All five entries below use `gpt-4o` as the reader/generator model and `gpt-4o` judging:
+
+| System (`gpt-4o` reader) | Accuracy | $/correct ($/case) | Latency | Source |
 |---|---:|---:|---:|---|
-| ContextStream (self-reported, Claude Opus 5.5 generator, GPT-4o judge) | 96.8% (484/500) | not published | not published | [contextstream.io](https://contextstream.io/benchmarks) |
-| Hindsight (self-reported, Gemini 3.1 Pro generator, Gemini 2.5 Flash-Lite judge) | 94.6% | not published | not published | [benchmarks.hindsight.ai](https://benchmarks.hindsight.ai/benchmarks) |
-| Mem0 managed platform (self-reported) | 94.4% | not published | not published | [docs.mem0.ai](https://docs.mem0.ai/core-concepts/memory-evaluation) |
-| Supermemory (self-reported, research page)‡ | 94.0% | not published | not published | [supermemory.ai](https://supermemory.ai/research/) |
-| Mastra Observational Memory (self-reported, `gpt-5-mini` + `gemini-2.5-flash` observer) | 93.6% (468/500; 94.87% 6-category mean) | not published | not published | [mastra.ai](https://mastra.ai/research/observational-memory) |
-| `rohitg00/agentmemory` (self-reported, Claude Sonnet 5.5 generator, GPT-4o judge)* | 92.6% (463/500) | not published | not published | [`rohitg00/agentmemory`](https://github.com/rohitg00/agentmemory/blob/03e50c6491c61261e3bdcb089bf32d4ab21e5e09/website/public/longmemeval-answers.json) |
-| Honcho (self-reported, Claude Haiku 4.5 generator) | 90.4% | not published | not published | [honcho.dev](https://honcho.dev/evals/) |
-| **AgentOS Hybrid + Cohere `rerank-v3.5`, single-reader `gpt-6.3-astra` (Apache-2.0)** | **87.8%** (439/500) | **$0.0524**† ($0.0460†) | **2,310 ms** query (52.3 s w/ ingest) | [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json) |
-| **AgentOS Hybrid + Cohere `rerank-v3.5`, single-reader `gpt-6.2-sol` (Apache-2.0)** | **86.4%** (432/500) | **$0.0137**† (**$0.0118**†) | **1,809 ms** query (46.4 s w/ ingest) | [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json) |
-| EmergenceMem Internal (closed-source SaaS, `gpt-4o`) | 86.0% | not published | 5,650 ms | [emergence.ai](https://www.emergence.ai/blog/sota-on-longmemeval-with-rag) |
-| **AgentOS Hybrid + `$0` local MiniLM-L6 ONNX (`0.27.7`), single-reader `gpt-6.2-sol` (Apache-2.0)** | **85.6%** (428/500) | **$0.0164** (**$0.0140**) | **3.51 s** (w/ ingest) | [`longmemeval-s-n500-option-b.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-option-b.json) |
-| AgentOS canonical-hybrid + category router (`gpt-4o` + retired `gpt-5-mini`, Apr 2026) | 85.6% (428/500) | $0.0090 | 3,558 ms (query) | [LongMemEval study](https://agentos.sh/blog/agentos-memory-sota-longmemeval/) |
+| EmergenceMem Internal (closed-source SaaS, `gpt-4o`) | 86.0% | not published | 5,650 ms p50 | [emergence.ai](https://www.emergence.ai/blog/sota-on-longmemeval-with-rag) |
 | Mastra Observational Memory (self-reported, `gpt-4o` + `gemini-flash` observer) | 84.8% (424/500; 84.23% 6-category mean) | not published | not published | [mastra.ai](https://mastra.ai/research/observational-memory) |
-| **AgentOS Hybrid (RRF, no Cohere rerank), single-reader `gpt-6.2-sol` (Apache-2.0)** | **84.4%** (422/500) | **$0.0127** ($0.0107) | 61.4 s (end-to-end) | [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json) |
-| **AgentOS canonical-hybrid + Cohere rerank, single-reader `gpt-4o` (Apache-2.0, Apr 2026)** | **84.2%** (421/500) | not published | not published | [`results/LEADERBOARD.md`](https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md) |
-| EmergenceMem Simple Fast (no-license repo, rerun in `agentos-bench`) | 80.6% (403/500) | $0.0587 (with judge) | 3,703 ms (query) | [vendor adapter](https://github.com/framerslab/agentos-bench/blob/master/vendors/emergence-simple-fast/) |
-| **AgentOS Agentic GMI (live runtime `read_memory_page` + local rerank, `gpt-6.2-sol`)** | **74.2%** (371/500) | **$0.0100** | 261.9 s (live replay) | [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json) |
+| **AgentOS canonical-hybrid + Cohere rerank (Apache-2.0, Apr 2026)** | **84.2%** (421/500) | not published | not published | [`results/LEADERBOARD.md`](https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md) |
+| EmergenceMem Simple Fast (no-license repo, rerun in `agentos-bench`, `gpt-4o`) | 80.6% (403/500) | $0.0587 (with judge) | 3,703 ms query p50 | [vendor adapter](https://github.com/framerslab/agentos-bench/blob/master/vendors/emergence-simple-fast/) |
 | Zep / Graphiti (`gpt-4o`, paper Table 2) | 71.2% | not published | not published | [arXiv:2501.13956 Table 2](https://arxiv.org/abs/2501.13956) |
+
+### AgentOS Reader-Model Ablations (Single Library, N = 500)
+
+All AgentOS rows below were graded by `gpt-4o-2024-08-06` in `agentos-bench`:
+
+| AgentOS configuration | Reader | Accuracy | $/correct ($/case) | Latency | Source |
+|---|---|---:|---:|---:|---|
+| **AgentOS Hybrid + Cohere `rerank-v3.5` (Apache-2.0)** | `gpt-6.3-astra` | **87.8%** (439/500) | **$0.0524**† ($0.0460†) | **2,310 ms** query p50 (52.3 s w/ ingest) | [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json) |
+| **AgentOS Hybrid + Cohere `rerank-v3.5` (Apache-2.0)** | `gpt-6.2-sol` | **86.4%** (432/500) | **$0.0137**† (**$0.0118**†) | **1,809 ms** query p50 (46.4 s w/ ingest) | [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json) |
+| **AgentOS Hybrid + `$0` local MiniLM-L6 ONNX (`0.27.7`, Apache-2.0)** | `gpt-6.2-sol` | **85.6%** (428/500) | **$0.0164** (**$0.0140**) | **4.80 s mean** (4,801 ms w/ ingest) | [`longmemeval-s-n500-option-b.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-option-b.json) |
+| AgentOS canonical-hybrid + category router (Apr 2026) | `gpt-4o` + retired `gpt-5-mini` | 85.6% (428/500) | $0.0090 | 3,558 ms query p50 | [LongMemEval study](https://agentos.sh/blog/agentos-memory-sota-longmemeval/) |
+| **AgentOS Hybrid (RRF, no cross-encoder rerank, Apache-2.0)** | `gpt-6.2-sol` | **84.4%** (422/500) | **$0.0127** ($0.0107) | 61.4 s end-to-end | [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json) |
+| **AgentOS Agentic GMI (live runtime `read_memory_page` + local rerank)** | `gpt-6.2-sol` | **74.2%** (371/500) | **$0.0100** | 261.9 s live replay | [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json) |
+
+### Multi-model third-party self-reports (unmatched generator models, N = 500)
+
+Vendor teams below report LongMemEval-S scores across non-`gpt-4o` generator models and differing observer/judge pipelines:
+
+| System (self-reported) | Disclosed generator & judge | Accuracy | Source |
+|---|---|---:|---|
+| ContextStream | Claude Opus 5.5 generator, GPT-4o judge | 96.8% (484/500) | [contextstream.io](https://contextstream.io/benchmarks) |
+| Hindsight | Gemini 3.1 Pro generator, Gemini 2.5 Flash-Lite judge | 94.6% | [benchmarks.hindsight.ai](https://benchmarks.hindsight.ai/benchmarks) |
+| Mem0 managed platform | not disclosed on evaluation page | 94.4% | [docs.mem0.ai](https://docs.mem0.ai/core-concepts/memory-evaluation) |
+| Supermemory‡ | newer reader configurations (research page) | 94.0% | [supermemory.ai](https://supermemory.ai/research/) |
+| Mastra Observational Memory | `gpt-5-mini` + `gemini-2.5-flash` observer | 93.6% (468/500; 94.87% 6-category mean) | [mastra.ai](https://mastra.ai/research/observational-memory) |
+| `rohitg00/agentmemory`* | Claude Sonnet 5.5 generator, GPT-4o judge | 92.6% (463/500) | [`rohitg00/agentmemory`](https://github.com/rohitg00/agentmemory/blob/03e50c6491c61261e3bdcb089bf32d4ab21e5e09/website/public/longmemeval-answers.json) |
+| Honcho | Claude Haiku 4.5 generator | 90.4% | [honcho.dev](https://honcho.dev/evals/) |
 
 A second judge, `claude-sonnet-5-5`, graded the same AgentOS answers lower: 82.6% (413/500) for `gpt-6.3-astra` and 79.0% (395/500) for `gpt-6.2-sol`. Automatic pre-turn hybrid retrieval (84.4% on `gpt-6.2-sol`) scored 10.2 points above optional tool-gated `read_memory_page` calls on the live runtime path (74.2% on `gpt-6.2-sol`, 61.6% on `gpt-4o`).
 
@@ -192,7 +219,8 @@ For LongMemEval-M (70.2%), run `node dist/cli.js setup --benchmark longmemeval-m
 ### JSON receipts and harness source {#reproducible-json-receipts--harness-source}
 
 - [LongMemEval-S N = 500 single-reader results (`longmemeval-s-n500-single-reader.json`)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json): Full 500-question LongMemEval-S single-reader Cohere-reranked `gpt-6.3-astra` (**87.8%**, 439/500) and `gpt-6.2-sol` (**86.4%**, 432/500), un-reranked `gpt-6.2-sol` (84.4%, 422/500), and tool-gated Agentic GMI (74.2% `gpt-6.2-sol` / 61.6% `gpt-4o`)
-- [20-case and 30-case unseen comparison (`longmemeval-s-unseen-vendor-head2head.json`)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json): Unseen 50-session LongMemEval-S runs (n = 20, seed 20261211, blind `gpt-6.2-sol` judge) across Mastra `semanticRecall`, ElizaOS, and Mem0 on `gpt-4o-mini`, AgentOS Hybrid on `gpt-6.2-sol`, and the 30-case 28/30 (93.3%) `gpt-4o-mini` gold-context Oracle slice; matched 18/20 `gpt-4o-mini`, full-context, and Claude cross-grade notes appear in [`results/2026-12/README.md`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md)
+- [LongMemEval-S N = 500 `$0` local ONNX single-reader (`longmemeval-s-n500-option-b.json`)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-option-b.json): Full 500-question LongMemEval-S on `gpt-6.2-sol` with pooled `$0` local MiniLM-L6 ONNX cross-encoder reranking (**85.6%**, 428/500 primary; 85.2% secondary; 84.2% consensus; **4.80 s mean** end-to-end latency = 4,801 ms w/ ingest; $0.0140/case)
+- [20-case and 30-case unseen comparison (`longmemeval-s-unseen-vendor-head2head.json`)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json) and [20-case `$0` local ONNX receipt (`longmemeval-s-unseen-option-b.json`)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-option-b.json): Matched `gpt-4o-mini` unseen 50-session LongMemEval-S runs (n = 20, seed 20261211, blind `gpt-6.2-sol` judge) across Mastra `semanticRecall` (19/20), AgentOS Hybrid (18/20; 28/30 = 93.3% at 22.0 s mean and $0.0125/case on the 30-case `gpt-4o-mini` gold-context Oracle slice), ElizaOS (18/20), and Mem0 OSS (13/20), plus separate AgentOS `gpt-6.2-sol` ablations (20/20 Cohere; 19/20 `gpt-4o` judge / 18/20 `gpt-6.2-sol` judge in **5.27 s mean** with `$0` local ONNX)
 - [LoCoMo with five systems and a wrong-answer probe (`locomo-vendor-head2head.json`)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/locomo-vendor-head2head.json) covers 100 questions across 10 conversations. All systems used `gpt-4o-2024-08-06` with prompt `v13`. The strict judge accepted 1 of 50 wrong answers. The lenient judge accepted 0 of 50.
 - [Full AgentOS memory leaderboard (`results/LEADERBOARD.md`)](https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md): Full memory leaderboard with footnotes across LongMemEval-S, LongMemEval-M, and LoCoMo
 - [December 2026 receipts index (`results/2026-12/README.md`)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md): Receipts index and CLI reproduction commands

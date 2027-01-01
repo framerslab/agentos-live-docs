@@ -137,6 +137,10 @@ function validateRootSvgDimensions(svg, base) {
 
 const REQUIRED_COMPARISON_DISCLOSURE_TOKENS = [
   'LongMemEval-S (N = 500)',
+  '86.0%',
+  '84.8%',
+  '84.2%',
+  '71.2%',
   '87.8%',
   '96.8%',
   '94.87%',
@@ -245,4 +249,26 @@ for (const base of ['comparison', 'agentos-flagship-comparison']) {
       );
     });
   }
+}
+
+for (const suffix of ['', '-dark']) {
+  const file = `longmemeval-pareto-scatter${suffix}.svg`;
+  test(`${file} plots matched gpt-4o-mini runs only without mixing gpt-6.2-sol or gpt-6.3-astra points`, () => {
+    const raw = readFileSync(resolve(EVALS, file), 'utf8');
+    const allWords = plainWordsOf(raw).join(' ');
+    assert.doesNotMatch(allWords, /gpt-6\.2-sol|gpt-6\.3-astra|20\/20/);
+    for (const token of [
+      'matched gpt-4o-mini',
+      'text-embedding-3-small',
+      'Mastra semanticRecall',
+      '19/20',
+      'AgentOS Hybrid',
+      '18/20',
+      'ElizaOS Memory Runtime',
+      'Mem0 OSS',
+      '13/20',
+    ]) {
+      assert.ok(allWords.includes(token), `${file} includes ${token}`);
+    }
+  });
 }
