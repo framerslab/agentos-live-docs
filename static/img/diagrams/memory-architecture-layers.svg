@@ -1,6 +1,6 @@
 <svg data-diagram-id="diagrams/memory-architecture-layers" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" role="img" aria-labelledby="memarch-title memarch-desc" font-family="Inter, system-ui, -apple-system, sans-serif">
   <title id="memarch-title">AgentOS memory — three concentric API tiers</title>
-  <desc id="memarch-desc">A vertical stack of three concentric API layers. The top CLI / Host layer wraps the middle AgentCognitiveMemory layer, which wraps the bottom Memory Facade layer. Each tier adds its own concerns on top of the one below. CLI handles export, consolidate, health and agent.config.json auto-wiring. AgentCognitiveMemory adds HEXACO encoding, PAD mood, Ebbinghaus decay, observer/reflector, Baddeley working memory, spreading activation, prospective memory. The Memory Facade composes Brain, SqlKnowledgeGraph, SqlMemoryGraph, LoaderRegistry, FolderScanner, ChunkingEngine, RetrievalFeedbackSignal, ConsolidationLoop, and I/O exporters.</desc>
+  <desc id="memarch-desc">A vertical stack of three concentric API layers. The top CLI / Host layer wraps the middle AgentCognitiveMemory layer, which wraps the bottom Memory Facade layer. Each tier adds its own concerns on top of the one below. CLI handles export, consolidate, health and agent.config.json auto-wiring. AgentCognitiveMemory adds HEXACO encoding, 3-axis affect (valence, activation, assertiveness), Ebbinghaus decay, observer/reflector, Baddeley working memory, spreading activation, prospective memory. The Memory Facade composes Brain, SqlKnowledgeGraph, SqlMemoryGraph, LoaderRegistry, FolderScanner, ChunkingEngine, RetrievalFeedbackSignal, ConsolidationLoop, and I/O exporters.</desc>
 
   <defs>
     <style>
@@ -47,7 +47,7 @@
   <text x="80" y="226" class="num-cog">2</text>
   <text x="100" y="226" class="layer-title">AgentCognitiveMemory layer</text>
   <text x="100" y="246" class="layer-text"><tspan class="code">CognitiveMemoryManager</tspan> · <tspan class="code">AgentMemory.wrap()</tspan></text>
-  <text x="100" y="266" class="layer-tag">HEXACO encoding · PAD mood · Ebbinghaus decay · observer/reflector · Baddeley working memory</text>
+  <text x="100" y="266" class="layer-tag">HEXACO encoding · 3-axis affect · Ebbinghaus decay · observer/reflector · Baddeley working memory</text>
   <text x="100" y="284" class="layer-tag">Spreading activation · prospective memory · 8 cognitive mechanisms · LLM optional (Batch 2 features).</text>
   <line class="arrow-line" x1="500" y1="300" x2="500" y2="320" marker-end="url(#memarch-arrow)"/>
 

@@ -8,7 +8,7 @@ npm i paracosm @framers/agentos
 
 ## Guides & Interactive Tools
 
-- **[Paracosm Overview](/features/paracosm):** Swarm architecture, 9-stage turn loop, emergent tool forging, and HEXACO leadership divergence.
+- **[Paracosm Overview](/features/paracosm):** Swarm architecture, 9-stage turn loop, emergent tool forging, and HEXACO leadership divergence ([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)).
 - **[Paracosm Digital Twin API Guide](https://docs.agentos.sh/features/paracosm-digital-twin):** Two-arm subject-and-intervention experiments, `RunArtifact` wire payloads, HTTP `/api/v1/*` and SSE streaming, and guarded GMI playtesting.
 - **[Digital Twin SDK Module (`paracosm/digital-twin`)](paracosm/digital-twin/index.md):** Direct entry point exporting `DigitalTwin`, `SubjectConfig`, `InterventionConfig`, and `RunArtifact`.
 - **[Paracosm HTTP & Hosted Reference](https://paracosm.agentos.sh/docs):** Hosted TypeDoc and dashboard server HTTP routes.

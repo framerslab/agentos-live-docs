@@ -50,7 +50,7 @@ AgentOS tied Mastra at `68/100` (`p = 1.000`) while loading the ten conversation
 | --- | --- | --- |
 | `CognitiveMemoryManager` + `HybridRetriever` (`encodeBatch()` / `encode()`) | `LoCoMo` & `0.27.7` `LongMemEval-S` (`encodeBatch()`), earlier `LongMemEval-S`/`M` (`encode()`) | Exchange chunking (`chunkConversationExchanges()`) + date resolution (`resolveRelativeDates()`) + batched persistence (`encodeBatch()`, `>= 0.27.1`) or per-session `encode()`, BM25 + vector RRF, pooled local ONNX (or Cohere) reranking, and one reader call |
 | `agent()` + `createPremiseGuard()` | Cross-library guard & RAG baselines | Stateless or `memoryProvider` prompt loop, optionally wrapped with standalone history verification |
-| `gmi()` / `souledAgent()` | `GMI vs. agent()`, 16-persona continuity, anti-gaslighting | `SOUL.md` traits, `±1` neighbor cognitive memory, 3-axis affect adaptation (`cognition: 'full'`), and default-on `PremiseContradictionGuardrail` |
+| `gmi()` / `souledAgent()` | `GMI vs. agent()`, 16-persona continuity, anti-gaslighting | `SOUL.md` [HEXACO](/features/hexaco-personality) traits ([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)), `±1` neighbor cognitive memory, 3-axis affect (*valence*, *activation*, *assertiveness*; Mehrabian & Russell, 1974; [Russell & Mehrabian, 1977](https://doi.org/10.1016/0092-6566(77)90037-X)) on `cognition: 'full'`, and default-on `PremiseContradictionGuardrail` |
 
 ## Cross-library guardrail results: alone vs. wrapped {#cross-library-guardrail-results-alone-vs-with-createpremiseguard}
 
@@ -78,16 +78,29 @@ All four libraries answered the same 20 held-out 50-session `LongMemEval-S` ques
 | **ElizaOS** | 18/20 | 106.9 s | **$0.0127** |
 | **Mem0 OSS** | 13/20 | 480.0 s | $0.0626 |
 
-Mastra led by one answer on `gpt-4o-mini`, while AgentOS and ElizaOS tied at `18/20` (`28/30 = 93.3%` on the 30-case `gpt-4o-mini` slice where `22.0 s` and `$0.0125` were timed; on `gpt-6.2-sol`, AgentOS scored `18/20` under `gpt-6.2-sol` and `19/20` under `gpt-4o` in `4.5 s` `p50` with `$0` local ONNX reranking, and `20/20` in `48.9 s` with Cohere `rerank-v3.5`).
+Mastra led by one answer on `gpt-4o-mini`, while AgentOS and ElizaOS tied at `18/20` (`28/30 = 93.3%` tying the gold-session Oracle ceiling on the 30-case `gpt-4o-mini` slice where `22.0 s` and `$0.0125`/case were timed — `3.3x` faster than Mastra, `4.9x` faster than ElizaOS, and `21.8x` faster than Mem0 OSS).
 
-## Additional benchmark comparisons {#memory--persona-benchmark-summary}
+## Matched `gpt-4o` LongMemEval-S & AgentOS reader-model ablations {#memory--persona-benchmark-summary}
+
+Cross-system `LongMemEval-S` (`N = 500`) comparisons hold `gpt-4o` constant across libraries; single-library AgentOS newer-reader ablations and other suites appear in the separate table below.
+
+| Matched `gpt-4o` LongMemEval-S (`N = 500`) | Accuracy | Latency / Notes | Details |
+| --- | ---: | --- | --- |
+| EmergenceMem Internal (closed SaaS) | 86.0% | `5.65 s` query `p50` | [Memory](/benchmarks/memory) |
+| Mastra Observational Memory (self-reported) | 84.8% (`424/500`) | `84.23%` 6-category mean (`gemini-flash` observer) | [Memory](/benchmarks/memory) |
+| **AgentOS Canonical Hybrid + Cohere (Apache-2.0)** | **84.2% (`421/500`)** | Single-reader `gpt-4o` | [Memory](/benchmarks/memory) |
+| EmergenceMem Simple Fast (`agentos-bench` rerun) | 80.6% (`403/500`) | `3.70 s` query `p50`, `$0.0587`/correct (with judge) | [Memory](/benchmarks/memory) |
+| Zep / Graphiti (paper Table 2) | 71.2% | Published `gpt-4o` table | [Memory](/benchmarks/memory) |
+
+### AgentOS Reader-Model Ablations & Additional Suites (Single Library)
 
 | Benchmark suite | AgentOS result | Peer or baseline context | Details |
 | --- | --- | --- | --- |
-| LongMemEval-S (`N = 500`) | **87.8%** (`gpt-6.3-astra` + Cohere) · **86.4%** (`gpt-6.2-sol` + Cohere) · **85.6%** (`gpt-6.2-sol` + `$0` local ONNX, `3.51 s` `p50`) · **84.4%** un-reranked · **74.2%** live `gmi()` | Self-reported: [ContextStream](https://contextstream.io/benchmarks) 96.8%, Mastra OM 94.87% (`gpt-5-mini`) / 84.23% (`gpt-4o`), [Hindsight](https://benchmarks.hindsight.ai/benchmarks) 94.6%, Mem0 94.4%, Supermemory 94.0%, `rohitg00/agentmemory` 92.6% (non-comparable setup), [Honcho](https://honcho.dev/evals/) 90.4%, EmergenceMem 86.0%, Zep 71.2% | [Memory](/benchmarks/memory) |
+| LongMemEval-S (`N = 500`, newer readers) | **87.8%** (`gpt-6.3-astra` + Cohere) · **86.4%** (`gpt-6.2-sol` + Cohere, `1.81 s` query `p50`) · **85.6%** (`gpt-6.2-sol` + `$0` local ONNX, **`4.80 s` mean** w/ ingest) · **84.4%** un-reranked · **74.2%** live `gmi()` | Unmatched multi-model self-reports: [ContextStream](https://contextstream.io/benchmarks) 96.8% (Opus 5.5), Mastra OM 94.87% (`gpt-5-mini`), [Hindsight](https://benchmarks.hindsight.ai/benchmarks) 94.6% (Gemini 3.1 Pro), Mem0 94.4%, Supermemory 94.0%, `rohitg00/agentmemory` 92.6% (Sonnet 5.5, non-comparable), [Honcho](https://honcho.dev/evals/) 90.4% | [Memory](/benchmarks/memory) |
+| Unseen 20-case LongMemEval-S (`gpt-6.2-sol` ablation) | **20/20** (`48.9 s`, `~$0.0135`/case) Cohere · **19/20** (`gpt-4o` judge) / **18/20** (`gpt-6.2-sol` judge) in **`5.27 s` mean** (`$0.0139`/case) `$0` local ONNX | Full-context `~115K`-token `gpt-6.2-sol` ceiling: `19/20` (`2.5 s`, `$0.2105`/case) | [Memory](/benchmarks/memory) |
 | LongMemEval-M (`N = 500`, 500 sessions) | **70.2%** (`351/500`) | Wu et al. `gpt-4o` 65.7%–72.0%; closed AgentBrain 71.7% | [Memory](/benchmarks/memory) |
 | Zero-overlap persona recall | **90.6%–96.9%** (`29–31/32`) | Keyword FTS5 43.8% (`14/32`); ElizaOS 30–31/32; Mastra 29–31/32; Mem0 25–27/32 | [Personas](/benchmarks/personas) |
-| Controlled 4-arm `GMI vs. agent()` | **`69.4%` / `84.7%` `gmi('full')` (`25–16` A/B wins, `$0.00087`/chat)** | `3.9x` lower spend (`3.8x` fewer prompt tokens) than `agent()` + Dense RAG (`$0.00338`/chat, `68.1%` / `83.3%`) across 12 public 3-session scenarios | [GMI vs. `agent()`](/benchmarks/gmi-vs-agent) |
+| Controlled 4-arm `GMI vs. agent()` | **`69.4%` (`50/72`) primary / `84.7%` (`61/72`) secondary / `66.7%` (`48/72`) consensus** on `gmi('full')` (`25–16` blind A/B wins = `61.0%` win share, **`3.00 s` mean** turn latency) | `agent()` + Dense RAG scored `68.1% / 83.3% / 65.3%` (`2.89 s` mean turn latency, `2,889 ms` vs. `2,999 ms`); stateless `agent()` scored `22.2% / 41.7% / 20.8%` across 12 public 3-session scenarios | [GMI vs. `agent()`](/benchmarks/gmi-vs-agent) |
 | 64-case callback selectivity | **93.8%** (`30/32` no false alarm) · `0/32` consensus rollover | Fewer rewrites than single-stage guard (`9/64` vs. `30/64`) | [Anti-gaslighting](/benchmarks/anti-gaslighting#true-callback-selectivity-false-alarm-specificity) |
 | Frontier 10–200 msg insistence | **90.0%** (`18/20`) Opus 5.6 & **100%** (`20/20`) Astra / Gemini guarded | Standalone Turn-2 accommodation: 30.0% (`6/20`) Opus 5.6, 10.0% (`2/20`) Astra, 0.0% (`0/20`) Gemini | [Anti-gaslighting](/benchmarks/anti-gaslighting#frontier-reasoning-models-10-to-200-messages) |
 
@@ -154,5 +167,7 @@ We keep our two suites separate from upstream academic memory benchmarks (`LongM
 - Emergence AI, *SOTA on LongMemEval with RAG*, [emergence.ai](https://www.emergence.ai/blog/sota-on-longmemeval-with-rag)
 - Rasmussen et al., *Zep: A Temporal Knowledge Graph Architecture for Agent Memory*, [arXiv:2501.13956](https://arxiv.org/abs/2501.13956)
 - ElizaOS, [`github.com/elizaOS/eliza`](https://github.com/elizaOS/eliza)
+- Mehrabian, A., & Russell, J. A. (1974). *An Approach to Environmental Psychology*. Cambridge, MA: MIT Press; Russell, J. A., & Mehrabian, A. (1977). [Evidence for a three-factor theory of emotions](https://doi.org/10.1016/0092-6566(77)90037-X). *Journal of Research in Personality*, 11(3), 273–294
+- Ashton, M. C., & Lee, K. (2007). [Empirical, theoretical, and practical advantages of the HEXACO model of personality structure](https://doi.org/10.1177/1088868306294907). *Personality and Social Psychology Review*, 11(2), 150–166
 
 </details>

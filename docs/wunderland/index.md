@@ -18,7 +18,7 @@ Wunderland is a sister project that consumes the AgentOS extension and skill sur
 ## What it does
 
 - **Natural-language agent creation**: `wunderland create "I need a research bot..."` extracts a typed config with confidence scoring.
-- **HEXACO personality modeling**: six trait axes drive system-prompt synthesis, mood adaptation, and behavioral style.
+- **HEXACO personality & 3-axis affect**: six [HEXACO](https://doi.org/10.1177/1088868306294907) trait axes (Ashton & Lee, 2007) and 3-axis affect (*valence*, *activation*, *assertiveness*; Mehrabian & Russell, 1974; [Russell & Mehrabian, 1977](https://doi.org/10.1016/0092-6566(77)90037-X)) drive system-prompt synthesis, mood adaptation, and behavioral style.
 - **Security tiers**: tool outputs are wrapped as untrusted content; five named tiers (`dangerous`, `permissive`, `balanced`, `strict`, `paranoid`; default `balanced`) set the security pipeline's layers, the guardrail packs, the default approval tier, and file, CLI and network permissions.
 - **Cognitive memory pipeline**: observational memory with Ebbinghaus decay, adaptive HyDE retrieval, knowledge-graph entity extraction, multimodal RAG. Same architecture documented in the [AgentOS Memory System Overview](/features/memory-system-overview), packaged with sensible defaults.
 - **LLM providers**: `openai`, `anthropic`, `openrouter`, `ollama`, `gemini`, `claude-code-cli` and `gemini-cli`, with an OpenAI-compatible fallback such as OpenRouter.
