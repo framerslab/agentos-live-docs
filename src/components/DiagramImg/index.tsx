@@ -59,6 +59,7 @@ const THEMED_EVALS = new Set<string>([
   'competitor-architecture-map',
   'gmi-vs-agent-cost-value',
   'longmemeval-pareto-scatter',
+  'memory-pipeline',
   'memory-recall-journey',
   'persona-metrics',
   'persona-paraphrase-gap',

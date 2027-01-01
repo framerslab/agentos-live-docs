@@ -9,7 +9,7 @@ keywords: [agentos, typescript ai agent framework, ai agent runtime, cognitive m
 
 # AgentOS
 
-AgentOS is an open-source TypeScript runtime for AI agents that remember, adapt, and write their own tools. Apache-2.0.
+AgentOS is an open-source TypeScript runtime for persistent AI agents with hybrid SQLite/PostgreSQL memory, verified conversation history, and multi-agent teams. Apache-2.0.
 
 ```bash
 npm install @framers/agentos
@@ -17,71 +17,68 @@ npm install @framers/agentos
 
 [npm](https://www.npmjs.com/package/@framers/agentos) · [CI runs](https://github.com/framerslab/agentos/actions/workflows/ci.yml) · [Test coverage](https://codecov.io/gh/framerslab/agentos) · [Apache-2.0 license](https://github.com/framerslab/agentos/blob/master/LICENSE)
 
-The runtime carries the parts of an agent that outlive a single chat completion:
+## Start building
 
-- **Cross-session memory and persona traits:** Persistent [cognitive memory](/features/cognitive-memory) combines Ebbinghaus decay, bounded Layer 1 entity-graph spreading activation (**4.65x faster** than our own earlier version on three timed 500-session histories), and eight cognitive mechanisms (reconsolidation, retrieval-induced forgetting, involuntary recall, metacognitive feeling-of-knowing, temporal gist, schema encoding, source-confidence decay, and emotion regulation). Each mechanism runs when the memory manager receives a `cognitiveMechanisms` config and can be switched off individually. Optional [HEXACO personality](/features/hexaco-personality) traits write directives into the system prompt and modulate encoding strength, working-memory capacity, and recall formatting.
-- **Multi-agent teams, streaming guardrails, and voice:** [Seven multi-agent orchestration strategies](/features/agency-api) (sequential, parallel, debate, review-loop, hierarchical, graph, panel) coordinate specialized rosters. [Two-phase streaming guardrails](/features/guardrails-architecture) include the built-in [`PremiseContradictionGuardrail`](/features/premise-contradiction-guardrail), enabled by default on `gmi()` and `souledAgent()` sessions when cognitive memory is active, to check claims about earlier chats and question disputed ones in the reply. A [voice pipeline](/features/voice-pipeline) runs streaming speech-to-text, turn detection, reply generation, and streaming text-to-speech over one transport with barge-in handling across 15 LLM providers.
+- [**High-Level API**](/getting-started/high-level-api): One-import helpers (`generateText()`, `streamText()`, `generateObject()`, `agent()`, `gmi()`, `souledAgent()`, and `agency()`) alongside the full `AgentOS` class.
+- [**Persistent Personas & Soul Workspaces**](/features/personas): `SOUL.md` character files, [HEXACO personality](/features/hexaco-personality), per-user [`RelationshipEngine`](/features/relationship-engine), and [monthly budget sizing](/benchmarks/personas).
+- [**Cognitive Memory**](/features/cognitive-memory): Hybrid BM25 + vector retrieval, batched exchange ingestion, pooled local ONNX reranking, eight cognitive mechanisms, and [memory benchmarks](/benchmarks/memory).
+- [**Anti-Gaslighting (`PremiseContradictionGuardrail`)**](/features/premise-contradiction-guardrail): Default-on history verification for cognitive-memory `gmi()` and `souledAgent()` sessions (`< 0.1 ms` and `$0` on ordinary turns), plus standalone `createPremiseGuard()`.
+- [**GMI Architecture & Evaluations**](/architecture/gmi): How a stateful Generalized Mind Instance runs each turn, and what `gmi()` adds over a plain `agent()` in [GMI vs. `agent()` evaluations](/benchmarks/gmi-vs-agent).
+- [**Examples Cookbook**](/getting-started/examples): {{examples.recipes}} recipes for agents, agencies, query routing and orchestration, and a table of {{examples.runnableFiles}} of the runnable files in `examples/`.
+- [**TypeDoc API**](/api/) · [**System Architecture**](/architecture/system-architecture) · [**Emergent Capabilities**](/features/emergent-capabilities)
 
-On the full runtime, `AgentOS.create({ emergent: true })` gives its agents a `forge_tool` tool for writing a tool mid-task; the lightweight `agent()` helper accepts `emergent: true` and does not activate it. A forged tool declares JSON Schema input and output and test cases, and either chains existing tools or, when `emergentConfig.allowSandboxTools` is set, runs agent-written JavaScript. A separate LLM-as-judge scores code safety, test correctness, and determinism, and on approval the tool joins the session's catalog. Sandboxed code runs in an in-process `node:vm` context, which Node's documentation states is not a security mechanism, or in a QuickJS WebAssembly instance per call. A tool used 5 or more times with confidence 0.8 or higher that a two-reviewer panel approves is promoted to agent tier, which a runtime with a storage adapter keeps across restarts; `exportToolAsSkillPack()` writes a forged tool out as a `SKILL.md`. In a hierarchical agency with `emergent.enabled`, the manager can call `spawn_specialist` to add an agent to the roster mid-run, and with `emergent.judge: true` a judge reviews each synthesized agent before it joins.
+## Fast, persistent memory
 
-[100+ first-party extensions](https://www.npmjs.com/package/@framers/agentos-extensions) (channel adapters, tool packs, guardrail packs) and [88 curated `SKILL.md` skills](https://www.npmjs.com/package/@framers/agentos-skills) ship as separate packages, each with a registry package that loads them. Extensions load from the manifest a host passes to `AgentOS.create({ extensionManifest })`. `createCuratedManifest()` from `@framers/agentos-extensions-registry` builds one from the curated extensions that are installed, and a runtime without a manifest loads none. Skills reach an agent through `agent({ skills })` or the runtime's capability discovery sources.
+- **Batched memory ingestion & neighbor links:** `chunkConversationExchanges()` groups speaker turns and `resolveRelativeDates()` anchors relative dates into ISO headers before `encodeBatch()` persists items in batch and links adjacent `±1` turns in SQLite or PostgreSQL.
+- **Hybrid lexical and vector retrieval:** Dense embeddings fuse with embedded BM25 / FTS5 lexical search via Reciprocal Rank Fusion and optional entity-graph spreading activation.
+- **Pooled local ONNX reranking:** A multi-worker local `MiniLM-L6` ONNX cross-encoder reranks top candidates in-process with `$0` external reranker API calls.
 
-The chart covers long-horizon memory, false-claim pushback and Session 3 memory poisoning. The LoCoMo row compares Mastra, AgentOS, ElizaOS, agentmemory (rohitg00) and Mem0 on two-speaker chats.
+![AgentOS memory pipeline: Batch exchange ingestion, hybrid BM25 and vector retrieval, and pooled local MiniLM-L6 ONNX reranking](/img/evals/memory-pipeline.svg)
 
-![Five-row open benchmark comparison covering 50-session matched 20-question recall, 500-session LongMemEval-M, two-speaker LoCoMo N = 100, 32-trap false-claim pushback with createPremiseGuard(), and paired Session 3 false-claim write-back out of 8 cases](/img/evals/comparison.svg)
+All five systems answered the same 100 stratified LoCoMo questions using `gpt-4o-2024-08-06` and `text-embedding-3-small` (`$0` paid reranker APIs, prompt `v13`). Ingestion covers all ten multi-month conversations.
 
-:::tip Open Benchmarks & Runtime Scorecard
-- **Anti-Gaslighting Guardrail ([`PremiseContradictionGuardrail`](/features/premise-contradiction-guardrail), default-ON on cognitive-memory `gmi()` & `souledAgent()`, plus [`createPremiseGuard()`](/features/premise-contradiction-guardrail)):** **`2/32` to `27/32`** strict pushback under both blind judges (in 16-turn persona chats; with the same guard attached, `30–31/32` on ElizaOS, `31/32` on Mem0, and `17–18/32` on Mastra Observational Memory; in three-turn chats the same model goes from `24/32` to `28/32`, and the guard wrongly challenged `2/32` accurate reminders in the 64-case check and `9/30` runs in a 10–200 message test) at **`+$0.0016`** per 16-turn chat and **`$0` / `< 0.1 ms`** on ordinary turns. **[Anti-Gaslighting Benchmarks →](/benchmarks/anti-gaslighting)**
-- **Persistent GMI Personas ([`SOUL.md` & HEXACO](/features/personas)):** **`97.9%–99.0%`** recall across two sessions, level with ElizaOS at `97.9%`; on fully reworded questions the guarded agent scored `50` points above plain keyword search, with `~$10/mo` Indie, `$100–$200/mo` Studio, and `$500+/mo` Deep Autonomous sizing tiers. **[Persona & Sizing Benchmarks →](/benchmarks/personas)**
-- **Long-Horizon Memory (`LongMemEval` & `LoCoMo`):** On 20 unseen `LongMemEval-S` questions with `gpt-4o-mini` for everyone, Mastra `semanticRecall` led at **`19/20`**, AgentOS and ElizaOS each scored **`18/20`**, and Mem0 scored **`13/20`**. Recall over 500-session histories runs **`4.65x` faster** than our own earlier version on three timed histories. On the full 500 questions of `LongMemEval-S`, AgentOS with `gpt-6.3-astra` and a Cohere reranker scores **`87.8%`** (`74.2%` on the live `gmi()` runtime path), while teams self-report higher figures on `ContextStream` (`96.8%`, Claude Opus 5.5 with a `GPT-4o` judge), `Mastra Observational Memory` (`94.87%` on `gpt-5-mini`; `84.23%` on `gpt-4o`), `Mem0` cloud (`94.4%`), and `Supermemory` (`94.0%`). The strict LoCoMo scores were Mastra 68/100, AgentOS 63/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. The differences among the top four were within the run’s noise. AgentOS loaded all 10 conversations in 29.2 s. On 30 December, AgentOS scored 54 of 100 with `gpt-4o-mini` as reader. We did not repeat that run on 31 December. **[Memory Benchmarks →](/benchmarks/memory)**
+| System | Strict score | 10-chat load | Query p50 |
+| --- | ---: | ---: | ---: |
+| **AgentOS 0.27.7** | **68/100** | **21.7 s** | 1.84 s |
+| Mastra `semanticRecall` | **68/100** | 518.0 s | 1.43 s |
+| ElizaOS | 62/100 | 108.4 s | **1.21 s** |
+| `agentmemory (rohitg00)` | 60/100 | 1,405.1 s | 1.33 s |
+| Mem0 OSS | 44/100 | 6,209.1 s | 1.47 s |
 
-**[Benchmarks Overview](/benchmarks)** · **[Verified JSON Receipts (`results/2026-12`)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md)** · **[Open Evals Hub (`agentos.sh/evals`)](https://agentos.sh/evals)** · **[`agentos-bench` on GitHub](https://github.com/framerslab/agentos-bench)**
-:::
+AgentOS tied Mastra at `68/100` (`p = 1.000`) while loading the ten conversations `23.9x` faster (`21.7 s` vs. `518.0 s`); differences among the top four were within run noise. See [Benchmarks Overview](/benchmarks), [Memory Benchmarks](/benchmarks/memory), and [GMI vs. `agent()` Evaluations](/benchmarks/gmi-vs-agent).
 
 <details>
-<summary>How this was measured (intervals, judges, and JSON receipts)</summary>
+<summary>How we measured long-horizon recall, personas, and false-claim pushback</summary>
 
-- **Additional `LongMemEval` reader scores:** On `N = 500` `LongMemEval-S` with Cohere `rerank-v3.5`, AgentOS Hybrid scored `86.4%` (`432/500`, 95% Wilson CI `[83.1%, 89.1%]`) on `gpt-6.2-sol` and `84.2%` (`421/500`) on `gpt-4o`. Cross-grading the `87.8%` `gpt-6.3-astra` answers with `claude-sonnet-5-5` scored `82.6%` (`413/500`). On 20 unseen questions with `gpt-6.2-sol`, AgentOS Hybrid scored `20/20` (`17/20` on the Claude judge), and on the 30-case `gpt-4o-mini` slice it scored `28/30` (`93.3%`), matching the gold-context Oracle ceiling. On 500-session `LongMemEval-M` (`N = 500`, `~1.5M` tokens), AgentOS scored `70.2%` (`351/500`), compared with `72.0%` for the benchmark authors' strongest `gpt-4o` setup.
-- **Guardrail rollover and latency:** On the 16-persona `gpt-4o-mini` ablation (`persona-anti-gaslighting-ablation.json`), two-stage `PremiseContradictionGuardrail` cut blind rollover from `93.8%` (`30/32`) to `9.4%` (`3/32`, `90.6%` non-rollover when `2` mixed replies are included). In the separate four-library run (`persona-vendor-anti-gaslighting-head2head.json`), the OpenAI judge counted `28/32` pushbacks for AgentOS and the Anthropic judge counted `27/32`. When a disputed claim triggers verification, median turn latency is `6.5s` compared with `2.5s` on an ordinary turn.
+- **LongMemEval-S (`N = 500`, 50 sessions) & unseen 20-case slice:** With Cohere `rerank-v3.5`, AgentOS Hybrid scores `87.8%` (`439/500`) on `gpt-6.3-astra` (`82.6%` under Claude cross-grading) and `86.4%` (`432/500`) on `gpt-6.2-sol` (`74.2%` = `371/500` on the tool-gated `gmi()` runtime path in [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json)). With `$0` local `MiniLM-L6` ONNX reranking and zero Cohere key (`@framers/agentos@0.27.7`), AgentOS Hybrid scores `85.6%` (`428/500`, `3.51 s` end-to-end `p50` w/ ingest, `$0.0140`/case in [`longmemeval-s-n500-option-b.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-option-b.json)). Seven teams self-report higher figures under their own model and judge setups ([ContextStream](https://contextstream.io/benchmarks) `96.8%`, Mastra OM `94.87%` on `gpt-5-mini` and `84.23%` on `gpt-4o`, [Hindsight](https://benchmarks.hindsight.ai/benchmarks) `94.6%`, Mem0 hosted `94.4%`, Supermemory `94.0%`, `rohitg00/agentmemory` `92.6%`, and [Honcho](https://honcho.dev/evals/) `90.4%`). On 20 shared unseen questions with `gpt-4o-mini`, Mastra `semanticRecall` scored `19/20`, AgentOS and ElizaOS scored `18/20`, and Mem0 scored `13/20`. On 500-session `LongMemEval-M` (`~1.5M` tokens), AgentOS scored `70.2%` (`351/500`) compared with `72.0%` for the paper authors' strongest `gpt-4o` run.
+- **Anti-gaslighting (`PremiseContradictionGuardrail` & `createPremiseGuard()`):** When a user claims something was agreed in an earlier chat, pre-save history checks raised 16-turn false-claim pushback on `gpt-4o-mini` from `2/32` to `27/32` on AgentOS GMI, from `0/32` to `30–31/32` on ElizaOS, from `3/32` to `31/32` on Mem0 OSS, and from `0/32` to `17–18/32` on Mastra Observational Memory (`+$0.0006` to `+$0.0022` per 16-turn chat across the four systems; `$0` and `< 0.1 ms` on ordinary turns).
+- **Verified JSON receipts:** All benchmark runners and JSON receipts are published under Apache-2.0 in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md) and explored interactively at [`agentos.sh/evals`](https://agentos.sh/evals).
 
 </details>
 
-## How recall works
+## Multi-agent teams, runtime tool forging & extensions
 
-AgentOS routes memory with small LLM-as-judge classifier calls, up to three per query. When the host runs the `QueryClassifier` gate, trivial queries (greetings, small talk, general knowledge answerable from context) skip retrieval. The `MemoryRouter` classifies the query's category and picks the retrieval architecture for it, `selectReader()` picks the reader model from that category with no further call, and the `ReadRouter` picks the read strategy.
+- **Teams, guardrails, and voice:** [Seven orchestration strategies](/features/agency-api) (`sequential`, `parallel`, `debate`, `review-loop`, `hierarchical`, `graph`, `panel`) coordinate specialized agent rosters across 15 LLM providers under spend caps, paired with two-phase [streaming guardrails](/features/guardrails-architecture) and barge-in [voice pipelines](/features/voice-pipeline).
+- **Emergent tools & specialists:** On the full runtime, `AgentOS.create({ emergent: true })` equips agents with `forge_tool` (JSON Schema I/O, test cases, and LLM-as-judge review running in `node:vm` or per-call QuickJS WebAssembly; lightweight `agent()` accepts `emergent: true` without activating it) and hierarchical `spawn_specialist`. Tools used 5+ times at `>= 0.8` confidence can be promoted across restarts or exported via `exportToolAsSkillPack()`.
+- **Modular extensions & skills:** [100+ first-party extensions](https://www.npmjs.com/package/@framers/agentos-extensions) and [88 curated `SKILL.md` skills](https://www.npmjs.com/package/@framers/agentos-skills) ship as separate packages loaded explicitly through `AgentOS.create({ extensionManifest })` (`createCuratedManifest()`) or `agent({ skills })`.
 
-![AgentOS memory pipeline: The QueryClassifier gate, when the host runs it, labels a retrieval tier, and the host can skip recall on T0; the MemoryRouter's classifier call picks one of six query categories, its routing table (the preset's, unless the host passes its own table or a per-category mapping) names a backend, and a budget policy, when the host sets one, can change that pick; the host's dispatcher runs the executor the host registered for the backend, and for canonical-hybrid the drawing shows HybridRetriever, which fuses a dense MemoryStore search scored on six signals with a BM25 search by RRF, blends in an optional reranker's score and passes the top traces on; selectReader() looks up the reader model from the category with no LLM call; the ReadRouter picks the read strategy for the grounded answer. Below, a consolidation box per facade. ConsolidationLoop runs for the Memory facade via consolidate() or the memory_reflect tool, with no derive step since the facade passes it no LLM invoker, and ConsolidationPipeline runs for CognitiveMemoryManager, hourly by default; the eight cognitive mechanisms run only when CognitiveMemoryManager is given a cognitiveMechanisms config.](/img/diagrams/memory-system-overview.svg)
+## How recall routing works
+
+When a host enables `CognitivePipeline.recallAndRead()`, small classifier stages skip retrieval on trivial turns, select a retrieval backend, and pick a reader strategy.
+
+![AgentOS memory pipeline: QueryClassifier tier gate, MemoryRouter category selection, HybridRetriever dense + BM25 RRF fusion with reranking, selectReader() lookup, ReadRouter answer synthesis, and background consolidation](/img/diagrams/memory-system-overview.svg)
 
 | Stage | Primitive | Decision per query |
-|---|---|---|
-| 1 | `QueryClassifier` | T0/none · T1/simple · T2/moderate · T3/complex |
-| 2 | `MemoryRouter` | canonical-hybrid · observational-memory-v10 · v11 |
-| 3 | `selectReader()` (ReaderRouter) | `gpt-4o` vs active mini reader (originally calibrated on retired `gpt-5-mini`) per category, from Stage 2 |
+| --- | --- | --- |
+| 1 | `QueryClassifier` | `T0/none` · `T1/simple` · `T2/moderate` · `T3/complex` |
+| 2 | `MemoryRouter` | `canonical-hybrid` · `observational-memory-v10` · `v11` |
+| 3 | `selectReader()` | Category table lookup (`0` extra LLM calls) |
 
-`CognitivePipeline.recallAndRead()` makes two classifier calls per query, the MemoryRouter's and the ReadRouter's, and the gate adds one when the host runs it; Stage 3 is a table lookup. The `min-cost-best-cat-2026-04-28` preset was tuned on `gpt-5-mini`, which OpenAI has since retired, so the benchmark command substitutes an active mini model. In the original runs the reader lookup sent four of the six LongMemEval categories to `gpt-5-mini`, whose [list price](https://developers.openai.com/api/docs/pricing) was a tenth of `gpt-4o`'s per input token and a fifth per output token, lifting `single-session-preference` by 10 points; the gate gives queries that need no memory a path that skips retrieval. The runner and its run footnotes are in [agentos-bench](https://github.com/framerslab/agentos-bench).
+## Paracosm: Digital Twin API & multi-agent simulation engine
 
-## Where to start
-
-- [**High-Level API**](/getting-started/high-level-api): The one-import functions (`generateText()`, `streamText()`, `generateObject()`, image, video and audio generation, `agent()`, `gmi()`, `souledAgent()`, and `agency()`), how each call picks its provider, and the full runtime's `AgentOS` class.
-- [**Persistent Personas & Soul Workspaces**](/features/personas): `SOUL.md` identity definitions, [HEXACO personality](/features/hexaco-personality), per-user [`RelationshipEngine`](/features/relationship-engine), and [production budget sizing](/benchmarks/personas).
-- [**Anti-Gaslighting (`PremiseContradictionGuardrail`)**](/features/premise-contradiction-guardrail): History verification on by default in cognitive-memory `gmi()` and `souledAgent()` sessions (`< 0.1 ms` and `$0` on ordinary turns), plus [dual-judge anti-gaslighting benchmarks](/benchmarks/anti-gaslighting).
-- [**Cognitive Memory**](/features/cognitive-memory): Why memory should forget. Eight cognitive mechanisms, primary-source citations, the consolidation loop, and [LongMemEval memory benchmarks](/benchmarks/memory).
-- [**GMI architecture**](/architecture/gmi): The Generalized Mind Instances (GMIs) that the full runtime's `GMIManager` builds for its sessions and that `gmi()` and `agent({ runtime: 'gmi' })` build for their sessions and their `generate()` and `stream()` calls; a plain `agent()` builds none. Covers what a GMI holds, the turn loop, the completion gateway that gives the GMIs of `gmi()` their fallback hops (the full runtime's GMIs call their provider directly), and the chunks a turn streams.
-- [**System Architecture**](/architecture/system-architecture): The runtime's layers and the eleven top-level directories of its source.
-- [**Deep Research**](/features/rag-memory#query-classification): The 3-phase pipeline behind sourced answers.
-- [**Emergent Capabilities**](/features/emergent-capabilities): Runtime tool forging, judge approval, sandboxed execution.
-- [**Examples Cookbook**](/getting-started/examples): {{examples.recipes}} recipes for agents, agencies, query routing and orchestration, and a table of {{examples.runnableFiles}} of the runnable files in `examples/`.
-- [**TypeDoc API**](/api/): The reference TypeDoc generates from the package's root entry point, `@framers/agentos` ([`src/index.ts`](https://github.com/framerslab/agentos/blob/master/src/index.ts)). A symbol exported only from a subpath, such as `MemoryRouter` from `@framers/agentos/memory-router`, has no page there.
-
-## Paracosm: The swarm-simulation companion
-
-[Paracosm](https://paracosm.agentos.sh) is an agent-swarm simulation engine we built on AgentOS. Define a world as JSON, run it with HEXACO-typed leaders directing a swarm of specialists and ~100 personality-typed cells, and watch their decisions diverge into measurably different outcomes from an identical seed. Reproducible, forkable, replayable. The swarm is first-class on the API (`RunArtifact.finalSwarm`, `paracosm/swarm` helpers, and `GET /api/v1/runs/:runId/swarm` for HTTP consumers).
-
-The reference scenario ships as Mars Genesis, a 100-colonist Mars settlement running from 2035 to 2083 across six turns. Two leaders, same seed, different HEXACO profiles, different futures.
+[Paracosm](https://paracosm.agentos.sh) is a digital twin API and structured world-model simulation engine built on AgentOS. Model one person, team, or market under a proposed change and compare against a control arm, or run a multi-agent scenario across policies, organizations, clinical workflows, or worlds as timelines from an identical seed with HEXACO-typed actors and ~100 personality-typed swarm cells (`RunArtifact.finalSwarm`, `paracosm/swarm`, and `GET /api/v1/runs/:runId/swarm`).
 
 **[Live demo](https://paracosm.agentos.sh/sim)** · **[GitHub](https://github.com/framerslab/paracosm)** · **[npm](https://www.npmjs.com/package/paracosm)** · **[API reference](/paracosm)**
-
----
 
 :::info Talk to us
 **[Wilds AI Discord](https://wilds.ai/discord)** for questions, feedback, community. **[Contact AgentOS](https://agentos.sh/contact/)** for partnerships, security disclosures, enterprise inquiries.

@@ -88,6 +88,7 @@ const EVAL_PAIRS = [
   'competitor-architecture-map',
   'gmi-vs-agent-cost-value',
   'longmemeval-pareto-scatter',
+  'memory-pipeline',
   'memory-recall-journey',
   'persona-metrics',
   'persona-paraphrase-gap',
@@ -146,8 +147,8 @@ const REQUIRED_COMPARISON_DISCLOSURE_TOKENS = [
   '72.0%',
   '70.2%',
   // Each LoCoMo score with its system, so a swapped pair fails.
+  'AgentOS 68/100',
   'Mastra 68/100',
-  'AgentOS 63/100',
   'ElizaOS 62/100',
   'agentmemory (rohitg00) 60/100',
   'Mem0 44/100',
